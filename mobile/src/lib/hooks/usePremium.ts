@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { hasEntitlement } from '@/lib/revenuecatClient';
+import { hasEntitlement, isRevenueCatEnabled } from '@/lib/revenuecatClient';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useCallback } from 'react';
@@ -9,13 +9,17 @@ import { canAccessFeature } from '@/lib/state/usage-store';
 /**
  * Hook to check premium status and gate features.
  * Returns the current plan tier and gating functions.
+ * When RevenueCat is not configured, all features are unlocked.
  */
 export function usePremium() {
   const router = useRouter();
+  const rcEnabled = isRevenueCatEnabled();
 
   const { data: tier, isLoading } = useQuery({
     queryKey: ['premium-tier'],
     queryFn: async (): Promise<PlanTier> => {
+      if (!rcEnabled) return 'family';
+
       const familyResult = await hasEntitlement('family');
       if (familyResult.ok && familyResult.data) return 'family';
 
@@ -27,7 +31,7 @@ export function usePremium() {
     staleTime: 30_000,
   });
 
-  const currentTier: PlanTier = tier ?? 'free';
+  const currentTier: PlanTier = tier ?? (rcEnabled ? 'free' : 'family');
   const isPremium = currentTier !== 'free';
   const isFamily = currentTier === 'family';
 

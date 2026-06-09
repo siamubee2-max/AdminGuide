@@ -74,6 +74,8 @@ export default function PremiumScreen() {
   const { data: currentPlan, isLoading: checkingPremium } = useQuery({
     queryKey: ['premium-status-detailed'],
     queryFn: async () => {
+      if (!isRevenueCatEnabled()) return 'family';
+
       const familyResult = await hasEntitlement('family');
       if (familyResult.ok && familyResult.data) return 'family';
 
