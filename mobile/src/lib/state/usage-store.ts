@@ -18,7 +18,7 @@ interface UsageState {
   inactivityAlertDays: number;
 
   // Actions
-  incrementScans: () => void;
+  incrementScans: (tier: PlanTier) => void;
   canScan: (tier: PlanTier) => boolean;
   getScansRemaining: (tier: PlanTier) => number;
   addDocumentView: (docId: string) => void;
@@ -57,7 +57,12 @@ export const useUsageStore = create<UsageState>()(
       lastActivityDate: new Date().toISOString(),
       inactivityAlertDays: 3,
 
-      incrementScans: () => {
+      incrementScans: (tier: PlanTier) => {
+        // Tiers with unlimited scans don't need a counter. Skipping the
+        // increment prevents an inflated count from blocking the user if
+        // their tier later changes to a limited one within the same month.
+        if (SCAN_LIMITS[tier] === Infinity) return;
+
         const state = get();
         const currentMonth = getMonthKey();
 

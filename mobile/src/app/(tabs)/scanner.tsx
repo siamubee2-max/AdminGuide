@@ -206,7 +206,7 @@ export default function ScannerScreen() {
 
       addDocument(newDocument);
       setCurrentDocument(newDocument);
-      incrementScans();
+      incrementScans(tier);
 
       // Track in history
       addAction({
