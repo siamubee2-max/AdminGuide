@@ -7,6 +7,7 @@ final class VocalSpeechRecognizer {
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private let recognizer: SFSpeechRecognizer?
+    private var tapInstalled = false
 
     init(locale: Locale = Locale(identifier: "fr_FR")) {
         recognizer = SFSpeechRecognizer(locale: locale)
@@ -29,8 +30,9 @@ final class VocalSpeechRecognizer {
         recognitionRequest.shouldReportPartialResults = true
 
         let inputNode = audioEngine.inputNode
-        recognitionTask = recognizer.recognitionTask(with: recognitionRequest) { result, error in
+        recognitionTask = recognizer.recognitionTask(with: recognitionRequest) { [weak self] result, error in
             Task { @MainActor in
+                guard let self else { return }
                 if let result {
                     onUpdate(result.bestTranscription.formattedString)
                 }
@@ -44,13 +46,19 @@ final class VocalSpeechRecognizer {
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             recognitionRequest.append(buffer)
         }
+        tapInstalled = true
         audioEngine.prepare()
         try audioEngine.start()
     }
 
     func stop() {
-        audioEngine.stop()
-        audioEngine.inputNode.removeTap(onBus: 0)
+        if audioEngine.isRunning {
+            audioEngine.stop()
+        }
+        if tapInstalled {
+            audioEngine.inputNode.removeTap(onBus: 0)
+            tapInstalled = false
+        }
         recognitionRequest?.endAudio()
         recognitionRequest = nil
         recognitionTask?.cancel()
