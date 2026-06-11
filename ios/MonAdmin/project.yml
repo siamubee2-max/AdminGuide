@@ -1,0 +1,71 @@
+name: MonAdmin
+options:
+  bundleIdPrefix: com.adminguide
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "16.0"
+packages:
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios.git
+    from: 5.14.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  MonAdmin:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: MonAdmin
+        excludes:
+          - "**/.DS_Store"
+    resources:
+      - path: MonAdmin/Resources
+    dependencies:
+      - package: RevenueCat
+        product: RevenueCat
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.adminguide.monadmin
+        INFOPLIST_FILE: MonAdmin/Info.plist
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+        SWIFT_STRICT_CONCURRENCY: targeted
+    info:
+      path: MonAdmin/Info.plist
+      properties:
+        CFBundleDisplayName: MonAdmin
+        LSApplicationCategoryType: public.app-category.productivity
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        NSCameraUsageDescription: "MonAdmin utilise l'appareil photo pour scanner vos courriers administratifs."
+        NSPhotoLibraryUsageDescription: "MonAdmin accède à vos photos pour importer un courrier existant."
+        NSMicrophoneUsageDescription: "MonAdmin utilise le micro pour le mode vocal."
+        NSSpeechRecognitionUsageDescription: "MonAdmin transcrit vos commandes vocales."
+        NSUserNotificationsUsageDescription: "MonAdmin vous envoie des rappels avant les échéances de vos courriers."
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+        ADMIN_API_BASE_URL: $(ADMIN_API_BASE_URL)
+        APP_API_KEY: $(APP_API_KEY)
+        REVENUECAT_API_KEY: $(REVENUECAT_API_KEY)
+    scheme:
+      testTargets:
+        - MonAdminScreenshotTests
+
+  MonAdminScreenshotTests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: MonAdminScreenshotTests
+    dependencies:
+      - target: MonAdmin
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.adminguide.monadmin.screenshots
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_STRICT_CONCURRENCY: targeted

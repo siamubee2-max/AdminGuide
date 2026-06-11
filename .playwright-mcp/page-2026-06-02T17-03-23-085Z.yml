@@ -1,0 +1,92 @@
+- generic [active] [ref=e1]:
+  - heading "Privacy Policy" [level=1] [ref=e2]
+  - paragraph [ref=e3]: "Last updated: March 16, 2026"
+  - paragraph [ref=e4]: AdminGuide ("we", "our", or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application AdminGuide (the "App").
+  - heading "1. Information We Collect" [level=2] [ref=e5]
+  - paragraph [ref=e6]: "We may collect the following types of information:"
+  - list [ref=e7]:
+    - listitem [ref=e8]:
+      - strong [ref=e9]: "Personal Information:"
+      - text: Name, email address, and account credentials when you create an account.
+    - listitem [ref=e10]:
+      - strong [ref=e11]: "Document Data:"
+      - text: Documents and images you scan or upload within the App. These are processed locally on your device and may be sent to our secure servers for AI analysis.
+    - listitem [ref=e12]:
+      - strong [ref=e13]: "Usage Data:"
+      - text: Information about how you use the App, including features accessed, time spent, and interaction patterns.
+    - listitem [ref=e14]:
+      - strong [ref=e15]: "Device Information:"
+      - text: Device type, operating system version, unique device identifiers, and mobile network information.
+    - listitem [ref=e16]:
+      - strong [ref=e17]: "Subscription Information:"
+      - text: Purchase history and subscription status managed through Apple's App Store.
+  - heading "2. How We Use Your Information" [level=2] [ref=e18]
+  - paragraph [ref=e19]: "We use the information we collect to:"
+  - list [ref=e20]:
+    - listitem [ref=e21]: Provide, maintain, and improve the App's features and services.
+    - listitem [ref=e22]: Process and analyze your documents using AI technology.
+    - listitem [ref=e23]: Manage your account and subscription.
+    - listitem [ref=e24]: Send you important notifications about the App.
+    - listitem [ref=e25]: Respond to your requests and provide customer support.
+    - listitem [ref=e26]: Detect, prevent, and address technical issues and security threats.
+  - heading "3. Data Storage and Security" [level=2] [ref=e27]
+  - paragraph [ref=e28]: Your documents are primarily stored locally on your device. When AI analysis is required, documents are transmitted securely to our servers using industry-standard encryption (TLS 1.3). We use Supabase for secure cloud storage with row-level security policies.
+  - paragraph [ref=e29]: We implement appropriate technical and organizational measures to protect your personal data against unauthorized access, alteration, disclosure, or destruction.
+  - heading "4. Third-Party Services" [level=2] [ref=e30]
+  - paragraph [ref=e31]: "We use the following third-party services:"
+  - list [ref=e32]:
+    - listitem [ref=e33]:
+      - strong [ref=e34]: "Anthropic (Claude AI):"
+      - text: For document analysis and natural language processing.
+    - listitem [ref=e35]:
+      - strong [ref=e36]: "OpenAI:"
+      - text: For AI-powered document understanding.
+    - listitem [ref=e37]:
+      - strong [ref=e38]: "Google Gemini:"
+      - text: For advanced document analysis.
+    - listitem [ref=e39]:
+      - strong [ref=e40]: "ElevenLabs:"
+      - text: For text-to-speech functionality.
+    - listitem [ref=e41]:
+      - strong [ref=e42]: "RevenueCat:"
+      - text: For subscription management.
+    - listitem [ref=e43]:
+      - strong [ref=e44]: "Supabase:"
+      - text: For secure data storage.
+    - listitem [ref=e45]:
+      - strong [ref=e46]: "Apple App Store:"
+      - text: For payment processing.
+  - paragraph [ref=e47]: Each third-party service has its own privacy policy governing the use of your information.
+  - heading "5. Data Sharing" [level=2] [ref=e48]
+  - paragraph [ref=e49]: "We do not sell, trade, or rent your personal information to third parties. We may share your information only in the following circumstances:"
+  - list [ref=e50]:
+    - listitem [ref=e51]: With your explicit consent.
+    - listitem [ref=e52]: To comply with legal obligations or respond to lawful requests.
+    - listitem [ref=e53]: To protect our rights, privacy, safety, or property.
+    - listitem [ref=e54]: With service providers who assist us in operating the App (under strict confidentiality agreements).
+  - heading "6. Your Rights" [level=2] [ref=e55]
+  - paragraph [ref=e56]: "You have the right to:"
+  - list [ref=e57]:
+    - listitem [ref=e58]: Access, correct, or delete your personal data.
+    - listitem [ref=e59]: Withdraw consent for data processing at any time.
+    - listitem [ref=e60]: Request a copy of your data in a portable format.
+    - listitem [ref=e61]: Object to the processing of your personal data.
+    - listitem [ref=e62]: Lodge a complaint with a data protection authority.
+  - heading "7. Children's Privacy" [level=2] [ref=e63]
+  - paragraph [ref=e64]: The App is not intended for children under the age of 13. We do not knowingly collect personal information from children under 13. If we become aware that we have collected such information, we will take steps to delete it promptly.
+  - heading "8. Data Retention" [level=2] [ref=e65]
+  - paragraph [ref=e66]: We retain your personal data only for as long as necessary to fulfill the purposes outlined in this Privacy Policy, unless a longer retention period is required by law. When you delete your account, we will delete or anonymize your personal data within 30 days.
+  - heading "9. International Data Transfers" [level=2] [ref=e67]
+  - paragraph [ref=e68]: Your information may be transferred to and processed in countries other than your country of residence. We ensure that appropriate safeguards are in place to protect your data in accordance with applicable data protection laws.
+  - heading "10. Changes to This Privacy Policy" [level=2] [ref=e69]
+  - paragraph [ref=e70]: We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the new Privacy Policy within the App and updating the "Last updated" date.
+  - heading "11. Contact Us" [level=2] [ref=e71]
+  - paragraph [ref=e72]: "If you have any questions about this Privacy Policy or our data practices, please contact us at:"
+  - paragraph [ref=e73]:
+    - strong [ref=e74]: "Email:"
+    - link "contact@adminguide.app" [ref=e75] [cursor=pointer]:
+      - /url: mailto:contact@adminguide.app
+  - paragraph [ref=e76]:
+    - strong [ref=e77]: "Developer:"
+    - text: Christophe G. Weber
+  - paragraph [ref=e79]: © 2026 AdminGuide. All rights reserved.

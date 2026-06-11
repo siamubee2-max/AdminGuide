@@ -1,0 +1,31 @@
+MonAdmin est l’assistant administratif conçu pour les seniors et leurs aidants. Photographiez un courrier (CPAM, impôts, EDF, banque…) : l’intelligence artificielle le lit, le résume en langage clair et vous indique quoi faire, avec un code couleur d’urgence (vert, orange, rouge).
+
+POURQUOI MONADMIN ?
+• Fini le jargon : chaque document devient une explication simple et une action concrète.
+• Interface L99 : textes larges, boutons hauts, contrastes élevés, navigation en 3 onglets — pensée pour l’accessibilité (WCAG).
+• Design Liquid Glass (iOS 26) : moderne, lisible, rassurant.
+• Mode vocal : « Scanne un courrier », « Lis mon dernier courrier » — sans gestes compliqués.
+• Partage famille : les aidants suivent les courriers importants (offre Famille).
+
+FONCTIONNALITÉS
+• Scanner : appareil photo ou import depuis la photothèque.
+• Analyse IA : type de courrier, organisme, échéances, montants, recommandations.
+• Documents : historique classé par catégories (santé, énergie, impôts…).
+• Tableau de bord et historique des actions.
+• Réglages : profil, taille du texte, mode sombre, contraste renforcé.
+• Langues : français, anglais, espagnol.
+
+OFFRES
+• Gratuit : découverte avec limites d’usage.
+• Essentiel : scans illimités, analyse complète, lecture vocale, historique illimité.
+• Famille : tout Essentiel + partage jusqu’à 5 proches, alertes aidants, export PDF.
+
+CONFIDENTIALITÉ
+Vos courriers sont traités de façon sécurisée (chiffrement en transit). Consultez notre politique de confidentialité dans l’app ou sur le web.
+
+——
+Abonnements auto-renouvelables (Essentiel / Famille, mensuel ou annuel). Le paiement est débité sur votre compte Apple à la confirmation. L’abonnement se renouvelle automatiquement sauf désactivation au moins 24 h avant la fin de la période. Gérez ou annulez dans Réglages > [votre nom] > Abonnements. Politique de confidentialité : https://adminguide.app/legal/privacy-policy.html — CGU : https://adminguide.app/legal/terms-of-use.html
+
+MonAdmin ne remplace pas un conseiller juridique, médical ou fiscal. En cas de doute sur un courrier officiel, contactez l’organisme émetteur ou un professionnel.
+
+Support : contact@adminguide.app

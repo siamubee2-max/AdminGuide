@@ -1,0 +1,53 @@
+{
+  "subscriptionGroupReferenceName": "MonAdmin Premium",
+  "subscriptionGroupDisplayName": {
+    "fr-FR": "MonAdmin Premium",
+    "en-US": "MonAdmin Premium"
+  },
+  "entitlements": {
+    "premium": "Essentiel — scans illimités, IA complète, lecture vocale",
+    "family": "Famille — partage aidants, alertes, export PDF"
+  },
+  "products": [
+    {
+      "productId": "com.adminguide.monadmin.essential.monthly",
+      "type": "AUTO_RENEWABLE",
+      "duration": "P1M",
+      "revenueCatPackageId": "$rc_monthly",
+      "entitlement": "premium",
+      "referenceName": "Essentiel Mensuel",
+      "priceTierEUR": 9.99,
+      "priceTierUSD": 9.99
+    },
+    {
+      "productId": "com.adminguide.monadmin.essential.annual",
+      "type": "AUTO_RENEWABLE",
+      "duration": "P1Y",
+      "revenueCatPackageId": "$rc_annual",
+      "entitlement": "premium",
+      "referenceName": "Essentiel Annuel",
+      "priceTierEUR": 59.99,
+      "priceTierUSD": 59.99
+    },
+    {
+      "productId": "com.adminguide.monadmin.family.monthly",
+      "type": "AUTO_RENEWABLE",
+      "duration": "P1M",
+      "revenueCatPackageId": "$rc_family_monthly",
+      "entitlement": "family",
+      "referenceName": "Famille Mensuel",
+      "priceTierEUR": 14.99,
+      "priceTierUSD": 14.99
+    },
+    {
+      "productId": "com.adminguide.monadmin.family.annual",
+      "type": "AUTO_RENEWABLE",
+      "duration": "P1Y",
+      "revenueCatPackageId": "$rc_family_annual",
+      "entitlement": "family",
+      "referenceName": "Famille Annuel",
+      "priceTierEUR": 99.99,
+      "priceTierUSD": 99.99
+    }
+  ]
+}

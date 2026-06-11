@@ -1,0 +1,18 @@
+{
+  "appName": "MonAdmin",
+  "designSystem": "L99",
+  "bundleId": "com.adminguide.monadmin",
+  "sku": "monadmin-l99-ios",
+  "primaryLocale": "fr-FR",
+  "platform": "IOS",
+  "minimumOsVersion": "26.0",
+  "marketingVersion": "1.0.0",
+  "buildVersion": "1",
+  "developerName": "Christophe G. Weber",
+  "supportEmail": "contact@adminguide.app",
+  "copyright": "© 2026 Christophe G. Weber",
+  "primaryCategory": "PRODUCTIVITY",
+  "secondaryCategory": "LIFESTYLE",
+  "contentRights": "DOES_NOT_USE_THIRD_PARTY_CONTENT",
+  "ageRating": "4+"
+}

@@ -1,0 +1,6 @@
+Première version App Store de MonAdmin (design L99, iOS 26) :
+• Scanner et analyse IA de vos courriers administratifs
+• Explications simples, niveaux d’urgence et actions recommandées
+• Mode vocal, historique, partage famille (abonnement Famille)
+• Interface accessible : grands textes, contrastes, Liquid Glass
+• Français, anglais et espagnol

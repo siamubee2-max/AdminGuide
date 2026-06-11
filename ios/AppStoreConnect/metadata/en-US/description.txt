@@ -1,0 +1,31 @@
+MonAdmin is an AI administrative assistant built for older adults and family caregivers. Take a photo of a letter or bill (health insurance, tax, utility, bank…)—AI reads it, explains it in plain language, and tells you what to do next, with clear urgency colors.
+
+WHY MONADMIN?
+• No jargon: every document becomes a simple explanation and a concrete action.
+• L99 interface: large text, tall buttons, strong contrast, three-tab navigation—designed for accessibility.
+• Liquid Glass on iOS 26: modern, calm, easy to read.
+• Voice mode: “Scan a letter”, “Read my last letter”—no complex gestures.
+• Family sharing for caregivers (Family plan).
+
+FEATURES
+• Scanner: camera or photo library import.
+• AI analysis: document type, sender, deadlines, amounts, recommendations.
+• Documents library with categories.
+• Dashboard and action history.
+• Settings: profile, text size, dark mode, high contrast.
+• Languages: French, English, Spanish.
+
+PLANS
+• Free: try with usage limits.
+• Essential: unlimited scans, full analysis, voice readout, unlimited history.
+• Family: everything in Essential plus sharing for up to 5 relatives, caregiver alerts, PDF export.
+
+PRIVACY
+Your documents are processed securely in transit. See our in-app and web privacy policy.
+
+——
+Auto-renewable subscriptions (Essential / Family, monthly or annual). Payment charged to your Apple ID. Renews unless canceled at least 24 hours before period end. Manage in Settings > [your name] > Subscriptions. Privacy: https://adminguide.app/legal/privacy-policy.html — Terms: https://adminguide.app/legal/terms-of-use.html
+
+MonAdmin is not legal, medical, or tax advice. When in doubt, contact the issuing organization or a qualified professional.
+
+Support: contact@adminguide.app

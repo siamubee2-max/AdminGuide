@@ -1,0 +1,329 @@
+import SwiftUI
+import AVFoundation
+
+struct DocumentsView: View {
+    @Environment(AppEnvironment.self) private var environment
+    @Environment(\.colorScheme) private var colorScheme
+
+    @State private var searchText = ""
+    @State private var category: DocumentCategory = .tous
+
+    private var filtered: [AdminDocument] {
+        environment.documents.documents.filter { doc in
+            let cat = category == .tous || doc.categorie == category
+            let search = searchText.isEmpty
+                || doc.titre.localizedCaseInsensitiveContains(searchText)
+                || doc.organisme.localizedCaseInsensitiveContains(searchText)
+            return cat && search
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if environment.documents.isLoading && environment.documents.documents.isEmpty {
+                    ProgressView(L10n.t("common.loading"))
+                } else if filtered.isEmpty {
+                    ContentUnavailableView(
+                        L10n.t("docs.title"),
+                        systemImage: "folder",
+                        description: Text(L10n.t("docs.empty"))
+                    )
+                } else {
+                    listContent
+                }
+            }
+            .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+            .navigationTitle(L10n.t("docs.title"))
+            .searchable(text: $searchText, prompt: "Rechercher")
+            .refreshable { await environment.documents.load() }
+        }
+    }
+
+    private var listContent: some View {
+        List {
+            Section {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack {
+                        ForEach(DocumentCategory.allCases, id: \.self) { cat in
+                            Button { category = cat } label: {
+                                Text(cat.label)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 10)
+                                    .background(category == cat ? L99Theme.Colors.primary : .clear, in: Capsule())
+                                    .foregroundStyle(category == cat ? .white : L99Theme.Colors.foreground(colorScheme))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            }
+            ForEach(filtered) { doc in
+                Button {
+                    environment.router.present(.result(doc))
+                } label: {
+                    DocumentRow(document: doc)
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+            .onDelete { offsets in
+                for i in offsets {
+                    environment.documents.remove(id: filtered[i].id)
+                }
+            }
+        }
+        .listStyle(.plain)
+    }
+}
+
+struct DocumentDetailView: View {
+    @Environment(AppEnvironment.self) private var environment
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dismiss) private var dismiss
+
+    let document: AdminDocument
+
+    @State private var isSpeaking = false
+    @State private var showTemplates = false
+    @State private var showFamilyShare = false
+    @State private var showDeleteAlert = false
+    @State private var showReminderMenu = false
+    @State private var reminderFeedback: String?
+    @State private var synthesizer = SpeechSynthesizer()
+
+    private var shareText: String {
+        var parts = [document.organisme, document.titre, document.explication, "Action : \(document.action)"]
+        if let m = document.montant { parts.insert("Montant : \(m)", at: 2) }
+        if let d = document.dateLimite { parts.insert("Échéance : \(d)", at: 2) }
+        return parts.joined(separator: "\n\n")
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: L99Theme.Spacing.lg) {
+                header
+                if document.montant != nil || document.dateLimite != nil { metaRow }
+                infoCard("Explication", document.explication, "text.book.closed.fill")
+                infoCard("Action recommandée", document.action, "checkmark.circle.fill")
+                if let path = document.imagePath, let img = UIImage(contentsOfFile: path) {
+                    Image(uiImage: img)
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: L99Theme.Radius.card, style: .continuous))
+                }
+                actionBar
+                divider
+                secondaryActions
+            }
+            .padding(L99Theme.Spacing.lg)
+        }
+        .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+        .navigationTitle(document.organisme)
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showTemplates) {
+            ResponseTemplatesView(document: document)
+                .environment(environment)
+        }
+        .sheet(isPresented: $showFamilyShare) {
+            ShareDocumentView(document: document)
+                .environment(environment)
+        }
+        .alert("Supprimer ce document ?", isPresented: $showDeleteAlert) {
+            Button("Supprimer", role: .destructive) {
+                environment.documents.remove(id: document.id)
+                dismiss()
+            }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Cette action est irréversible.")
+        }
+        .onAppear {
+            environment.history.log(.view, title: "Document consulté", description: document.titre, document: document)
+        }
+        .onDisappear { synthesizer.stop() }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: L99Theme.Spacing.sm) {
+            HStack {
+                UrgenceBadge(level: document.urgence)
+                Spacer()
+                Text(document.dateAjout)
+                    .font(.caption)
+                    .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+            }
+            Text(document.titre)
+                .font(.system(size: 28, weight: .bold, design: .rounded))
+            Label(document.organisme, systemImage: "building.2")
+                .l99Body(17)
+                .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+        }
+    }
+
+    @ViewBuilder
+    private var metaRow: some View {
+        HStack(spacing: L99Theme.Spacing.md) {
+            if let montant = document.montant {
+                metaChip(montant, "eurosign.circle.fill", Color(hex: 0xD97706))
+            }
+            if let date = document.dateLimite {
+                metaChip(date, "calendar.badge.exclamationmark", L99Theme.Colors.destructive)
+            }
+        }
+    }
+
+    private func metaChip(_ value: String, _ symbol: String, _ color: Color) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol).foregroundStyle(color)
+            Text(value).font(.system(size: 15, weight: .semibold))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .l99GlassCard(cornerRadius: 16, tint: color.opacity(0.1))
+    }
+
+    private func infoCard(_ title: String, _ content: String, _ symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: symbol).l99Label(18)
+            Text(content).l99Body(18)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(L99Theme.Spacing.lg)
+        .l99GlassCard()
+    }
+
+    private var actionBar: some View {
+        HStack(spacing: L99Theme.Spacing.sm) {
+            tinyButton(symbol: isSpeaking ? "stop.circle.fill" : "speaker.wave.2.fill",
+                       label: isSpeaking ? "Stop" : "Lire",
+                       tint: isSpeaking ? L99Theme.Colors.destructive : L99Theme.Colors.primary) {
+                if isSpeaking { synthesizer.stop(); isSpeaking = false }
+                else { synthesizer.speak(shareText); isSpeaking = true }
+            }
+            tinyButton(symbol: "doc.on.doc.fill", label: "Copier", tint: L99Theme.Colors.primary) {
+                UIPasteboard.general.string = shareText
+            }
+            ShareLink(item: shareText) {
+                VStack(spacing: 4) {
+                    Image(systemName: "square.and.arrow.up.fill").font(.title2)
+                    Text("Partager").font(.caption)
+                }
+                .frame(maxWidth: .infinity, minHeight: 64)
+                .buttonStyle(.bordered)
+            }
+            .buttonStyle(.bordered)
+            .tint(L99Theme.Colors.primary)
+            if document.dateLimite != nil {
+                tinyButton(symbol: "bell.fill", label: "Rappel", tint: Color(hex: 0xD97706)) {
+                    showReminderMenu = true
+                }
+                .confirmationDialog("Programmer un rappel", isPresented: $showReminderMenu) {
+                    Button("La veille") { Task { await scheduleReminder(days: 1) } }
+                    Button("3 jours avant") { Task { await scheduleReminder(days: 3) } }
+                    Button("1 semaine avant") { Task { await scheduleReminder(days: 7) } }
+                    Button("Annuler", role: .cancel) {}
+                } message: {
+                    Text("Vous serez notifié avant l'échéance.")
+                }
+            }
+        }
+    }
+
+    private func tinyButton(symbol: String, label: String, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: symbol).font(.title2)
+                Text(label).font(.caption)
+            }
+            .frame(maxWidth: .infinity, minHeight: 64)
+        }
+        .buttonStyle(.bordered)
+        .tint(tint)
+    }
+
+    private var divider: some View { Divider().padding(.vertical, 4) }
+
+    private var secondaryActions: some View {
+        VStack(spacing: L99Theme.Spacing.sm) {
+            Button { showTemplates = true } label: {
+                Label("Modèles de réponse", systemImage: "pencil.and.list.clipboard")
+                    .frame(maxWidth: .infinity, minHeight: 52)
+            }
+            .buttonStyle(.bordered)
+            .tint(L99Theme.Colors.primary)
+
+            if environment.premium.tier.isFamily {
+                Button { showFamilyShare = true } label: {
+                    Label("Partager avec la famille", systemImage: "person.2.fill")
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.bordered)
+                .tint(L99Theme.Colors.primary)
+            }
+
+            Button(role: .destructive) { showDeleteAlert = true } label: {
+                Label("Supprimer", systemImage: "trash")
+                    .frame(maxWidth: .infinity, minHeight: 52)
+            }
+            .buttonStyle(.bordered)
+            .tint(L99Theme.Colors.destructive)
+        }
+    }
+
+    private func scheduleReminder(days: Int) async {
+        await NotificationService.shared.requestPermission()
+        do {
+            try await NotificationService.shared.scheduleReminder(for: document, daysBeforeDeadline: days)
+            environment.history.log(
+                .reminderSet,
+                title: "Rappel programmé",
+                description: "\(days) jour\(days > 1 ? "s" : "") avant \(document.titre)",
+                document: document
+            )
+        } catch {
+            // Silently handle — notification permission might be denied
+        }
+    }
+}
+
+// Simple wrapper to avoid Sendable issues with AVSpeechSynthesizer in @State
+@MainActor
+private final class SpeechSynthesizer {
+    private let av = AVSpeechSynthesizer()
+
+    func speak(_ text: String, language: String = "fr-FR") {
+        let u = AVSpeechUtterance(string: text)
+        u.voice = AVSpeechSynthesisVoice(language: language)
+        u.rate = 0.48
+        av.speak(u)
+    }
+
+    func stop() {
+        av.stopSpeaking(at: .immediate)
+    }
+}
+
+private struct DocumentRow: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let document: AdminDocument
+
+    var body: some View {
+        HStack {
+            Image(systemName: document.categorie.symbolName)
+                .frame(width: 48, height: 48)
+                .foregroundStyle(L99Theme.Colors.primary)
+            VStack(alignment: .leading) {
+                Text(document.titre).l99Label(17).lineLimit(2)
+                Text(document.organisme)
+                    .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+            }
+            Spacer()
+            UrgenceBadge(level: document.urgence)
+        }
+        .padding(L99Theme.Spacing.md)
+        .l99GlassCard()
+    }
+}

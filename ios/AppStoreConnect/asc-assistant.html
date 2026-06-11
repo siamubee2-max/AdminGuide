@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MonAdmin L99 — Assistant App Store Connect</title>
+  <style>
+    :root { --bg: #ECFEFF; --fg: #164E63; --primary: #0891B2; --accent: #059669; }
+    body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 24px; line-height: 1.5; }
+    h1 { font-size: 1.75rem; }
+    h2 { margin-top: 2rem; color: var(--primary); }
+    .grid { display: grid; gap: 16px; max-width: 960px; }
+    label { font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 6px; }
+    textarea { width: 100%; min-height: 80px; font: inherit; padding: 12px; border-radius: 12px; border: 1px solid #bae6fd; background: rgba(255,255,255,0.8); }
+    textarea.tall { min-height: 280px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+    a.btn, button.btn {
+      background: var(--primary); color: white; padding: 12px 20px; border-radius: 12px;
+      text-decoration: none; font-weight: 600; border: none; cursor: pointer; font-size: 1rem;
+    }
+    button.btn.secondary { background: var(--accent); }
+    .shots { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+    .shots img { height: 320px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .hint { font-size: 0.85rem; opacity: 0.85; margin-top: 8px; }
+    iframe { width: 100%; height: 200px; border: 1px solid #bae6fd; border-radius: 12px; background: white; }
+  </style>
+</head>
+<body>
+  <h1>MonAdmin L99 — Assistant App Store Connect</h1>
+  <p>Copiez chaque champ dans <a href="https://appstoreconnect.apple.com/apps" target="_blank" rel="noopener">App Store Connect</a> après connexion Apple ID.</p>
+
+  <div class="row">
+    <a class="btn" href="https://appstoreconnect.apple.com/login" target="_blank" rel="noopener">Ouvrir App Store Connect</a>
+    <button class="btn secondary" type="button" onclick="copyAll()">Copier la description</button>
+  </div>
+
+  <div class="grid" id="fields"></div>
+
+  <h2>Captures d’écran (1290×2796)</h2>
+  <p class="hint">Fichiers générés par Playwright — à glisser-déposer dans ASC → Version → Captures d’écran.</p>
+  <div class="shots" id="shots"></div>
+
+  <h2>Pages légales (aperçu local)</h2>
+  <p><a href="http://127.0.0.1:8766/privacy-policy.html" target="_blank">Confidentialité</a> ·
+     <a href="http://127.0.0.1:8766/support.html" target="_blank">Assistance</a> ·
+     <a href="http://127.0.0.1:8766/terms-of-use.html" target="_blank">CGU</a></p>
+
+  <script>
+    const meta = {
+      'Nom': 'MonAdmin',
+      'Sous-titre': 'Courriers admin simplifiés',
+      'Texte promotionnel': 'Interface L99 pensée seniors : gros textes, Liquid Glass iOS 26, commandes vocales. Scannez un courrier, l’IA l’explique simplement.',
+      'Mots-clés': 'courrier,administratif,senior,scanner,IA,famille,facture,impots,sante,retraite,aidant,vocal,accessibilite',
+      'URL assistance': 'https://adminguide.app/legal/support.html',
+      'URL marketing': 'https://adminguide.app',
+      'URL confidentialité': 'https://adminguide.app/legal/privacy-policy.html',
+    };
+    const desc = document.createElement('textarea');
+    desc.className = 'tall';
+    desc.id = 'description';
+    fetch('metadata/fr-FR/description.txt').then(r => r.text()).then(t => { desc.value = t; }).catch(() => {
+      desc.value = '(Lancez le serveur depuis ios/AppStoreConnect : python3 -m http.server 8770)';
+    });
+
+    const container = document.getElementById('fields');
+    for (const [label, value] of Object.entries(meta)) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<label>${label}</label>`;
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.readOnly = true;
+      ta.onclick = () => { ta.select(); navigator.clipboard.writeText(ta.value); };
+      wrap.appendChild(ta);
+      container.appendChild(wrap);
+    }
+    const dw = document.createElement('div');
+    dw.innerHTML = '<label>Description</label>';
+    dw.appendChild(desc);
+    container.appendChild(dw);
+
+    const sets = [
+      { title: 'iPhone 6,7″ (1290×2796)', path: 'screenshots/fr-FR/iphone-6.7/' },
+      { title: 'iPhone 6,9″ (1320×2868)', path: 'screenshots/fr-FR/iphone-6.9/' },
+      { title: 'iPad 13″ (2064×2752)', path: 'screenshots/fr-FR/ipad-13/' },
+    ];
+    const files = ['01-accueil.png','02-scanner.png','03-resultat.png','04-documents.png','05-vocal.png'];
+    const sg = document.getElementById('shots');
+    sets.forEach(set => {
+      const h = document.createElement('h3');
+      h.textContent = set.title;
+      h.style.marginTop = '1rem';
+      sg.appendChild(h);
+      const row = document.createElement('div');
+      row.className = 'shots';
+      files.forEach(f => {
+        const img = document.createElement('img');
+        img.src = set.path + f;
+        img.alt = f;
+        row.appendChild(img);
+      });
+      sg.appendChild(row);
+    });
+
+    function copyAll() {
+      desc.select();
+      navigator.clipboard.writeText(desc.value);
+      alert('Description copiée.');
+    }
+  </script>
+</body>
+</html>

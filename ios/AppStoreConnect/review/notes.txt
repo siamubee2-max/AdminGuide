@@ -1,0 +1,29 @@
+MonAdmin (L99) — notes pour l’équipe App Review
+
+CONTEXTE
+Application d’assistance administrative pour seniors (iOS 26, SwiftUI). L’utilisateur photographie un courrier ; le serveur backend analyse le document via IA et renvoie une explication simplifiée. Pas de compte obligatoire : identification par device_id (Supabase).
+
+ACCÈS REVIEWER
+• Aucun login requis pour tester le parcours principal.
+• Au premier lancement : choisir « Je suis senior » ou « Je suis aidant » (code optionnel).
+• Sans backend configuré : l’analyse IA retourne un résultat de démonstration local (mock).
+• Avec backend : définir ADMIN_API_BASE_URL et APP_API_KEY dans la build de soumission.
+
+PERMISSIONS
+• Caméra / photothèque : scan de courriers.
+• Micro + reconnaissance vocale : mode vocal (commandes en français).
+
+ACHATS INTÉGRÉS
+• RevenueCat — entitlements « premium » (Essentiel) et « family » (Famille).
+• Écran Premium accessible depuis l’accueil ou lors du dépassement des limites gratuites.
+• Restauration des achats disponible.
+
+CONTENU GÉNÉRÉ PAR L’IA
+• Les explications sont produites par modèles tiers (Claude / OpenAI / Gemini selon configuration serveur).
+• L’app affiche un disclaimer : ne remplace pas un conseil juridique ou médical.
+
+FRANCECONNECT
+• Écran « à venir » — pas de connexion réelle aux services publics dans cette version.
+
+CONTACT
+contact@adminguide.app — Christophe G. Weber

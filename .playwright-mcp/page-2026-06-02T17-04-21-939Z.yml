@@ -1,0 +1,54 @@
+- generic [active] [ref=e1]:
+  - heading "MonAdmin L99 — Assistant App Store Connect" [level=1] [ref=e2]
+  - paragraph [ref=e3]:
+    - text: Copiez chaque champ dans
+    - link "App Store Connect" [ref=e4] [cursor=pointer]:
+      - /url: https://appstoreconnect.apple.com/apps
+    - text: après connexion Apple ID.
+  - generic [ref=e5]:
+    - link "Ouvrir App Store Connect" [ref=e6] [cursor=pointer]:
+      - /url: https://appstoreconnect.apple.com/login
+    - button "Copier la description" [ref=e7] [cursor=pointer]
+  - generic [ref=e8]:
+    - generic [ref=e9]:
+      - generic [ref=e10]: Nom
+      - textbox [ref=e11]: MonAdmin
+    - generic [ref=e12]:
+      - generic [ref=e13]: Sous-titre
+      - textbox [ref=e14]: Courriers admin simplifiés
+    - generic [ref=e15]:
+      - generic [ref=e16]: Texte promotionnel
+      - textbox [ref=e17]: "Interface L99 pensée seniors : gros textes, Liquid Glass iOS 26, commandes vocales. Scannez un courrier, l’IA l’explique simplement."
+    - generic [ref=e18]:
+      - generic [ref=e19]: Mots-clés
+      - textbox [ref=e20]: courrier,administratif,senior,scanner,IA,famille,facture,impots,sante,retraite,aidant,vocal,accessibilite
+    - generic [ref=e21]:
+      - generic [ref=e22]: URL assistance
+      - textbox [ref=e23]: https://adminguide.app/legal/support.html
+    - generic [ref=e24]:
+      - generic [ref=e25]: URL marketing
+      - textbox [ref=e26]: https://adminguide.app
+    - generic [ref=e27]:
+      - generic [ref=e28]: URL confidentialité
+      - textbox [ref=e29]: https://adminguide.app/legal/privacy-policy.html
+    - generic [ref=e30]:
+      - generic [ref=e31]: Description
+      - textbox [ref=e32]: "MonAdmin est l’assistant administratif conçu pour les seniors et leurs aidants. Photographiez un courrier (CPAM, impôts, EDF, banque…) : l’intelligence artificielle le lit, le résume en langage clair et vous indique quoi faire, avec un code couleur d’urgence (vert, orange, rouge). POURQUOI MONADMIN ? • Fini le jargon : chaque document devient une explication simple et une action concrète. • Interface L99 : textes larges, boutons hauts, contrastes élevés, navigation en 3 onglets — pensée pour l’accessibilité (WCAG). • Design Liquid Glass (iOS 26) : moderne, lisible, rassurant. • Mode vocal : « Scanne un courrier », « Lis mon dernier courrier » — sans gestes compliqués. • Partage famille : les aidants suivent les courriers importants (offre Famille). FONCTIONNALITÉS • Scanner : appareil photo ou import depuis la photothèque. • Analyse IA : type de courrier, organisme, échéances, montants, recommandations. • Documents : historique classé par catégories (santé, énergie, impôts…). • Tableau de bord et historique des actions. • Réglages : profil, taille du texte, mode sombre, contraste renforcé. • Langues : français, anglais, espagnol. OFFRES • Gratuit : découverte avec limites d’usage. • Essentiel : scans illimités, analyse complète, lecture vocale, historique illimité. • Famille : tout Essentiel + partage jusqu’à 5 proches, alertes aidants, export PDF. CONFIDENTIALITÉ Vos courriers sont traités de façon sécurisée (chiffrement en transit). Consultez notre politique de confidentialité dans l’app ou sur le web. —— Abonnements auto-renouvelables (Essentiel / Famille, mensuel ou annuel). Le paiement est débité sur votre compte Apple à la confirmation. L’abonnement se renouvelle automatiquement sauf désactivation au moins 24 h avant la fin de la période. Gérez ou annulez dans Réglages > [votre nom] > Abonnements. Politique de confidentialité : https://adminguide.app/legal/privacy-policy.html — CGU : https://adminguide.app/legal/terms-of-use.html MonAdmin ne remplace pas un conseiller juridique, médical ou fiscal. En cas de doute sur un courrier officiel, contactez l’organisme émetteur ou un professionnel. Support : contact@adminguide.app"
+  - heading "Captures d’écran (1290×2796)" [level=2] [ref=e33]
+  - paragraph [ref=e34]: Fichiers générés par Playwright — à glisser-déposer dans ASC → Version → Captures d’écran.
+  - generic [ref=e35]:
+    - img "screenshots/fr-FR/iphone-6.7/01-accueil.png" [ref=e36]
+    - img "screenshots/fr-FR/iphone-6.7/02-scanner.png" [ref=e37]
+    - img "screenshots/fr-FR/iphone-6.7/03-resultat.png" [ref=e38]
+    - img "screenshots/fr-FR/iphone-6.7/04-documents.png" [ref=e39]
+    - img "screenshots/fr-FR/iphone-6.7/05-vocal.png" [ref=e40]
+  - heading "Pages légales (aperçu local)" [level=2] [ref=e41]
+  - paragraph [ref=e42]:
+    - link "Confidentialité" [ref=e43] [cursor=pointer]:
+      - /url: http://127.0.0.1:8766/privacy-policy.html
+    - text: ·
+    - link "Assistance" [ref=e44] [cursor=pointer]:
+      - /url: http://127.0.0.1:8766/support.html
+    - text: ·
+    - link "CGU" [ref=e45] [cursor=pointer]:
+      - /url: http://127.0.0.1:8766/terms-of-use.html
