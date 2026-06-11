@@ -1,0 +1,6 @@
+First App Store release of MonAdmin (L99 design, iOS 26):
+• Scan and AI-analyze administrative mail
+• Plain-language explanations, urgency levels, recommended actions
+• Voice mode, history, family sharing (Family plan)
+• Accessible UI: large text, high contrast, Liquid Glass
+• French, English, and Spanish

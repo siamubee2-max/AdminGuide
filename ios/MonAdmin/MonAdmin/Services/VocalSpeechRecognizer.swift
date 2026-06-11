@@ -1,0 +1,64 @@
+import AVFoundation
+import Speech
+
+@MainActor
+final class VocalSpeechRecognizer {
+    private let audioEngine = AVAudioEngine()
+    private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
+    private var recognitionTask: SFSpeechRecognitionTask?
+    private let recognizer: SFSpeechRecognizer?
+
+    init(locale: Locale = Locale(identifier: "fr_FR")) {
+        recognizer = SFSpeechRecognizer(locale: locale)
+    }
+
+    var isRunning: Bool { audioEngine.isRunning }
+
+    func start(onUpdate: @escaping (String) -> Void) throws {
+        guard let recognizer, recognizer.isAvailable else {
+            throw VocalSpeechError.unavailable
+        }
+        stop()
+
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+        try session.setActive(true, options: .notifyOthersOnDeactivation)
+
+        recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
+        guard let recognitionRequest else { throw VocalSpeechError.unavailable }
+        recognitionRequest.shouldReportPartialResults = true
+
+        let inputNode = audioEngine.inputNode
+        recognitionTask = recognizer.recognitionTask(with: recognitionRequest) { result, error in
+            Task { @MainActor in
+                if let result {
+                    onUpdate(result.bestTranscription.formattedString)
+                }
+                if error != nil || result?.isFinal == true {
+                    self.stop()
+                }
+            }
+        }
+
+        let format = inputNode.outputFormat(forBus: 0)
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+            recognitionRequest.append(buffer)
+        }
+        audioEngine.prepare()
+        try audioEngine.start()
+    }
+
+    func stop() {
+        audioEngine.stop()
+        audioEngine.inputNode.removeTap(onBus: 0)
+        recognitionRequest?.endAudio()
+        recognitionRequest = nil
+        recognitionTask?.cancel()
+        recognitionTask = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    enum VocalSpeechError: Error {
+        case unavailable
+    }
+}

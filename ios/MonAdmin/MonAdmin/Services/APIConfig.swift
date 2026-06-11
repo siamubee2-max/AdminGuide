@@ -1,0 +1,41 @@
+import Foundation
+
+enum APIConfig {
+    static var backendBaseURL: URL? {
+        let raw = Bundle.main.object(forInfoDictionaryKey: "ADMIN_API_BASE_URL") as? String
+        guard let raw, !raw.isEmpty, let url = URL(string: raw) else { return nil }
+        return url
+    }
+
+    static var appAPIKey: String? {
+        let key = Bundle.main.object(forInfoDictionaryKey: "APP_API_KEY") as? String
+        guard let key, !key.isEmpty else { return nil }
+        return key
+    }
+
+    static var supabaseURL: URL? {
+        let raw = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_URL") as? String
+        guard let raw, !raw.isEmpty, let url = URL(string: raw) else { return nil }
+        return url
+    }
+
+    static var supabaseAnonKey: String? {
+        let key = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_ANON_KEY") as? String
+        guard let key, !key.isEmpty else { return nil }
+        return key
+    }
+
+    static var revenueCatAPIKey: String? {
+        let key = Bundle.main.object(forInfoDictionaryKey: "REVENUECAT_API_KEY") as? String
+        guard let key, !key.isEmpty else { return nil }
+        return key
+    }
+
+    static var isSupabaseEnabled: Bool {
+        supabaseURL != nil && supabaseAnonKey != nil
+    }
+
+    static var isBackendEnabled: Bool {
+        backendBaseURL != nil
+    }
+}

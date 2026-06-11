@@ -1,0 +1,1 @@
+mail,administrative,senior,scanner,AI,family,bills,taxes,health,caregiver,voice,accessibility
