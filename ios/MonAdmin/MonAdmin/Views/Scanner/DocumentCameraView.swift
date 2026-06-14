@@ -32,18 +32,18 @@ struct DocumentCameraView: UIViewControllerRepresentable {
         ) {
             let image = scan.imageOfPage(at: 0)
             onCapture(image)
-            dismiss()
+            MainActor.assumeIsolated { dismiss() }
         }
 
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
-            dismiss()
+            MainActor.assumeIsolated { dismiss() }
         }
 
         func documentCameraViewController(
             _ controller: VNDocumentCameraViewController,
             didFailWithError error: Error
         ) {
-            dismiss()
+            MainActor.assumeIsolated { dismiss() }
         }
     }
 }
