@@ -54,6 +54,34 @@ enum InkTheme {
     }
 }
 
+/// Standard ink surface card: white/dark surface, hairline border (or a 2px
+/// ink border when emphasized), rounded corners. Reads its own color scheme.
+struct InkCard: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    var emphasized: Bool = false
+
+    func body(content: Content) -> some View {
+        content
+            .background(
+                InkTheme.Colors.surface(scheme),
+                in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous)
+                    .strokeBorder(
+                        emphasized ? InkTheme.Colors.foreground(scheme) : InkTheme.Colors.hairline(scheme),
+                        lineWidth: emphasized ? 2 : 1
+                    )
+            )
+    }
+}
+
+extension View {
+    func inkCard(emphasized: Bool = false) -> some View {
+        modifier(InkCard(emphasized: emphasized))
+    }
+}
+
 /// Primary call-to-action. Filled with ink (inverts in dark mode) — the
 /// premium "black button" gesture. Never confusable with an input field.
 struct InkPrimaryButton: View {

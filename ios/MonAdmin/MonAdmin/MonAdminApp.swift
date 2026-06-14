@@ -8,7 +8,7 @@ struct MonAdminApp: App {
         WindowGroup {
             RootView()
                 .environment(environment)
-                .tint(L99Theme.Colors.primary)
+                .tint(InkTheme.Colors.accent)
         }
     }
 }

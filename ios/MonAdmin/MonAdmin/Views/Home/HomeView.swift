@@ -16,20 +16,21 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: L99Theme.Spacing.lg) {
+                VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                     header
                     if !environment.documents.documents.isEmpty { mailAlertCard }
                     scanButton
                     quickActions
                 }
-                .padding(.horizontal, L99Theme.Spacing.lg)
-                .padding(.bottom, L99Theme.Spacing.xl)
+                .padding(.horizontal, InkTheme.Spacing.lg)
+                .padding(.bottom, InkTheme.Spacing.xl)
             }
-            .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+            .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { environment.router.present(.settings) } label: {
                         Image(systemName: "gearshape.fill")
+                            .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     }
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityLabel(L10n.t("settings.title", language: lang))
@@ -42,66 +43,101 @@ struct HomeView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t(greetingKey, language: lang))
-                    .l99Title(28)
+                    .font(.system(size: 26, weight: .semibold))
+                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 Text("\(environment.settings.profile.prenom) !")
-                    .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .foregroundStyle(L99Theme.Colors.primary)
+                    .font(.system(size: 32, weight: .bold))
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Text(L10n.t("home.subtitle", language: lang))
-                    .l99Body(18)
-                    .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                    .font(.system(size: 16))
+                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             }
             Spacer()
             Image(systemName: environment.settings.profile.avatarSymbol)
-                .font(.system(size: 44))
-                .foregroundStyle(L99Theme.Colors.primary)
-                .frame(width: 80, height: 80)
-                .l99GlassCard(cornerRadius: 40, tint: L99Theme.Colors.primary.opacity(0.2))
+                .font(.system(size: 34))
+                .foregroundStyle(InkTheme.Colors.accent)
+                .frame(width: 64, height: 64)
+                .background(InkTheme.Colors.accentTint, in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
         }
-        .padding(.top, L99Theme.Spacing.md)
+        .padding(.top, InkTheme.Spacing.md)
     }
 
     private var mailAlertCard: some View {
         let pending = environment.documents.documents.count
         let urgent = environment.documents.urgentCount
         return Button { environment.router.present(.dashboard) } label: {
-            HStack {
-                Image(systemName: urgent > 0 ? "bolt.fill" : "tray.full.fill")
-                    .font(.title2)
-                    .foregroundStyle(urgent > 0 ? Color(hex: 0xD97706) : L99Theme.Colors.primary)
-                VStack(alignment: .leading) {
+            HStack(spacing: InkTheme.Spacing.md) {
+                Image(systemName: urgent > 0 ? "exclamationmark.triangle.fill" : "tray.full.fill")
+                    .font(.system(size: 22))
+                    .foregroundStyle(urgent > 0 ? Color(hex: 0xD97706) : InkTheme.Colors.accent)
+                    .frame(width: 46, height: 46)
+                    .background(
+                        (urgent > 0 ? Color(hex: 0xD97706).opacity(0.12) : InkTheme.Colors.accentTint),
+                        in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous)
+                    )
+                VStack(alignment: .leading, spacing: 2) {
                     Text("\(pending) courrier\(pending > 1 ? "s" : "")")
-                        .l99Label(18)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     if urgent > 0 {
                         Text("\(urgent) urgent\(urgent > 1 ? "s" : "")")
-                            .foregroundStyle(L99Theme.Colors.destructive)
+                            .font(.system(size: 14))
+                            .foregroundStyle(Color(hex: 0xDC2626))
                     }
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(InkTheme.Colors.tertiaryText)
             }
-            .padding(L99Theme.Spacing.lg)
+            .padding(InkTheme.Spacing.md)
+            .frame(minHeight: 72)
+            .inkCard()
         }
         .buttonStyle(.plain)
-        .l99GlassCard(tint: L99Theme.Colors.primary.opacity(0.1), interactive: true)
     }
 
     private var scanButton: some View {
-        L99PrimaryButton(
-            title: L10n.t("home.scan", language: lang),
-            subtitle: L10n.t("home.scan_sub", language: lang),
-            systemImage: "camera.fill"
-        ) {
+        Button {
             guard environment.usage.canScan(tier: environment.premium.tier) else {
                 environment.router.present(.premium)
                 return
             }
             _ = environment.premium.requirePremium(router: environment.router)
+        } label: {
+            HStack(spacing: InkTheme.Spacing.md) {
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 26))
+                    .foregroundStyle(InkTheme.Colors.paper(colorScheme))
+                    .frame(width: 54, height: 54)
+                    .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.t("home.scan", language: lang))
+                        .font(.system(size: 19, weight: .semibold))
+                    Text(L10n.t("home.scan_sub", language: lang))
+                        .font(.system(size: 14))
+                        .opacity(0.7)
+                }
+                Spacer()
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 18, weight: .semibold))
+            }
+            .foregroundStyle(InkTheme.Colors.paper(colorScheme))
+            .padding(InkTheme.Spacing.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                InkTheme.Colors.foreground(colorScheme),
+                in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous)
+            )
         }
+        .buttonStyle(.plain)
     }
 
     private var quickActions: some View {
-        VStack(alignment: .leading, spacing: L99Theme.Spacing.md) {
-            Text(L10n.t("home.quick", language: lang)).l99Label(20)
+        VStack(alignment: .leading, spacing: InkTheme.Spacing.md) {
+            Text(L10n.t("home.quick", language: lang))
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             quickRow(symbol: "mic.fill", title: L10n.t("home.voice", language: lang)) {
                 environment.router.present(.vocal)
             }
@@ -123,18 +159,24 @@ struct HomeView: View {
 
     private func quickRow(symbol: String, title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack {
+            HStack(spacing: InkTheme.Spacing.md) {
                 Image(systemName: symbol)
-                    .frame(width: 48, height: 48)
-                    .foregroundStyle(L99Theme.Colors.primary)
-                Text(title).l99Label(17)
+                    .font(.system(size: 20))
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                    .frame(width: 44, height: 44)
+                    .background(InkTheme.Colors.tile(colorScheme), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
+                Text(title)
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Spacer()
                 Image(systemName: "chevron.right")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(InkTheme.Colors.tertiaryText)
             }
-            .padding(L99Theme.Spacing.md)
+            .padding(InkTheme.Spacing.md)
             .frame(minHeight: 64)
+            .inkCard()
         }
         .buttonStyle(.plain)
-        .l99GlassCard(interactive: true)
     }
 }
