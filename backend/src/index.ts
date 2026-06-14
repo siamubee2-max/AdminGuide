@@ -1,4 +1,3 @@
-import "@vibecodeapp/proxy"; // DO NOT REMOVE OTHERWISE VIBECODE PROXY WILL NOT WORK
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import "./env";
@@ -12,12 +11,13 @@ import { adminAuth, appKeyAuth, rateLimit } from "./middleware/auth";
 
 const app = new Hono();
 
-// CORS middleware - validates origin against allowlist
+// CORS middleware - validates origin against allowlist.
+// Native iOS app calls are not subject to CORS (no Origin header); these
+// entries cover local dev and any future web origin (marketing site, B2B form).
+// Add production web origins here as needed.
 const allowed = [
   /^http:\/\/localhost(:\d+)?$/,
   /^http:\/\/127\.0\.0\.1(:\d+)?$/,
-  /^https:\/\/[a-z0-9-]+\.dev\.vibecode\.run$/,
-  /^https:\/\/[a-z0-9-]+\.vibecode\.run$/,
 ];
 
 app.use(

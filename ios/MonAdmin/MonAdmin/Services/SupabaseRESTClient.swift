@@ -1,6 +1,6 @@
 import Foundation
 
-/// Client REST PostgREST (aligné sur mobile/supabase-schema.sql).
+/// Client REST PostgREST (aligné sur backend/db/schema.sql).
 actor SupabaseRESTClient {
     static let shared = SupabaseRESTClient()
 
