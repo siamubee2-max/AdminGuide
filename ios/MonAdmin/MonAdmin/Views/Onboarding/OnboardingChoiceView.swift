@@ -170,28 +170,45 @@ struct OnboardingSeniorView: View {
 
 struct OnboardingHelperView: View {
     @Environment(AppEnvironment.self) private var environment
+    @Environment(\.colorScheme) private var colorScheme
     @State private var name = ""
     @State private var generatedCode: String?
     @State private var error: String?
 
     var body: some View {
-        Form {
-            Section("Votre nom") {
-                TextField("Prénom", text: $name)
-            }
+        VStack(alignment: .leading, spacing: InkTheme.Spacing.md) {
+            Text("Votre prénom")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+            InkField(placeholder: "Prénom", text: $name)
+
             if let generatedCode {
-                Section("Code à partager") {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Code à partager")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                     Text(generatedCode)
-                        .font(.system(size: 28, weight: .bold, design: .monospaced))
+                        .font(.system(size: 30, weight: .bold, design: .monospaced))
+                        .foregroundStyle(InkTheme.Colors.accent)
                     Text("Communiquez ce code au senior.")
-                        .font(.footnote)
+                        .font(.system(size: 14))
+                        .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(InkTheme.Spacing.lg)
+                .background(InkTheme.Colors.accentTint, in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
             }
+
             if let error {
-                Section { Text(error).foregroundStyle(.red) }
+                Text(error)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color(hex: 0xDC2626))
             }
-            Section {
-                Button("Générer un code") {
+
+            Spacer()
+
+            if generatedCode == nil {
+                InkPrimaryButton(title: "Générer un code", trailingSystemImage: nil, enabled: !name.isEmpty) {
                     Task {
                         do {
                             generatedCode = try await LinkingService.generateCode(helperName: name)
@@ -200,46 +217,63 @@ struct OnboardingHelperView: View {
                         }
                     }
                 }
-                .disabled(name.isEmpty)
-                Button("Continuer") {
+            } else {
+                InkPrimaryButton(title: "Continuer") {
                     environment.settings.completeOnboarding(prenom: name)
                 }
             }
         }
+        .padding(InkTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
         .navigationTitle("Aidant")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 struct OnboardingSeniorCodeView: View {
     @Environment(AppEnvironment.self) private var environment
+    @Environment(\.colorScheme) private var colorScheme
     @State private var code = ""
     @State private var message: String?
+    @State private var success = false
 
     var body: some View {
-        Form {
-            Section("Code de liaison") {
-                TextField("Code à 6 caractères", text: $code)
-                    .textInputAutocapitalization(.characters)
-            }
+        VStack(alignment: .leading, spacing: InkTheme.Spacing.md) {
+            Text("Code de liaison")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+            InkField(placeholder: "Code à 6 caractères", text: $code)
+                .textInputAutocapitalization(.characters)
+
             if let message {
-                Section { Text(message) }
+                Label(message, systemImage: success ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                    .font(.system(size: 15))
+                    .foregroundStyle(success ? Color(hex: 0x059669) : Color(hex: 0xDC2626))
             }
-            Section {
-                Button("Valider") {
-                    Task {
-                        do {
-                            let r = try await LinkingService.validateCode(code)
-                            message = r.success ? "Lié à \(r.helperName ?? "votre aidant")" : "Code invalide"
-                            if r.success {
-                                environment.settings.completeOnboarding(prenom: environment.settings.profile.prenom)
-                            }
-                        } catch {
-                            message = "Erreur de validation"
+
+            Spacer()
+
+            InkPrimaryButton(title: "Valider", trailingSystemImage: nil, enabled: !code.isEmpty) {
+                Task {
+                    do {
+                        let r = try await LinkingService.validateCode(code)
+                        success = r.success
+                        message = r.success ? "Lié à \(r.helperName ?? "votre aidant")" : "Code invalide"
+                        if r.success {
+                            environment.settings.completeOnboarding(prenom: environment.settings.profile.prenom)
                         }
+                    } catch {
+                        success = false
+                        message = "Erreur de validation"
                     }
                 }
             }
         }
+        .padding(InkTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
         .navigationTitle("Code senior")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
