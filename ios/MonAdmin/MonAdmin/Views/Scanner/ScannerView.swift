@@ -17,27 +17,27 @@ struct ScannerView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: L99Theme.Spacing.lg) {
+                VStack(spacing: InkTheme.Spacing.lg) {
                     instructionCard
                     if let capturedImage {
                         Image(uiImage: capturedImage)
                             .resizable()
                             .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: L99Theme.Radius.card, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
                     }
                     if isAnalyzing {
                         ProgressView(L10n.t("common.loading", language: lang))
                     }
                     if let errorMessage {
                         Text(errorMessage)
-                            .foregroundStyle(L99Theme.Colors.destructive)
+                            .foregroundStyle(Color(hex: 0xDC2626))
                             .multilineTextAlignment(.center)
                     }
                     captureActions
                 }
-                .padding(L99Theme.Spacing.lg)
+                .padding(InkTheme.Spacing.lg)
             }
-            .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+            .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
             .navigationTitle(L10n.t("scanner.title", language: lang))
             .fullScreenCover(isPresented: $showCamera) {
                 DocumentCameraView { image in
@@ -60,19 +60,25 @@ struct ScannerView: View {
     }
 
     private var instructionCard: some View {
-        Text(L10n.t("scanner.hint", language: lang))
-            .l99Body(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(L99Theme.Spacing.lg)
-            .l99GlassCard()
+        HStack(alignment: .top, spacing: InkTheme.Spacing.md) {
+            Image(systemName: "lightbulb.fill")
+                .font(.system(size: 18))
+                .foregroundStyle(InkTheme.Colors.accent)
+            Text(L10n.t("scanner.hint", language: lang))
+                .font(.system(size: 16))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(InkTheme.Spacing.lg)
+        .inkCard()
     }
 
     private var captureActions: some View {
-        let lang = lang
-        return VStack(spacing: L99Theme.Spacing.md) {
-            L99PrimaryButton(
+        VStack(spacing: InkTheme.Spacing.md) {
+            InkPrimaryButton(
                 title: L10n.t("scanner.camera", language: lang),
-                systemImage: "camera.fill"
+                leadingSystemImage: "camera.fill",
+                trailingSystemImage: nil
             ) {
                 guard environment.usage.canScan(tier: environment.premium.tier) else {
                     environment.router.present(.premium)
@@ -85,6 +91,7 @@ struct ScannerView: View {
                     .frame(maxWidth: .infinity, minHeight: 56)
             }
             .buttonStyle(.bordered)
+            .tint(InkTheme.Colors.accent)
         }
     }
 

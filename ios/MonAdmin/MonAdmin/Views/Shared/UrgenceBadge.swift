@@ -14,7 +14,10 @@ struct UrgenceBadge: View {
         .foregroundStyle(level.color(colorScheme))
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .l99GlassCard(cornerRadius: 12, tint: level.color(colorScheme).opacity(0.15))
+        .background(
+            level.color(colorScheme).opacity(0.13),
+            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+        )
         .accessibilityLabel("Urgence : \(level.label)")
     }
 }

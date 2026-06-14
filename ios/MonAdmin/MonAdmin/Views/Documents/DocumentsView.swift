@@ -33,7 +33,7 @@ struct DocumentsView: View {
                     listContent
                 }
             }
-            .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+            .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
             .navigationTitle(L10n.t("docs.title"))
             .searchable(text: $searchText, prompt: "Rechercher")
             .refreshable { await environment.documents.load() }
@@ -48,10 +48,16 @@ struct DocumentsView: View {
                         ForEach(DocumentCategory.allCases, id: \.self) { cat in
                             Button { category = cat } label: {
                                 Text(cat.label)
+                                    .font(.system(size: 15, weight: .medium))
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 10)
-                                    .background(category == cat ? L99Theme.Colors.primary : .clear, in: Capsule())
-                                    .foregroundStyle(category == cat ? .white : L99Theme.Colors.foreground(colorScheme))
+                                    .background(
+                                        category == cat ? InkTheme.Colors.foreground(colorScheme) : InkTheme.Colors.tile(colorScheme),
+                                        in: Capsule()
+                                    )
+                                    .foregroundStyle(
+                                        category == cat ? InkTheme.Colors.paper(colorScheme) : InkTheme.Colors.secondary(colorScheme)
+                                    )
                             }
                             .buttonStyle(.plain)
                         }
@@ -103,7 +109,7 @@ struct DocumentDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: L99Theme.Spacing.lg) {
+            VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                 header
                 if document.montant != nil || document.dateLimite != nil { metaRow }
                 infoCard("Explication", document.explication, "text.book.closed.fill")
@@ -112,15 +118,15 @@ struct DocumentDetailView: View {
                     Image(uiImage: img)
                         .resizable()
                         .scaledToFit()
-                        .clipShape(RoundedRectangle(cornerRadius: L99Theme.Radius.card, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
                 }
                 actionBar
                 divider
                 secondaryActions
             }
-            .padding(L99Theme.Spacing.lg)
+            .padding(InkTheme.Spacing.lg)
         }
-        .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+        .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
         .navigationTitle(document.organisme)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showTemplates) {
@@ -147,30 +153,31 @@ struct DocumentDetailView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: L99Theme.Spacing.sm) {
+        VStack(alignment: .leading, spacing: InkTheme.Spacing.sm) {
             HStack {
                 UrgenceBadge(level: document.urgence)
                 Spacer()
                 Text(document.dateAjout)
                     .font(.caption)
-                    .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             }
             Text(document.titre)
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.system(size: 27, weight: .bold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             Label(document.organisme, systemImage: "building.2")
-                .l99Body(17)
-                .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                .font(.system(size: 16))
+                .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
         }
     }
 
     @ViewBuilder
     private var metaRow: some View {
-        HStack(spacing: L99Theme.Spacing.md) {
+        HStack(spacing: InkTheme.Spacing.md) {
             if let montant = document.montant {
                 metaChip(montant, "eurosign.circle.fill", Color(hex: 0xD97706))
             }
             if let date = document.dateLimite {
-                metaChip(date, "calendar.badge.exclamationmark", L99Theme.Colors.destructive)
+                metaChip(date, "calendar.badge.exclamationmark", Color(hex: 0xDC2626))
             }
         }
     }
@@ -179,31 +186,37 @@ struct DocumentDetailView: View {
         HStack(spacing: 6) {
             Image(systemName: symbol).foregroundStyle(color)
             Text(value).font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .l99GlassCard(cornerRadius: 16, tint: color.opacity(0.1))
+        .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
     }
 
     private func infoCard(_ title: String, _ content: String, _ symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(title, systemImage: symbol).l99Label(18)
-            Text(content).l99Body(18)
+        VStack(alignment: .leading, spacing: 10) {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+            Text(content)
+                .font(.system(size: 18))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                .lineSpacing(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(L99Theme.Spacing.lg)
-        .l99GlassCard()
+        .padding(InkTheme.Spacing.lg)
+        .inkCard()
     }
 
     private var actionBar: some View {
-        HStack(spacing: L99Theme.Spacing.sm) {
+        HStack(spacing: InkTheme.Spacing.sm) {
             tinyButton(symbol: isSpeaking ? "stop.circle.fill" : "speaker.wave.2.fill",
                        label: isSpeaking ? "Stop" : "Lire",
-                       tint: isSpeaking ? L99Theme.Colors.destructive : L99Theme.Colors.primary) {
+                       tint: isSpeaking ? Color(hex: 0xDC2626) : InkTheme.Colors.accent) {
                 if isSpeaking { synthesizer.stop(); isSpeaking = false }
                 else { synthesizer.speak(shareText); isSpeaking = true }
             }
-            tinyButton(symbol: "doc.on.doc.fill", label: "Copier", tint: L99Theme.Colors.primary) {
+            tinyButton(symbol: "doc.on.doc.fill", label: "Copier", tint: InkTheme.Colors.accent) {
                 UIPasteboard.general.string = shareText
             }
             ShareLink(item: shareText) {
@@ -212,10 +225,9 @@ struct DocumentDetailView: View {
                     Text("Partager").font(.caption)
                 }
                 .frame(maxWidth: .infinity, minHeight: 64)
-                .buttonStyle(.bordered)
             }
             .buttonStyle(.bordered)
-            .tint(L99Theme.Colors.primary)
+            .tint(InkTheme.Colors.accent)
             if document.dateLimite != nil {
                 tinyButton(symbol: "bell.fill", label: "Rappel", tint: Color(hex: 0xD97706)) {
                     showReminderMenu = true
@@ -247,13 +259,13 @@ struct DocumentDetailView: View {
     private var divider: some View { Divider().padding(.vertical, 4) }
 
     private var secondaryActions: some View {
-        VStack(spacing: L99Theme.Spacing.sm) {
+        VStack(spacing: InkTheme.Spacing.sm) {
             Button { showTemplates = true } label: {
                 Label("Modèles de réponse", systemImage: "pencil.and.list.clipboard")
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
-            .tint(L99Theme.Colors.primary)
+            .tint(InkTheme.Colors.accent)
 
             if environment.premium.tier.isFamily {
                 Button { showFamilyShare = true } label: {
@@ -261,7 +273,7 @@ struct DocumentDetailView: View {
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.bordered)
-                .tint(L99Theme.Colors.primary)
+                .tint(InkTheme.Colors.accent)
             }
 
             Button(role: .destructive) { showDeleteAlert = true } label: {
@@ -269,7 +281,7 @@ struct DocumentDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
-            .tint(L99Theme.Colors.destructive)
+            .tint(Color(hex: 0xDC2626))
         }
     }
 
@@ -311,19 +323,25 @@ private struct DocumentRow: View {
     let document: AdminDocument
 
     var body: some View {
-        HStack {
+        HStack(spacing: InkTheme.Spacing.md) {
             Image(systemName: document.categorie.symbolName)
-                .frame(width: 48, height: 48)
-                .foregroundStyle(L99Theme.Colors.primary)
-            VStack(alignment: .leading) {
-                Text(document.titre).l99Label(17).lineLimit(2)
+                .font(.system(size: 20))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                .frame(width: 46, height: 46)
+                .background(InkTheme.Colors.tile(colorScheme), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(document.titre)
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                    .lineLimit(2)
                 Text(document.organisme)
-                    .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                    .font(.system(size: 14))
+                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             }
             Spacer()
             UrgenceBadge(level: document.urgence)
         }
-        .padding(L99Theme.Spacing.md)
-        .l99GlassCard()
+        .padding(InkTheme.Spacing.md)
+        .inkCard()
     }
 }

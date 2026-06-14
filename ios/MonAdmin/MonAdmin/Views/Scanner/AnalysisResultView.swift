@@ -31,7 +31,7 @@ struct AnalysisResultView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: L99Theme.Spacing.lg) {
+            VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                 headerSection
                 if result.montant != nil || result.dateLimite != nil { metaSection }
                 section(L10n.t("result.explain"), result.explication, "text.book.closed.fill")
@@ -44,9 +44,9 @@ struct AnalysisResultView: View {
                 saveButton
                 secondaryActions
             }
-            .padding(L99Theme.Spacing.lg)
+            .padding(InkTheme.Spacing.lg)
         }
-        .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+        .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
         .navigationTitle("Résultat")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showTemplates) {
@@ -56,24 +56,25 @@ struct AnalysisResultView: View {
     }
 
     private var headerSection: some View {
-        VStack(alignment: .leading, spacing: L99Theme.Spacing.sm) {
+        VStack(alignment: .leading, spacing: InkTheme.Spacing.sm) {
             UrgenceBadge(level: result.urgence)
             Text(result.titre)
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.system(size: 27, weight: .bold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             Label(result.organisme, systemImage: "building.2")
-                .l99Body(17)
-                .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                .font(.system(size: 16))
+                .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
         }
     }
 
     @ViewBuilder
     private var metaSection: some View {
-        HStack(spacing: L99Theme.Spacing.md) {
+        HStack(spacing: InkTheme.Spacing.md) {
             if let montant = result.montant {
                 metaChip(montant, "eurosign.circle.fill", Color(hex: 0xD97706))
             }
             if let date = result.dateLimite {
-                metaChip(date, "calendar.badge.exclamationmark", L99Theme.Colors.destructive)
+                metaChip(date, "calendar.badge.exclamationmark", Color(hex: 0xDC2626))
             }
         }
     }
@@ -82,27 +83,33 @@ struct AnalysisResultView: View {
         HStack(spacing: 6) {
             Image(systemName: symbol).foregroundStyle(color)
             Text(value).font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .l99GlassCard(cornerRadius: 16, tint: color.opacity(0.1))
+        .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
     }
 
     private func section(_ title: String, _ body: String, _ symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(title, systemImage: symbol).l99Label(18)
-            Text(body).l99Body(18)
+        VStack(alignment: .leading, spacing: 10) {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+            Text(body)
+                .font(.system(size: 18))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                .lineSpacing(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(L99Theme.Spacing.lg)
-        .l99GlassCard()
+        .padding(InkTheme.Spacing.lg)
+        .inkCard()
     }
 
     private var saveButton: some View {
-        L99PrimaryButton(
+        InkPrimaryButton(
             title: savedDocument != nil ? "Enregistré ✓" : L10n.t("result.save"),
-            systemImage: savedDocument != nil ? "checkmark.circle.fill" : "square.and.arrow.down.fill",
-            tint: savedDocument != nil ? L99Theme.Colors.accent : L99Theme.Colors.primary
+            leadingSystemImage: savedDocument != nil ? "checkmark.circle.fill" : "square.and.arrow.down.fill",
+            trailingSystemImage: nil
         ) {
             if savedDocument == nil {
                 let doc = environment.documents.addFromAnalysis(result, imagePath: imagePath, history: environment.history)
@@ -114,7 +121,7 @@ struct AnalysisResultView: View {
     }
 
     private var secondaryActions: some View {
-        VStack(spacing: L99Theme.Spacing.sm) {
+        VStack(spacing: InkTheme.Spacing.sm) {
             Button {
                 Task { await generateReply() }
             } label: {
@@ -128,7 +135,7 @@ struct AnalysisResultView: View {
                 .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
-            .tint(L99Theme.Colors.primary)
+            .tint(InkTheme.Colors.accent)
             .disabled(isGenerating)
 
             Button { showTemplates = true } label: {
@@ -136,7 +143,7 @@ struct AnalysisResultView: View {
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
-            .tint(L99Theme.Colors.primary)
+            .tint(InkTheme.Colors.accent)
         }
     }
 
