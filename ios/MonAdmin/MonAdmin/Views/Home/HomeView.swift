@@ -53,11 +53,15 @@ struct HomeView: View {
                     .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             }
             Spacer()
-            Image(systemName: environment.settings.profile.avatarSymbol)
-                .font(.system(size: 34))
-                .foregroundStyle(InkTheme.Colors.accent)
-                .frame(width: 64, height: 64)
-                .background(InkTheme.Colors.accentTint, in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
+            Button { environment.router.present(.settings) } label: {
+                Image(systemName: environment.settings.profile.avatarSymbol)
+                    .font(.system(size: 34))
+                    .foregroundStyle(InkTheme.Colors.accent)
+                    .frame(width: 64, height: 64)
+                    .background(InkTheme.Colors.accentTint, in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Mon profil")
         }
         .padding(.top, InkTheme.Spacing.md)
     }
