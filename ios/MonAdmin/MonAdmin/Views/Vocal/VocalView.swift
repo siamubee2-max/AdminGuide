@@ -12,16 +12,18 @@ struct VocalView: View {
     @State private var speechRecognizer = VocalSpeechRecognizer()
 
     var body: some View {
-        VStack(spacing: L99Theme.Spacing.lg) {
+        VStack(spacing: InkTheme.Spacing.lg) {
             Text(L10n.t("voice.title", language: environment.settings.language))
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
 
             Text(response.isEmpty ? "Appuyez sur le micro et parlez." : response)
                 .multilineTextAlignment(.center)
-                .l99Body(20)
-                .padding()
+                .font(.system(size: 20))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                .padding(InkTheme.Spacing.lg)
                 .frame(maxWidth: .infinity)
-                .l99GlassCard()
+                .inkCard()
 
             if !transcript.isEmpty {
                 Text("« \(transcript) »")
@@ -34,14 +36,14 @@ struct VocalView: View {
             } label: {
                 Image(systemName: isListening ? "stop.circle.fill" : "mic.circle.fill")
                     .font(.system(size: 80))
-                    .foregroundStyle(isListening ? L99Theme.Colors.destructive : L99Theme.Colors.primary)
+                    .foregroundStyle(isListening ? Color(hex: 0xDC2626) : InkTheme.Colors.accent)
             }
             .frame(minWidth: 88, minHeight: 88)
             .accessibilityLabel(isListening ? "Arrêter" : "Parler")
         }
-        .padding(L99Theme.Spacing.lg)
+        .padding(InkTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+        .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
         .navigationTitle(L10n.t("voice.title", language: environment.settings.language))
         .task { await requestSpeechAuth() }
         .onDisappear { speechRecognizer.stop() }

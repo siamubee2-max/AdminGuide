@@ -11,7 +11,7 @@ struct FamilyView: View {
                 ForEach(environment.family.members) { member in
                     HStack {
                         Image(systemName: member.avatarSymbol)
-                            .foregroundStyle(L99Theme.Colors.primary)
+                            .foregroundStyle(InkTheme.Colors.accent)
                         VStack(alignment: .leading) {
                             Text(member.prenom).font(.headline)
                             Text(member.role.label).font(.caption).foregroundStyle(.secondary)

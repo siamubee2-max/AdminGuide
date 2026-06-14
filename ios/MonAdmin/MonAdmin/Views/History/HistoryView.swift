@@ -16,7 +16,7 @@ struct HistoryView: View {
                         if let description = action.description {
                             Text(description)
                                 .font(.system(size: 15))
-                                .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                                .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                         }
                         Text(relativeDate(action.timestamp))
                             .font(.caption)

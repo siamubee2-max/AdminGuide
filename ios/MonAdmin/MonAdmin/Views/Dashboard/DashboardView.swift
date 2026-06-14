@@ -6,34 +6,38 @@ struct DashboardView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: L99Theme.Spacing.lg) {
+            VStack(spacing: InkTheme.Spacing.md) {
                 statCard(title: "Documents", value: "\(environment.documents.documents.count)", symbol: "doc.fill")
-                statCard(title: "Urgents", value: "\(environment.documents.urgentCount)", symbol: "exclamationmark.triangle.fill", tint: L99Theme.Colors.destructive)
+                statCard(title: "Urgents", value: "\(environment.documents.urgentCount)", symbol: "exclamationmark.triangle.fill", tint: Color(hex: 0xDC2626))
                 statCard(title: "Cette semaine", value: "\(environment.documents.documents.filter { $0.urgence == .orange }.count)", symbol: "clock.fill", tint: Color(hex: 0xD97706))
                 if let remaining = environment.usage.scansRemaining(tier: environment.premium.tier) {
                     statCard(title: "Scans restants", value: "\(remaining)", symbol: "camera.fill")
                 }
             }
-            .padding(L99Theme.Spacing.lg)
+            .padding(InkTheme.Spacing.lg)
         }
-        .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+        .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
         .navigationTitle(L10n.t("dashboard.title"))
     }
 
-    private func statCard(title: String, value: String, symbol: String, tint: Color = L99Theme.Colors.primary) -> some View {
-        HStack {
+    private func statCard(title: String, value: String, symbol: String, tint: Color = InkTheme.Colors.accent) -> some View {
+        HStack(spacing: InkTheme.Spacing.md) {
             Image(systemName: symbol)
-                .font(.title)
+                .font(.system(size: 22))
                 .foregroundStyle(tint)
-                .frame(width: 56)
-            VStack(alignment: .leading) {
-                Text(title).l99Label(16)
+                .frame(width: 52, height: 52)
+                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 Text(value)
-                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                    .font(.system(size: 32, weight: .bold))
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             }
             Spacer()
         }
-        .padding(L99Theme.Spacing.lg)
-        .l99GlassCard(tint: tint.opacity(0.1))
+        .padding(InkTheme.Spacing.lg)
+        .inkCard()
     }
 }

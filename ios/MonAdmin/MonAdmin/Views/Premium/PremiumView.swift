@@ -6,23 +6,25 @@ struct PremiumView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: L99Theme.Spacing.lg) {
+            VStack(spacing: InkTheme.Spacing.lg) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: 56))
-                    .foregroundStyle(L99Theme.Colors.accent)
+                    .foregroundStyle(InkTheme.Colors.accent)
                 Text(L10n.t("premium.title"))
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Text("Scans illimités, lecture vocale, partage famille et export PDF.")
                     .multilineTextAlignment(.center)
-                    .l99Body(18)
-                    .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                    .font(.system(size: 18))
+                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
 
                 featureRow("Scans illimités", "camera.fill")
                 featureRow("Lecture vocale", "speaker.wave.2.fill")
                 featureRow("Partage famille", "person.2.fill")
 
                 Text("Plan actuel : \(tierLabel)")
-                    .l99Label(16)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
 
                 if environment.premium.isLoading {
                     ProgressView()
@@ -40,18 +42,23 @@ struct PremiumView: View {
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(offer.title).font(.headline)
-                                Text(offer.price).font(.subheadline)
+                                Text(offer.title)
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                                Text(offer.price)
+                                    .font(.subheadline)
+                                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                             }
                             Spacer()
                             if environment.premium.isPurchasing {
                                 ProgressView()
                             } else {
                                 Image(systemName: "chevron.right")
+                                    .foregroundStyle(InkTheme.Colors.tertiaryText)
                             }
                         }
-                        .padding(L99Theme.Spacing.md)
-                        .l99GlassCard()
+                        .padding(InkTheme.Spacing.md)
+                        .inkCard()
                     }
                     .buttonStyle(.plain)
                     .disabled(environment.premium.isPurchasing)
@@ -65,17 +72,18 @@ struct PremiumView: View {
                 if let error = environment.premium.lastError {
                     Text(error)
                         .font(.footnote)
-                        .foregroundStyle(L99Theme.Colors.destructive)
+                        .foregroundStyle(Color(hex: 0xDC2626))
                         .multilineTextAlignment(.center)
                 }
 
                 Button(L10n.t("premium.restore")) {
                     Task { await environment.premium.restorePurchases() }
                 }
+                .tint(InkTheme.Colors.accent)
             }
-            .padding(L99Theme.Spacing.lg)
+            .padding(InkTheme.Spacing.lg)
         }
-        .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+        .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
         .navigationTitle(L10n.t("premium.title"))
         .task {
             await environment.premium.loadOfferings()
@@ -92,16 +100,19 @@ struct PremiumView: View {
     }
 
     private func featureRow(_ text: String, _ symbol: String) -> some View {
-        HStack {
+        HStack(spacing: InkTheme.Spacing.md) {
             Image(systemName: symbol)
+                .font(.system(size: 20))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .frame(width: 32)
-                .foregroundStyle(L99Theme.Colors.primary)
-            Text(text).l99Body(17)
+            Text(text)
+                .font(.system(size: 17))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             Spacer()
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(L99Theme.Colors.accent)
+                .foregroundStyle(InkTheme.Colors.accent)
         }
-        .padding(L99Theme.Spacing.md)
-        .l99GlassCard()
+        .padding(InkTheme.Spacing.md)
+        .inkCard()
     }
 }
