@@ -50,12 +50,15 @@ struct VocalView: View {
     }
 
     private func requestSpeechAuth() async {
-        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+        // The completion handler fires on an arbitrary TCC background queue, so
+        // it must NOT touch main-actor state. Resume with the status only, then
+        // assign back on the main actor after the await.
+        let status = await withCheckedContinuation { (cont: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in
             SFSpeechRecognizer.requestAuthorization { status in
-                speechAuth = status == .authorized
-                cont.resume()
+                cont.resume(returning: status)
             }
         }
+        speechAuth = status == .authorized
     }
 
     private func toggleListening() async {
