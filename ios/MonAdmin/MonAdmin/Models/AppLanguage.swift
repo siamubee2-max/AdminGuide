@@ -5,6 +5,8 @@ enum AppLanguage: String, Codable, CaseIterable, Sendable {
     case en
     case es
     case de
+    case it
+    case pt
 
     var displayName: String {
         switch self {
@@ -12,6 +14,8 @@ enum AppLanguage: String, Codable, CaseIterable, Sendable {
         case .en: "English"
         case .es: "Español"
         case .de: "Deutsch"
+        case .it: "Italiano"
+        case .pt: "Português"
         }
     }
 }
