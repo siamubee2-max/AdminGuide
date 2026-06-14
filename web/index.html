@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MonAdmin — Vos courriers administratifs, expliqués simplement</title>
+<meta name="description" content="MonAdmin photographie vos courriers administratifs (impôts, CAF, assurance, banque) et vous explique en mots simples ce qu'ils signifient et quoi faire. Pensé pour les seniors. 6 langues." />
+<meta property="og:title" content="MonAdmin — Vos courriers administratifs, expliqués simplement" />
+<meta property="og:description" content="Photographiez une lettre, comprenez-la en quelques secondes, sachez quoi faire." />
+<meta property="og:type" content="website" />
+<style>
+  :root {
+    --ink: #18181b;
+    --paper: #fafaf9;
+    --surface: #ffffff;
+    --accent: #2d5bff;
+    --accent-tint: #e8eeff;
+    --muted: #71717a;
+    --hairline: #eaeae8;
+    --tile: #f4f4f5;
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--ink); color: var(--paper);
+    font-size: 17px; font-weight: 600;
+    padding: 16px 28px; border-radius: var(--radius-sm);
+    transition: transform .12s ease, opacity .12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--hairline); }
+  .pill { display:inline-block; font-size:13px; font-weight:600; color:var(--accent); background:var(--accent-tint); padding:5px 12px; border-radius:999px; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; background: rgba(250,250,249,.82); backdrop-filter: saturate(180%) blur(12px); border-bottom: 1px solid var(--hairline); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
+  .logo { width: 40px; height: 40px; border-radius: 11px; background: var(--ink); display: grid; place-items: center; }
+  .logo svg { width: 22px; height: 22px; }
+  .nav-links { display: flex; gap: 28px; font-size: 15px; color: var(--muted); }
+  .nav-links a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { padding: 88px 0 72px; text-align: center; }
+  .hero h1 { font-size: clamp(36px, 6vw, 62px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; max-width: 16ch; margin: 22px auto 0; }
+  .hero .sub { font-size: clamp(18px, 2.4vw, 22px); color: var(--muted); max-width: 40ch; margin: 22px auto 0; }
+  .hero .cta { margin-top: 36px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .hero .reassure { margin-top: 22px; font-size: 14px; color: var(--muted); display:flex; gap:8px; align-items:center; justify-content:center; }
+
+  /* Phone mock */
+  .showcase { display:flex; justify-content:center; margin-top: 56px; }
+  .phone { width: 300px; background: var(--ink); border-radius: 42px; padding: 12px; box-shadow: 0 40px 80px -30px rgba(24,24,27,.45); }
+  .screen { background: var(--paper); border-radius: 32px; overflow: hidden; padding: 22px 18px; }
+  .screen .greet { color: var(--muted); font-size: 15px; }
+  .screen .name { font-size: 26px; font-weight: 800; margin-top: 2px; }
+  .card { background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 14px; display:flex; align-items:center; gap:12px; margin-top: 14px; }
+  .card.dark { background: var(--ink); color: var(--paper); border: none; }
+  .card .ic { width: 44px; height: 44px; border-radius: 12px; display:grid; place-items:center; flex: none; }
+  .card .ic.tint { background: var(--accent-tint); color: var(--accent); }
+  .card .ic.glass { background: rgba(255,255,255,.14); color:#fff; }
+  .card .t { font-weight: 700; font-size: 15px; }
+  .card .d { font-size: 13px; color: var(--muted); }
+  .card.dark .d { color: rgba(255,255,255,.7); }
+
+  /* Sections */
+  section { padding: 80px 0; }
+  .eyebrow { text-align:center; }
+  .h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; text-align: center; margin-top: 14px; max-width: 22ch; margin-left:auto; margin-right:auto; }
+  .lead { text-align:center; color: var(--muted); font-size: 18px; max-width: 52ch; margin: 16px auto 0; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 48px; }
+  .feature { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 26px; }
+  .feature .fic { width: 48px; height: 48px; border-radius: 13px; background: var(--accent-tint); color: var(--accent); display:grid; place-items:center; }
+  .feature h3 { font-size: 19px; margin-top: 18px; }
+  .feature p { color: var(--muted); margin-top: 8px; font-size: 15.5px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 48px; counter-reset: step; }
+  .step { text-align: center; }
+  .step .num { width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--paper); display:grid; place-items:center; font-size:22px; font-weight:800; margin: 0 auto; }
+  .step h3 { margin-top: 18px; font-size: 20px; }
+  .step p { color: var(--muted); margin-top: 8px; }
+
+  /* Langs */
+  .langs { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:36px; }
+  .lang { background: var(--surface); border:1px solid var(--hairline); border-radius:999px; padding:10px 20px; font-weight:600; }
+
+  /* Trust */
+  .trust { background: var(--ink); color: var(--paper); border-radius: 28px; padding: 56px; text-align:center; }
+  .trust .h2 { color: var(--paper); }
+  .trust .lead { color: rgba(255,255,255,.7); }
+  .trust-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:20px; margin-top:40px; }
+  .trust-item { text-align:left; display:flex; gap:14px; align-items:flex-start; }
+  .trust-item .ti { color: #8aa6ff; flex:none; margin-top:2px; }
+  .trust-item .tt { font-weight:700; }
+  .trust-item .td { color: rgba(255,255,255,.65); font-size:14.5px; margin-top:2px; }
+
+  /* CTA band */
+  .band { text-align:center; }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--hairline); padding: 48px 0; color: var(--muted); font-size: 14px; }
+  .foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:20px; align-items:center; }
+  .foot-links { display:flex; gap:24px; flex-wrap:wrap; }
+  .foot-links a:hover { color: var(--ink); }
+
+  svg.i { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 720px){ .nav-links{ display:none; } .trust{ padding:36px 22px; } section{ padding:60px 0; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fafaf9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+      MonAdmin
+    </div>
+    <nav class="nav-links">
+      <a href="#fonctions">Fonctions</a>
+      <a href="#etapes">Comment ça marche</a>
+      <a href="#confiance">Confiance</a>
+    </nav>
+    <a href="#telecharger" class="btn" style="padding:11px 20px;font-size:15px;">Découvrir</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="pill">Assistant administratif · 6 langues</span>
+      <h1>Vos courriers administratifs, enfin clairs.</h1>
+      <p class="sub">Photographiez une lettre — impôts, CAF, assurance, banque, santé — et comprenez en quelques secondes ce qu'elle signifie et quoi faire.</p>
+      <div class="cta">
+        <a href="#telecharger" class="btn">Bientôt sur l'App Store</a>
+        <a href="#etapes" class="btn ghost">Voir comment ça marche</a>
+      </div>
+      <div class="reassure">
+        <svg class="i" style="width:16px;height:16px;stroke:var(--accent)" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        Connexion chiffrée · vos courriers restent privés
+      </div>
+
+      <div class="showcase">
+        <div class="phone"><div class="screen">
+          <div class="greet">Bonsoir</div>
+          <div class="name">Marie</div>
+          <div class="card dark">
+            <span class="ic glass"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
+            <div><div class="t">Scanner un courrier</div><div class="d">Photographier et comprendre</div></div>
+          </div>
+          <div class="card">
+            <span class="ic tint"><svg class="i" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+            <div><div class="t">Explication simple</div><div class="d">Sans jargon, en 2 phrases</div></div>
+          </div>
+          <div class="card">
+            <span class="ic tint"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><div class="t">Action recommandée</div><div class="d">Quoi faire, étape par étape</div></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fonctions">
+    <div class="wrap">
+      <div class="eyebrow"><span class="pill">Ce que fait MonAdmin</span></div>
+      <h2 class="h2">Tout pour ne plus jamais être perdu devant un courrier.</h2>
+      <div class="grid">
+        <div class="feature">
+          <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
+          <h3>Scan instantané</h3>
+          <p>Une photo de votre lettre suffit. Impôts, énergie, banque, mutuelle, retraite — tout est reconnu.</p>
+        </div>
+        <div class="feature">
+          <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <h3>Expliqué en mots simples</h3>
+          <p>Plus de jargon administratif. MonAdmin résume l'essentiel en deux ou trois phrases claires.</p>
+        </div>
+        <div class="feature">
+          <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <h3>L'action à faire</h3>
+          <p>Payer, répondre, attendre ? On vous dit exactement quoi faire, étape par étape.</p>
+        </div>
+        <div class="feature">
+          <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>
+          <h3>Mode vocal</h3>
+          <p>Écoutez l'explication, commandez à la voix. Pensé pour les yeux fatigués.</p>
+        </div>
+        <div class="feature">
+          <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+          <h3>Rappels d'échéance</h3>
+          <p>Une date limite ? MonAdmin vous prévient à temps pour ne rien manquer.</p>
+        </div>
+        <div class="feature">
+          <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <h3>Partage famille</h3>
+          <p>Un proche peut vous aider à distance. Partagez un courrier en un geste.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="etapes" style="background:var(--surface);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);">
+    <div class="wrap">
+      <div class="eyebrow"><span class="pill">En 3 étapes</span></div>
+      <h2 class="h2">Aussi simple que prendre une photo.</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>Photographiez</h3>
+          <p>Posez la lettre à plat et prenez-la en photo dans l'app.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>Comprenez</h3>
+          <p>En quelques secondes, une explication claire s'affiche.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>Agissez</h3>
+          <p>Suivez l'action recommandée, l'esprit tranquille.</p>
+        </div>
+      </div>
+      <div class="langs">
+        <span class="lang">🇫🇷 Français</span>
+        <span class="lang">🇬🇧 English</span>
+        <span class="lang">🇪🇸 Español</span>
+        <span class="lang">🇩🇪 Deutsch</span>
+        <span class="lang">🇮🇹 Italiano</span>
+        <span class="lang">🇵🇹 Português</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="confiance">
+    <div class="wrap">
+      <div class="trust">
+        <div class="eyebrow"><span class="pill" style="background:rgba(138,166,255,.18);color:#8aa6ff;">Confiance &amp; sécurité</span></div>
+        <h2 class="h2">Vos courriers sont des données sensibles. On les traite comme telles.</h2>
+        <div class="trust-grid">
+          <div class="trust-item">
+            <span class="ti"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <div><div class="tt">Connexion chiffrée</div><div class="td">Toutes les données transitent en HTTPS.</div></div>
+          </div>
+          <div class="trust-item">
+            <span class="ti"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <div><div class="tt">Données isolées</div><div class="td">Vous seul accédez à vos documents.</div></div>
+          </div>
+          <div class="trust-item">
+            <span class="ti"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></span>
+            <div><div class="tt">Jamais revendu</div><div class="td">Vos courriers ne sont vendus à personne.</div></div>
+          </div>
+          <div class="trust-item">
+            <span class="ti"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg></span>
+            <div><div class="tt">Pensé pour les seniors</div><div class="td">Grand texte, fort contraste, simplicité.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger" class="band">
+    <div class="wrap">
+      <h2 class="h2">Ne soyez plus jamais perdu devant un courrier officiel.</h2>
+      <p class="lead">MonAdmin arrive bientôt sur l'App Store. Inscrivez-vous pour être prévenu du lancement.</p>
+      <div class="cta" style="justify-content:center;margin-top:32px;">
+        <a href="mailto:contact@inferencevision.store?subject=MonAdmin%20-%20me%20prévenir%20du%20lancement" class="btn">Me prévenir du lancement</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="brand" style="font-size:17px;">
+      <span class="logo" style="width:32px;height:32px;border-radius:9px;"><svg viewBox="0 0 24 24" fill="none" stroke="#fafaf9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+      MonAdmin
+    </div>
+    <div class="foot-links">
+      <a href="confidentialite.html">Confidentialité</a>
+      <a href="cgu.html">CGU</a>
+      <a href="mailto:contact@inferencevision.store">Contact</a>
+    </div>
+    <div>© 2026 MonAdmin</div>
+  </div>
+</footer>
+
+</body>
+</html>
