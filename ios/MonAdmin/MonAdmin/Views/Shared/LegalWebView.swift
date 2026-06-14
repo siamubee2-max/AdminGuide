@@ -31,7 +31,7 @@ struct LegalWebView: View {
             if page == .faq {
                 FAQView()
             } else if let name = page.bundledHTMLName,
-                      let url = Bundle.main.url(forResource: name, withExtension: "html", subdirectory: "Legal") {
+                      let url = Bundle.main.url(forResource: name, withExtension: "html") {
                 WebView(url: url)
             } else {
                 ContentUnavailableView("Contenu indisponible", systemImage: "doc.text")

@@ -104,7 +104,7 @@ struct ArticleView: View {
 
     var body: some View {
         ScrollView {
-            Text("Article \(articleID) — contenu éditorial à synchroniser avec l'app Expo.")
+            Text("Article \(articleID) — contenu éditorial à venir.")
                 .padding()
         }
         .navigationTitle("Article")
