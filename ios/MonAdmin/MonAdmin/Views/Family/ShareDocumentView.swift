@@ -68,14 +68,14 @@ struct ShareDocumentView: View {
                         .compactMap { id in environment.family.members.first { $0.id == id }?.prenom }
                         .joined(separator: ", ")
                     Label(names.isEmpty ? "inconnu" : names, systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(L99Theme.Colors.accent)
+                        .foregroundStyle(InkTheme.Colors.accent)
                 }
             }
 
             Section {
                 if shareComplete {
                     Label("Document partagé avec succès", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(L99Theme.Colors.accent)
+                        .foregroundStyle(InkTheme.Colors.accent)
                 } else {
                     Button {
                         Task { await doShare() }
@@ -105,17 +105,17 @@ struct ShareDocumentView: View {
         } label: {
             HStack {
                 Image(systemName: member.avatarSymbol)
-                    .foregroundStyle(L99Theme.Colors.primary)
+                    .foregroundStyle(InkTheme.Colors.accent)
                     .frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(member.prenom).font(.headline)
                     Text(member.role.label)
                         .font(.caption)
-                        .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                        .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 }
                 Spacer()
                 Image(systemName: selectedIDs.contains(member.id) ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selectedIDs.contains(member.id) ? L99Theme.Colors.primary : .secondary)
+                    .foregroundStyle(selectedIDs.contains(member.id) ? InkTheme.Colors.accent : .secondary)
             }
         }
         .buttonStyle(.plain)

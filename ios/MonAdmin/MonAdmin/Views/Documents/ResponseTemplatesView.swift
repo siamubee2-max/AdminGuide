@@ -22,10 +22,10 @@ struct ResponseTemplatesView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: L99Theme.Spacing.lg) {
+                VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                     Text("Choisissez un modèle adapté à votre situation")
-                        .l99Body(17)
-                        .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                        .font(.system(size: 17))
+                        .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
 
                     ForEach(templates) { template in
                         Button { selected = template; showPreview = true } label: {
@@ -34,9 +34,9 @@ struct ResponseTemplatesView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(L99Theme.Spacing.lg)
+                .padding(InkTheme.Spacing.lg)
             }
-            .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+            .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
             .navigationTitle("Modèles de réponse")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -51,40 +51,46 @@ struct ResponseTemplatesView: View {
     }
 
     private func templateRow(_ template: ResponseTemplate) -> some View {
-        HStack(spacing: L99Theme.Spacing.md) {
+        HStack(spacing: InkTheme.Spacing.md) {
             Image(systemName: template.symbolName)
-                .font(.title2)
-                .frame(width: 48, height: 48)
+                .font(.system(size: 20))
                 .foregroundStyle(tint(for: template.type))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(template.label).l99Label(17)
+                .frame(width: 46, height: 46)
+                .background(tint(for: template.type).opacity(0.12), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(template.label)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Text(template.description)
                     .font(.system(size: 15))
-                    .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             }
             Spacer()
             Image(systemName: "chevron.right")
-                .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(InkTheme.Colors.tertiaryText)
         }
-        .padding(L99Theme.Spacing.md)
+        .padding(InkTheme.Spacing.md)
         .frame(minHeight: 72)
-        .l99GlassCard(tint: tint(for: template.type).opacity(0.08), interactive: true)
+        .inkCard()
     }
 
     @ViewBuilder
     private func templatePreview(_ template: ResponseTemplate) -> some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: L99Theme.Spacing.lg) {
+                VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                     HStack {
                         Image(systemName: template.symbolName)
                             .font(.title)
                             .foregroundStyle(tint(for: template.type))
                         VStack(alignment: .leading) {
-                            Text(template.label).l99Label(20)
+                            Text(template.label)
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                             Text(template.description)
                                 .font(.subheadline)
-                                .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
+                                .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                         }
                     }
 
@@ -93,18 +99,19 @@ struct ResponseTemplatesView: View {
 
                     HStack(spacing: 8) {
                         Image(systemName: "lightbulb.fill")
-                            .foregroundStyle(.yellow)
+                            .foregroundStyle(InkTheme.Colors.accent)
                         Text("Personnalisez les parties entre crochets [ ] avant d'envoyer.")
                             .font(.system(size: 15))
-                            .foregroundStyle(Color(hex: 0x1E40AF))
+                            .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     }
-                    .padding(L99Theme.Spacing.md)
-                    .l99GlassCard(tint: Color(hex: 0xBFDBFE).opacity(0.4))
+                    .padding(InkTheme.Spacing.md)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(InkTheme.Colors.accentTint, in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
 
-                    L99PrimaryButton(
+                    InkPrimaryButton(
                         title: copied ? "Copié !" : "Copier la réponse",
-                        systemImage: copied ? "checkmark.circle.fill" : "doc.on.doc.fill",
-                        tint: copied ? L99Theme.Colors.accent : L99Theme.Colors.primary
+                        leadingSystemImage: copied ? "checkmark.circle.fill" : "doc.on.doc.fill",
+                        trailingSystemImage: nil
                     ) {
                         UIPasteboard.general.string = "Objet : \(template.subject)\n\n\(template.body)"
                         copied = true
@@ -114,9 +121,9 @@ struct ResponseTemplatesView: View {
                         }
                     }
                 }
-                .padding(L99Theme.Spacing.lg)
+                .padding(InkTheme.Spacing.lg)
             }
-            .background(L99Theme.Colors.background(colorScheme).ignoresSafeArea())
+            .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
             .navigationTitle(template.label)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -131,22 +138,24 @@ struct ResponseTemplatesView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(L99Theme.Colors.secondaryText(colorScheme))
-            Text(content).l99Body(17)
+                .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
+            Text(content)
+                .font(.system(size: 17))
+                .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(L99Theme.Spacing.lg)
-        .l99GlassCard()
+        .padding(InkTheme.Spacing.lg)
+        .inkCard()
     }
 
     private func tint(for type: ResponseTemplate.TemplateType) -> Color {
         switch type {
-        case .accept: L99Theme.Colors.accent
-        case .refuse: L99Theme.Colors.destructive
-        case .infoRequest: L99Theme.Colors.primary
+        case .accept: Color(hex: 0x059669)
+        case .refuse: Color(hex: 0xDC2626)
+        case .infoRequest: InkTheme.Colors.accent
         case .confirm: Color.purple
         case .delay: Color(hex: 0xD97706)
-        case .complaint: L99Theme.Colors.destructive
+        case .complaint: Color(hex: 0xDC2626)
         }
     }
 }
