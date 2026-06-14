@@ -109,32 +109,41 @@ actor SupabaseRESTClient {
     // MARK: - HTTP helpers
 
     private func get<T: Decodable>(table: String, query: String) async throws -> T {
-        let url = try restURL(table: table, query: query)
-        var request = URLRequest(url: url)
-        applyHeaders(&request)
-        let (data, response) = try await session.data(for: request)
-        try validate(response)
+        let data = try await perform(url: try restURL(table: table, query: query), method: "GET", body: nil)
         return try decoder.decode(T.self, from: data)
     }
 
     private func post<B: Encodable>(table: String, body: B, prefer: String? = nil) async throws {
-        var request = URLRequest(url: try restURL(table: table, query: nil))
-        request.httpMethod = "POST"
-        applyHeaders(&request)
-        if let prefer {
-            request.setValue(prefer, forHTTPHeaderField: "Prefer")
-        }
-        request.httpBody = try JSONEncoder().encode(body)
-        let (_, response) = try await session.data(for: request)
-        try validate(response)
+        let encoded = try JSONEncoder().encode(body)
+        _ = try await perform(url: try restURL(table: table, query: nil), method: "POST", body: encoded, prefer: prefer)
     }
 
     private func delete(table: String, query: String) async throws {
-        var request = URLRequest(url: try restURL(table: table, query: query))
-        request.httpMethod = "DELETE"
-        applyHeaders(&request)
-        let (_, response) = try await session.data(for: request)
+        _ = try await perform(url: try restURL(table: table, query: query), method: "DELETE", body: nil)
+    }
+
+    /// Sends an authenticated request, injecting a valid user JWT. Retries once
+    /// on 401 with a freshly refreshed token.
+    private func perform(url: URL, method: String, body: Data?, prefer: String? = nil) async throws -> Data {
+        func makeRequest(_ token: String) -> URLRequest {
+            var request = URLRequest(url: url)
+            request.httpMethod = method
+            applyHeaders(&request, token: token)
+            if let prefer { request.setValue(prefer, forHTTPHeaderField: "Prefer") }
+            if let body { request.httpBody = body }
+            return request
+        }
+
+        let token = try await SupabaseAuth.shared.validAccessToken()
+        var (data, response) = try await session.data(for: makeRequest(token))
+
+        if let http = response as? HTTPURLResponse, http.statusCode == 401 {
+            let fresh = try await SupabaseAuth.shared.forceRefresh()
+            (data, response) = try await session.data(for: makeRequest(fresh))
+        }
+
         try validate(response)
+        return data
     }
 
     private func restURL(table: String, query: String?) throws -> URL {
@@ -147,10 +156,11 @@ actor SupabaseRESTClient {
         return url
     }
 
-    private func applyHeaders(_ request: inout URLRequest) {
-        guard let key = APIConfig.supabaseAnonKey else { return }
-        request.setValue(key, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+    private func applyHeaders(_ request: inout URLRequest, token: String) {
+        if let key = APIConfig.supabaseAnonKey {
+            request.setValue(key, forHTTPHeaderField: "apikey")
+        }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     }
 
