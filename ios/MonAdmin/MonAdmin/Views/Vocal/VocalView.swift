@@ -50,16 +50,20 @@ struct VocalView: View {
     }
 
     private func requestSpeechAuth() async {
-        // requestAuthorization's handler fires on an arbitrary TCC background
-        // queue. Resume with the status only (safe from any thread), then force
-        // the @MainActor state write onto the main actor explicitly — the
-        // continuation may otherwise resume off-main if this method is
-        // nonisolated, which trips the runtime's executor assertion (SIGILL).
-        let status = await withCheckedContinuation { (cont: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in
+        let status = await Self.requestSpeechStatus()
+        speechAuth = status == .authorized
+    }
+
+    // MUST stay `nonisolated`. VocalView is @MainActor, so a closure written
+    // inside a main-actor method inherits @MainActor isolation. SFSpeechRecognizer
+    // .requestAuthorization is a legacy API that invokes its handler on a TCC
+    // background queue without hopping to the main actor — entering a
+    // @MainActor closure off-main trips the runtime executor assertion
+    // (EXC_BREAKPOINT). Declaring this helper nonisolated makes the handler
+    // closure nonisolated, so it can safely run on any thread.
+    nonisolated private static func requestSpeechStatus() async -> SFSpeechRecognizerAuthorizationStatus {
+        await withCheckedContinuation { (cont: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in
             SFSpeechRecognizer.requestAuthorization { cont.resume(returning: $0) }
-        }
-        await MainActor.run {
-            speechAuth = status == .authorized
         }
     }
 

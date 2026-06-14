@@ -1,8 +1,12 @@
 import AVFoundation
 import Speech
 
-@MainActor
-final class VocalSpeechRecognizer {
+/// NOT @MainActor on purpose. Speech and AVAudioEngine invoke their callbacks
+/// on their own background threads. If this type were @MainActor, the callback
+/// closures would inherit @MainActor isolation and the runtime would trap
+/// (EXC_BREAKPOINT) the moment they run off-main. Keeping it nonisolated makes
+/// the closures nonisolated; we hop to the main actor only for the UI update.
+final class VocalSpeechRecognizer: @unchecked Sendable {
     private let audioEngine = AVAudioEngine()
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
@@ -15,7 +19,7 @@ final class VocalSpeechRecognizer {
 
     var isRunning: Bool { audioEngine.isRunning }
 
-    func start(onUpdate: @escaping (String) -> Void) throws {
+    func start(onUpdate: @escaping @MainActor (String) -> Void) throws {
         guard let recognizer, recognizer.isAvailable else {
             throw VocalSpeechError.unavailable
         }
@@ -25,20 +29,18 @@ final class VocalSpeechRecognizer {
         try session.setCategory(.record, mode: .measurement, options: .duckOthers)
         try session.setActive(true, options: .notifyOthersOnDeactivation)
 
-        recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
-        guard let recognitionRequest else { throw VocalSpeechError.unavailable }
-        recognitionRequest.shouldReportPartialResults = true
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.shouldReportPartialResults = true
+        recognitionRequest = request
 
         let inputNode = audioEngine.inputNode
-        recognitionTask = recognizer.recognitionTask(with: recognitionRequest) { [weak self] result, error in
-            Task { @MainActor in
-                guard let self else { return }
-                if let result {
-                    onUpdate(result.bestTranscription.formattedString)
-                }
-                if error != nil || result?.isFinal == true {
-                    self.stop()
-                }
+        recognitionTask = recognizer.recognitionTask(with: request) { [weak self] result, error in
+            if let result {
+                let text = result.bestTranscription.formattedString
+                Task { @MainActor in onUpdate(text) }
+            }
+            if error != nil || result?.isFinal == true {
+                self?.stop()
             }
         }
 
@@ -51,7 +53,7 @@ final class VocalSpeechRecognizer {
             throw VocalSpeechError.unavailable
         }
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
-            recognitionRequest.append(buffer)
+            request.append(buffer)
         }
         tapInstalled = true
         audioEngine.prepare()
