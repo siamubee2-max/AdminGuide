@@ -43,6 +43,13 @@ final class VocalSpeechRecognizer {
         }
 
         let format = inputNode.outputFormat(forBus: 0)
+        // installTap raises an unrecoverable exception if the input format is
+        // invalid (sample rate / channel count of 0), which happens when the
+        // mic isn't available yet. Bail out cleanly instead of crashing.
+        guard format.sampleRate > 0, format.channelCount > 0 else {
+            stop()
+            throw VocalSpeechError.unavailable
+        }
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             recognitionRequest.append(buffer)
         }
