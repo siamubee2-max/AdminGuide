@@ -89,6 +89,7 @@ struct InkPrimaryButton: View {
     let title: String
     var leadingSystemImage: String? = nil
     var trailingSystemImage: String? = "arrow.right"
+    var enabled: Bool = true
     let action: () -> Void
 
     var body: some View {
@@ -110,5 +111,29 @@ struct InkPrimaryButton: View {
             )
         }
         .buttonStyle(.plain)
+        .opacity(enabled ? 1 : 0.35)
+        .disabled(!enabled)
+    }
+}
+
+/// Shared ink text field used across the onboarding flows.
+struct InkField: View {
+    @Environment(\.colorScheme) private var scheme
+    let placeholder: String
+    @Binding var text: String
+
+    var body: some View {
+        TextField(placeholder, text: $text)
+            .font(.system(size: 17))
+            .padding(.horizontal, 16)
+            .frame(height: 56)
+            .background(
+                InkTheme.Colors.surface(scheme),
+                in: RoundedRectangle(cornerRadius: InkTheme.Radius.button, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: InkTheme.Radius.button, style: .continuous)
+                    .strokeBorder(InkTheme.Colors.accent, lineWidth: 1.5)
+            )
     }
 }
