@@ -87,15 +87,19 @@ extension View {
 struct InkPrimaryButton: View {
     @Environment(\.colorScheme) private var scheme
     let title: String
-    var systemImage: String? = "arrow.right"
+    var leadingSystemImage: String? = nil
+    var trailingSystemImage: String? = "arrow.right"
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
+                if let leadingSystemImage {
+                    Image(systemName: leadingSystemImage).font(.system(size: 18, weight: .semibold))
+                }
                 Text(title).font(.system(size: 17, weight: .semibold))
-                if let systemImage {
-                    Image(systemName: systemImage).font(.system(size: 18, weight: .semibold))
+                if let trailingSystemImage {
+                    Image(systemName: trailingSystemImage).font(.system(size: 18, weight: .semibold))
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 60)
