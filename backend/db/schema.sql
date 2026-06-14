@@ -1,9 +1,16 @@
 -- MonAdmin Supabase Schema
--- Run this in the SQL Editor of your Supabase project
+-- Run this in the SQL Editor of your Supabase project.
+--
+-- Security model: each row is owned by an authenticated user (Supabase
+-- anonymous auth — one anonymous user per device). RLS scopes every row to
+-- its owner via `user_id = auth.uid()`. The public anon key alone (role
+-- `anon`) gets NO access; clients must sign in anonymously and send the
+-- resulting user JWT. Enable "Allow anonymous sign-ins" in Auth settings.
 
 -- Documents table
 CREATE TABLE IF NOT EXISTS documents (
   id BIGSERIAL PRIMARY KEY,
+  user_id UUID DEFAULT auth.uid(),
   device_id TEXT NOT NULL,
   type TEXT NOT NULL,
   organisme TEXT NOT NULL,
@@ -24,10 +31,12 @@ CREATE TABLE IF NOT EXISTS documents (
 );
 
 CREATE INDEX IF NOT EXISTS idx_documents_device_id ON documents(device_id);
+CREATE INDEX IF NOT EXISTS idx_documents_user_id ON documents(user_id);
 
 -- History actions table
 CREATE TABLE IF NOT EXISTS history_actions (
   id TEXT PRIMARY KEY,
+  user_id UUID DEFAULT auth.uid(),
   device_id TEXT NOT NULL,
   type TEXT NOT NULL,
   timestamp BIGINT NOT NULL,
@@ -40,11 +49,13 @@ CREATE TABLE IF NOT EXISTS history_actions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_history_device_id ON history_actions(device_id);
+CREATE INDEX IF NOT EXISTS idx_history_user_id ON history_actions(user_id);
 CREATE INDEX IF NOT EXISTS idx_history_timestamp ON history_actions(timestamp DESC);
 
 -- Family members table
 CREATE TABLE IF NOT EXISTS family_members (
   id TEXT PRIMARY KEY,
+  user_id UUID DEFAULT auth.uid(),
   device_id TEXT NOT NULL,
   prenom TEXT NOT NULL,
   nom TEXT,
@@ -59,10 +70,12 @@ CREATE TABLE IF NOT EXISTS family_members (
 );
 
 CREATE INDEX IF NOT EXISTS idx_family_device_id ON family_members(device_id);
+CREATE INDEX IF NOT EXISTS idx_family_user_id ON family_members(user_id);
 
 -- Shared documents table
 CREATE TABLE IF NOT EXISTS shared_documents (
   id BIGSERIAL PRIMARY KEY,
+  user_id UUID DEFAULT auth.uid(),
   device_id TEXT NOT NULL,
   document_id BIGINT NOT NULL,
   shared_with TEXT[] NOT NULL DEFAULT '{}',
@@ -73,14 +86,18 @@ CREATE TABLE IF NOT EXISTS shared_documents (
 );
 
 CREATE INDEX IF NOT EXISTS idx_shared_docs_device_id ON shared_documents(device_id);
+CREATE INDEX IF NOT EXISTS idx_shared_user_id ON shared_documents(user_id);
 
 -- Settings table (one row per device)
 CREATE TABLE IF NOT EXISTS settings (
   device_id TEXT PRIMARY KEY,
+  user_id UUID DEFAULT auth.uid(),
   data JSONB NOT NULL DEFAULT '{}',
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_settings_user_id ON settings(user_id);
 
 -- Enable Row Level Security
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
@@ -89,12 +106,18 @@ ALTER TABLE family_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE shared_documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
 
--- Policies: allow all operations for anon users (device_id based security)
-CREATE POLICY "Allow all for documents" ON documents FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all for history_actions" ON history_actions FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all for family_members" ON family_members FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all for shared_documents" ON shared_documents FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all for settings" ON settings FOR ALL USING (true) WITH CHECK (true);
+-- Per-user isolation: only the owning authenticated user can read/write their
+-- own rows. The public `anon` role gets no access at all.
+CREATE POLICY "Own rows" ON documents        FOR ALL TO authenticated
+  USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Own rows" ON history_actions  FOR ALL TO authenticated
+  USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Own rows" ON family_members   FOR ALL TO authenticated
+  USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Own rows" ON shared_documents FOR ALL TO authenticated
+  USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Own rows" ON settings         FOR ALL TO authenticated
+  USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
 
 -- Auto-update updated_at trigger
 CREATE OR REPLACE FUNCTION update_updated_at()

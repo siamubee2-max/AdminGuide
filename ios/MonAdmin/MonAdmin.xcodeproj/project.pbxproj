@@ -62,6 +62,7 @@
 		E6CC56B553286C6165112B99 /* UrgenceBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2655940470DA0148D7A68CC2 /* UrgenceBadge.swift */; };
 		E8EC53E9931C8724A735D967 /* FamilyMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13582A1BF42328F8A55D1554 /* FamilyMember.swift */; };
 		F949F666F00A9373CC5898A2 /* SupabaseRESTClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9828ABACCA674FB6350C52A6 /* SupabaseRESTClient.swift */; };
+		C0DE5AA7C0DE5AA700000B11 /* SupabaseAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE5AA7C0DE5AA700000F11 /* SupabaseAuth.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -110,6 +111,7 @@
 		8E19740A704757C7DDF14B3D /* OnboardingFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlowView.swift; sourceTree = "<group>"; };
 		958AE5C9BF105933F68CFE2C /* DocumentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStore.swift; sourceTree = "<group>"; };
 		9828ABACCA674FB6350C52A6 /* SupabaseRESTClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseRESTClient.swift; sourceTree = "<group>"; };
+		C0DE5AA7C0DE5AA700000F11 /* SupabaseAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseAuth.swift; sourceTree = "<group>"; };
 		9BC157EA4B78BC27A24232FB /* AdminDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminDocument.swift; sourceTree = "<group>"; };
 		9F283740AD683CA7E9FB2A4E /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		A5320D1B9F74D1B4B60AFD5D /* APIConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIConfig.swift; sourceTree = "<group>"; };
@@ -308,6 +310,7 @@
 				005CA830D2B8C8EF0A12850C /* LinkingService.swift */,
 				843922E26EE62EB5A841B0A1 /* NotificationService.swift */,
 				9828ABACCA674FB6350C52A6 /* SupabaseRESTClient.swift */,
+				C0DE5AA7C0DE5AA700000F11 /* SupabaseAuth.swift */,
 				DBFFB49BF440524AFCDB9171 /* VocalSpeechRecognizer.swift */,
 			);
 			path = Services;
@@ -569,6 +572,7 @@
 				0688F10C787094156ADC8BF4 /* SettingsView.swift in Sources */,
 				BE0741D97B6860E6C2770F76 /* ShareDocumentView.swift in Sources */,
 				F949F666F00A9373CC5898A2 /* SupabaseRESTClient.swift in Sources */,
+				C0DE5AA7C0DE5AA700000B11 /* SupabaseAuth.swift in Sources */,
 				E6CC56B553286C6165112B99 /* UrgenceBadge.swift in Sources */,
 				51BC84842C45EFCA33582A4B /* UrgenceLevel.swift in Sources */,
 				B275899A57C7A6987EDE637A /* UsageStore.swift in Sources */,
