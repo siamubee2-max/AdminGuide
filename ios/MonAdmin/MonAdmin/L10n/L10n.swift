@@ -1,6 +1,6 @@
 import Foundation
 
-/// Localisation fr / en / es (sous-ensemble des clés Expo `translations.ts`).
+/// Localisation fr / en / es / de (sous-ensemble des clés Expo `translations.ts`).
 enum L10n {
     static func t(_ key: String, language: AppLanguage? = nil) -> String {
         let lang = language ?? .fr
@@ -11,6 +11,7 @@ enum L10n {
         .fr: fr,
         .en: en,
         .es: es,
+        .de: de,
     ]
 
     private static let fr: [String: String] = [
@@ -162,5 +163,55 @@ enum L10n {
         "common.delete": "Eliminar",
         "common.copy": "Copiar",
         "common.share": "Compartir",
+    ]
+
+    private static let de: [String: String] = [
+        "home.greeting_morning": "Guten Morgen",
+        "home.greeting_afternoon": "Guten Tag",
+        "home.greeting_evening": "Guten Abend",
+        "home.subtitle": "Ihr Assistent für Behördenpost",
+        "home.scan": "Brief scannen",
+        "home.scan_sub": "Fotografieren und einfach verstehen",
+        "home.quick": "Schnellzugriff",
+        "home.voice": "Sprachmodus",
+        "home.family": "Familie",
+        "home.history": "Verlauf",
+        "home.dashboard": "Übersicht",
+        "scanner.title": "Scanner",
+        "scanner.hint": "Legen Sie das Dokument flach hin, bei guter Beleuchtung.",
+        "scanner.camera": "Foto aufnehmen",
+        "scanner.gallery": "Aus Galerie wählen",
+        "docs.title": "Dokumente",
+        "docs.empty": "Scannen Sie Ihren ersten Brief im Scanner-Tab.",
+        "result.save": "Dokument speichern",
+        "result.explain": "Einfache Erklärung",
+        "result.action": "Empfohlene Aktion",
+        "result.read": "Vorlesen",
+        "result.templates": "Antwortvorlagen",
+        "result.generate_ai": "KI-Antwort erstellen",
+        "settings.title": "Einstellungen",
+        "settings.profile": "Profil",
+        "settings.display": "Anzeige",
+        "settings.about": "Über",
+        "premium.title": "MonAdmin Premium",
+        "premium.restore": "Käufe wiederherstellen",
+        "voice.title": "Sprachmodus",
+        "voice.go_scanner": "Ich bringe Sie zum Scanner.",
+        "voice.read_last": "Ich lese Ihren letzten Brief vor.",
+        "voice.help": "Sagen Sie: Brief scannen, oder meinen letzten Brief vorlesen.",
+        "voice.unknown": "Das habe ich nicht verstanden. Versuchen Sie: scannen, oder meinen letzten Brief vorlesen.",
+        "history.title": "Verlauf",
+        "family.title": "Familie",
+        "dashboard.title": "Übersicht",
+        "onboarding.welcome": "Willkommen bei MonAdmin",
+        "onboarding.start": "Loslegen",
+        "common.loading": "Wird geladen…",
+        "common.ok": "OK",
+        "common.cancel": "Abbrechen",
+        "common.close": "Schließen",
+        "common.delete": "Löschen",
+        "common.save": "Speichern",
+        "common.copy": "Kopieren",
+        "common.share": "Teilen",
     ]
 }

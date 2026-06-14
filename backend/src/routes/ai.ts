@@ -49,11 +49,22 @@ Critères d'urgence:
 - orange: Action requise cette semaine ou dans les 15 jours
 - rouge: Urgent, action immédiate requise, date limite proche (< 7 jours), huissier, mise en demeure`;
 
+// Supported output languages. Add a locale here to unlock it end-to-end:
+// Claude (analyse/réponse), Whisper (STT) and OpenAI TTS all follow this code.
+const LANG_NAMES: Record<string, string> = {
+  fr: "French",
+  en: "English",
+  es: "Spanish",
+  de: "German",
+  it: "Italian",
+  pt: "Portuguese",
+  ja: "Japanese",
+};
+
 function getSystemPromptAnalyse(language: string): string {
   if (language === "fr") return SYSTEM_PROMPT_ANALYSE_FR;
 
-  const langName =
-    language === "en" ? "English" : language === "es" ? "Spanish" : "French";
+  const langName = LANG_NAMES[language] ?? "English";
 
   return `You are MonAdmin, a friendly administrative assistant.
 You analyze administrative documents and explain them simply.
@@ -114,8 +125,7 @@ Réponds en JSON avec cette structure:
 function getSystemPromptReponse(language: string): string {
   if (language === "fr") return SYSTEM_PROMPT_REPONSE_FR;
 
-  const langName =
-    language === "en" ? "English" : language === "es" ? "Spanish" : "French";
+  const langName = LANG_NAMES[language] ?? "English";
 
   return `You are MonAdmin, an assistant that helps seniors write responses to administrative letters.
 Write a formal but accessible response letter.
