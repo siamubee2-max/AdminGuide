@@ -75,6 +75,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C04F16C04F16C04F16C04F16 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = SOURCE_ROOT; };
 		005CA830D2B8C8EF0A12850C /* LinkingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkingService.swift; sourceTree = "<group>"; };
 		0C931AE0B0D7CF9C46E12290 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
 		1014199E776D29DD9F11C25C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -590,6 +591,7 @@
 /* Begin XCBuildConfiguration section */
 		09A90EFED72E17AED3C2848C /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C04F16C04F16C04F16C04F16 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -698,6 +700,7 @@
 		};
 		1D01DA79A63D03720C0EB9F1 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C04F16C04F16C04F16C04F16 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";

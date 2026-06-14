@@ -148,7 +148,7 @@ struct AIService {
         }
         if APIConfig.isBackendEnabled {
             let body = AnalyzeRequest(imageBase64: jpeg.base64EncodedString(), language: language.rawValue)
-            let envelope: AnalyzeEnvelope = try await BackendAPIClient.postJSON(path: "api/ai/analyze", body: body)
+            let envelope: AnalyzeEnvelope = try await BackendAPIClient.postJSON(path: "ai/analyze", body: body)
             if envelope.success, let result = envelope.result { return result }
             throw AIServiceError.serverError
         }
@@ -166,7 +166,7 @@ struct AIService {
                 userInfo: UserInfoPayload(prenom: user.prenom, nom: user.nom, adresse: user.adresse),
                 language: language.rawValue
             )
-            let envelope: GenerateEnvelope = try await BackendAPIClient.postJSON(path: "api/ai/generate-response", body: body)
+            let envelope: GenerateEnvelope = try await BackendAPIClient.postJSON(path: "ai/generate-response", body: body)
             if envelope.success, let result = envelope.result { return result }
         }
         return fallbackResponse(document: document, user: user, language: language)
@@ -174,14 +174,14 @@ struct AIService {
 
     func transcribe(audioBase64: String, language: AppLanguage = .fr) async throws -> String {
         let body = SpeechRequest(audioBase64: audioBase64, language: language.rawValue)
-        let envelope: SpeechEnvelope = try await BackendAPIClient.postJSON(path: "api/ai/speech-to-text", body: body)
+        let envelope: SpeechEnvelope = try await BackendAPIClient.postJSON(path: "ai/speech-to-text", body: body)
         guard envelope.success, let text = envelope.transcription else { throw AIServiceError.serverError }
         return text
     }
 
     func synthesizeSpeech(text: String, language: AppLanguage = .fr) async throws -> Data {
         let body = TTSRequest(text: text, language: language.rawValue)
-        let envelope: TTSEnvelope = try await BackendAPIClient.postJSON(path: "api/ai/text-to-speech", body: body)
+        let envelope: TTSEnvelope = try await BackendAPIClient.postJSON(path: "ai/text-to-speech", body: body)
         guard envelope.success, let b64 = envelope.audioBase64, let data = Data(base64Encoded: b64) else {
             throw AIServiceError.serverError
         }
