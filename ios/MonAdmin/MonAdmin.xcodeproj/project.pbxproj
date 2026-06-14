@@ -46,6 +46,7 @@
 		BFA702114202BFF0E455716D /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843922E26EE62EB5A841B0A1 /* NotificationService.swift */; };
 		C0FF6F3B1458DDBC2F43C6EA /* AnalysisResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64B3896DCBABA70ED2D90E31 /* AnalysisResultView.swift */; };
 		C803A0F71B7044A455BA525E /* L99Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB521BC56D9666C2117BE368 /* L99Theme.swift */; };
+		1C1C181C1C181C1C181C0B11 /* InkTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1C181C1C181C1C181C0F11 /* InkTheme.swift */; };
 		CCEFBAE2ED286122B67A9439 /* DocumentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 958AE5C9BF105933F68CFE2C /* DocumentStore.swift */; };
 		CF3335EAAD2EE70411EC9775 /* L99GlassModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A98F098A7FDDEBC316D43F /* L99GlassModifiers.swift */; };
 		D139D10FC97C0490822FC9C9 /* ResponseTemplatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10B65FA3D32161D38898341 /* ResponseTemplatesView.swift */; };
@@ -118,6 +119,7 @@
 		A63D7D2772E6EDD6A2948C7A /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		A9940FE88CECB372B47616EA /* DocumentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentsView.swift; sourceTree = "<group>"; };
 		AB521BC56D9666C2117BE368 /* L99Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L99Theme.swift; sourceTree = "<group>"; };
+		1C1C181C1C181C1C181C0F11 /* InkTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkTheme.swift; sourceTree = "<group>"; };
 		ABAE3E5A40BFD11D58722DB6 /* PremiumStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumStore.swift; sourceTree = "<group>"; };
 		AC50E60C56D7D28034874657 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		AE7F617B1F5BE7503D34CA5D /* L99PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L99PrimaryButton.swift; sourceTree = "<group>"; };
@@ -235,6 +237,7 @@
 			isa = PBXGroup;
 			children = (
 				AB521BC56D9666C2117BE368 /* L99Theme.swift */,
+				1C1C181C1C181C1C181C0F11 /* InkTheme.swift */,
 				39375D8903A3DEDB94ABEF3B /* Glass */,
 			);
 			path = Design;
@@ -555,6 +558,7 @@
 				CF3335EAAD2EE70411EC9775 /* L99GlassModifiers.swift in Sources */,
 				D1829D1BD408C739906B335F /* L99PrimaryButton.swift in Sources */,
 				C803A0F71B7044A455BA525E /* L99Theme.swift in Sources */,
+				1C1C181C1C181C1C181C0B11 /* InkTheme.swift in Sources */,
 				206DF556F937227C9A419A5C /* LegalWebView.swift in Sources */,
 				9003B428DE45982838572DBA /* LinkingService.swift in Sources */,
 				63D04C18C016DA5B46596FE9 /* MainTabView.swift in Sources */,
