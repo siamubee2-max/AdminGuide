@@ -107,7 +107,7 @@ struct HomeView: View {
                 environment.router.present(.premium)
                 return
             }
-            _ = environment.premium.requirePremium(router: environment.router)
+            environment.router.selectedTab = .scanner
         } label: {
             HStack(spacing: InkTheme.Spacing.md) {
                 Image(systemName: "camera.fill")
