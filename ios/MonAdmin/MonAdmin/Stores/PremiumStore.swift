@@ -24,9 +24,16 @@ final class PremiumStore {
     private var revenueCatPackages: [String: Package] = [:]
     #endif
 
+    /// True only when a real RevenueCat public Apple key is set. Real keys are
+    /// prefixed `appl_`; the placeholder in Config.xcconfig is not. When false,
+    /// monetization isn't set up yet, so everything is unlocked (unlimited).
+    private var isRevenueCatConfigured: Bool {
+        APIConfig.revenueCatAPIKey?.hasPrefix("appl_") == true
+    }
+
     func configure() {
         #if canImport(RevenueCat)
-        guard let key = APIConfig.revenueCatAPIKey else { return }
+        guard isRevenueCatConfigured, let key = APIConfig.revenueCatAPIKey else { return }
         Purchases.logLevel = .warn
         Purchases.configure(withAPIKey: key)
         #endif
@@ -35,11 +42,12 @@ final class PremiumStore {
     func refreshTier() async {
         isLoading = true
         defer { isLoading = false }
-        #if canImport(RevenueCat)
-        guard APIConfig.revenueCatAPIKey != nil else {
-            tier = .free
+        // No real RevenueCat configured → unlock everything (unlimited usage).
+        guard isRevenueCatConfigured else {
+            tier = .family
             return
         }
+        #if canImport(RevenueCat)
         do {
             let info = try await Purchases.shared.customerInfo()
             if info.entitlements["family"]?.isActive == true {
@@ -54,7 +62,7 @@ final class PremiumStore {
             lastError = error.localizedDescription
         }
         #else
-        tier = .free
+        tier = .family
         #endif
     }
 
@@ -67,7 +75,7 @@ final class PremiumStore {
 
     func loadOfferings() async {
         #if canImport(RevenueCat)
-        guard APIConfig.revenueCatAPIKey != nil else { return }
+        guard isRevenueCatConfigured else { return }
         isLoading = true
         defer { isLoading = false }
         do {
