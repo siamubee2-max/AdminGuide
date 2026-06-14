@@ -68,7 +68,8 @@ struct ScannerView: View {
     }
 
     private var captureActions: some View {
-        VStack(spacing: L99Theme.Spacing.md) {
+        let lang = lang
+        return VStack(spacing: L99Theme.Spacing.md) {
             L99PrimaryButton(
                 title: L10n.t("scanner.camera", language: lang),
                 systemImage: "camera.fill"
