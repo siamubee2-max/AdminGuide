@@ -483,11 +483,16 @@
 				};
 			};
 			buildConfigurationList = 8E4C4719853C8E173E1CF3EA /* Build configuration list for PBXProject "MonAdmin" */;
-			developmentRegion = en;
+			developmentRegion = fr;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
 				en,
+				fr,
+				es,
+				de,
+				it,
+				pt,
 			);
 			mainGroup = E2DB587A0F2B47E9415B669E;
 			minimizedProjectReferenceProxies = 1;
