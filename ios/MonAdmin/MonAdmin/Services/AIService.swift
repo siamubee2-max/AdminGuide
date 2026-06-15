@@ -143,7 +143,11 @@ struct AIService {
     }
 
     func analyze(image: UIImage, language: AppLanguage = .fr) async throws -> AnalysisResult {
-        guard let jpeg = image.jpegData(compressionQuality: 0.85) else {
+        // Camera scans are huge (a full-res photo is ~7 MB in base64, over the
+        // backend's 5 MB cap → the request would 413 and the scan would fail).
+        // Downscale before upload — 2000px is plenty for the AI to read text.
+        let prepared = Self.downscaled(image, maxDimension: 2000)
+        guard let jpeg = prepared.jpegData(compressionQuality: 0.7) else {
             throw AIServiceError.encodingFailed
         }
         if APIConfig.isBackendEnabled {
@@ -153,6 +157,23 @@ struct AIService {
             throw AIServiceError.serverError
         }
         return mockAnalysis(language: language)
+    }
+
+    /// Scales an image down so its longest side is at most `maxDimension` (in
+    /// pixels). Keeps the document legible for OCR while keeping the upload small.
+    private static func downscaled(_ image: UIImage, maxDimension: CGFloat) -> UIImage {
+        let pixelW = image.size.width * image.scale
+        let pixelH = image.size.height * image.scale
+        let longest = max(pixelW, pixelH)
+        guard longest > maxDimension else { return image }
+        let ratio = maxDimension / longest
+        let newSize = CGSize(width: pixelW * ratio, height: pixelH * ratio)
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: newSize, format: format)
+        return renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: newSize))
+        }
     }
 
     func generateResponse(
