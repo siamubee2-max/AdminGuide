@@ -1,4 +1,4 @@
-// MonAdmin — AI Edge Function (Deno / Supabase)
+// AdminGuide — AI Edge Function (Deno / Supabase)
 //
 // Port of the former Hono `backend/src/routes/ai.ts`. Serves four operations
 // under a single function, routed by the last path segment:
@@ -43,7 +43,7 @@ const LANG_NAMES: Record<string, string> = {
   ja: "Japanese",
 };
 
-const SYSTEM_PROMPT_ANALYSE_FR = `Tu es MonAdmin, un assistant administratif bienveillant.
+const SYSTEM_PROMPT_ANALYSE_FR = `Tu es AdminGuide, un assistant administratif bienveillant.
 Tu analyses des documents administratifs et les expliques simplement.
 
 Règles importantes:
@@ -89,7 +89,7 @@ function getSystemPromptAnalyse(language: string): string {
 
   const langName = LANG_NAMES[language] ?? "English";
 
-  return `You are MonAdmin, a friendly administrative assistant.
+  return `You are AdminGuide, a friendly administrative assistant.
 You analyze administrative documents and explain them simply.
 
 IMPORTANT: You MUST respond in ${langName}. All text fields (titre, explication, action, urgenceLabel, type) MUST be in ${langName}.
@@ -133,7 +133,7 @@ Urgency criteria:
 - rouge: Urgent, immediate action required, deadline close (< 7 days), bailiff, formal notice`;
 }
 
-const SYSTEM_PROMPT_REPONSE_FR = `Tu es MonAdmin, un assistant qui aide les seniors à rédiger des réponses aux courriers administratifs.
+const SYSTEM_PROMPT_REPONSE_FR = `Tu es AdminGuide, un assistant qui aide les seniors à rédiger des réponses aux courriers administratifs.
 Rédige une lettre de réponse formelle mais accessible.
 Le ton doit être poli et professionnel.
 Utilise un langage simple que tout le monde peut comprendre.
@@ -150,7 +150,7 @@ function getSystemPromptReponse(language: string): string {
 
   const langName = LANG_NAMES[language] ?? "English";
 
-  return `You are MonAdmin, an assistant that helps seniors write responses to administrative letters.
+  return `You are AdminGuide, an assistant that helps seniors write responses to administrative letters.
 Write a formal but accessible response letter.
 The tone should be polite and professional.
 Use simple language that everyone can understand.

@@ -9,7 +9,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>MonAdmin</string>
+	<string>AdminGuide</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -29,15 +29,15 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>NSCameraUsageDescription</key>
-	<string>MonAdmin utilise l'appareil photo pour scanner vos courriers administratifs.</string>
+	<string>AdminGuide utilise l'appareil photo pour scanner vos courriers administratifs.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>MonAdmin utilise le micro pour le mode vocal.</string>
+	<string>AdminGuide utilise le micro pour le mode vocal.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>MonAdmin accède à vos photos pour importer un courrier existant.</string>
+	<string>AdminGuide accède à vos photos pour importer un courrier existant.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>MonAdmin transcrit vos commandes vocales.</string>
+	<string>AdminGuide transcrit vos commandes vocales.</string>
 	<key>NSUserNotificationsUsageDescription</key>
-	<string>MonAdmin vous envoie des rappels avant les échéances de vos courriers.</string>
+	<string>AdminGuide vous envoie des rappels avant les échéances de vos courriers.</string>
 	<key>REVENUECAT_API_KEY</key>
 	<string>$(REVENUECAT_API_KEY)</string>
 	<key>SUPABASE_ANON_KEY</key>
