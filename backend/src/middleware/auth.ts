@@ -1,5 +1,31 @@
 import type { Context, Next } from "hono";
+import { getConnInfo } from "hono/bun";
 import { timingSafeEqual } from "node:crypto";
+
+// X-Forwarded-For is client-supplied and spoofable unless a trusted proxy
+// overwrites it. Only honor it when explicitly running behind one.
+const TRUST_PROXY = process.env.TRUST_PROXY === "true";
+
+/**
+ * Resolve the client IP for rate-limit keying.
+ *
+ * Behind a trusted proxy (Cloud Run/Render/etc. set TRUST_PROXY=true), the
+ * platform supplies a reliable X-Forwarded-For. Otherwise we use the real
+ * socket address, which a client cannot forge — preventing both rate-limit
+ * bypass (spoofed XFF) and a shared "unknown" bucket that one caller could
+ * exhaust for everyone.
+ */
+function clientIp(c: Context): string {
+  if (TRUST_PROXY) {
+    const xff = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
+    if (xff) return xff;
+  }
+  try {
+    return getConnInfo(c).remote.address ?? "unknown";
+  } catch {
+    return "unknown";
+  }
+}
 
 /**
  * Constant-time string comparison.
@@ -130,10 +156,7 @@ export function rateLimit(options: {
   const { windowMs, maxRequests, keyPrefix = "rl" } = options;
 
   return async (c: Context, next: Next) => {
-    const ip =
-      c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ||
-      c.req.header("x-real-ip") ||
-      "unknown";
+    const ip = clientIp(c);
     const key = `${keyPrefix}:${ip}`;
     const now = Date.now();
 
