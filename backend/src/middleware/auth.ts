@@ -1,4 +1,18 @@
 import type { Context, Next } from "hono";
+import { timingSafeEqual } from "node:crypto";
+
+/**
+ * Constant-time string comparison.
+ *
+ * Returns false on length mismatch (length is not secret here) and otherwise
+ * compares in constant time to avoid leaking the secret via response timing.
+ */
+function safeEqual(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  if (ab.length !== bb.length) return false;
+  return timingSafeEqual(ab, bb);
+}
 
 /**
  * Admin API Key Authentication Middleware
@@ -24,14 +38,27 @@ const APP_API_KEY = process.env.APP_API_KEY;
 
 export async function appKeyAuth(c: Context, next: Next) {
   if (!APP_API_KEY) {
-    // If no key configured, allow requests (development mode)
+    // Fail closed in production: an unconfigured key must not silently open
+    // the (billable) AI endpoints to the world. Only development is permissive.
+    if (process.env.NODE_ENV === "production") {
+      console.error(
+        "[Auth] APP_API_KEY not configured — AI endpoints disabled in production"
+      );
+      return c.json(
+        { error: "AI access is not configured. Set APP_API_KEY in environment." },
+        503
+      );
+    }
+    console.warn(
+      "[Auth] APP_API_KEY not set — allowing AI requests (development only)"
+    );
     await next();
     return;
   }
 
   const appKey = c.req.header("X-App-Key");
 
-  if (!appKey || appKey !== APP_API_KEY) {
+  if (!appKey || !safeEqual(appKey, APP_API_KEY)) {
     return c.json({ error: "Unauthorized" }, 401);
   }
 
@@ -63,7 +90,7 @@ export async function adminAuth(c: Context, next: Next) {
 
   const token = authHeader.replace("Bearer ", "").trim();
 
-  if (token !== ADMIN_API_KEY) {
+  if (!safeEqual(token, ADMIN_API_KEY)) {
     console.warn("[Auth] Invalid admin API key attempt");
     return c.json({ error: "Invalid API key" }, 403);
   }

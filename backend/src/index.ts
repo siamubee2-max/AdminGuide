@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
 import "./env";
 import { sampleRouter } from "./routes/sample";
 import { linkingRouter } from "./routes/linking";
@@ -10,6 +11,10 @@ import { logger } from "hono/logger";
 import { adminAuth, appKeyAuth, rateLimit } from "./middleware/auth";
 
 const app = new Hono();
+
+// Security headers (HSTS, X-Content-Type-Options, X-Frame-Options, etc.).
+// Applied first so every response — including errors — carries them.
+app.use("*", secureHeaders());
 
 // CORS middleware - validates origin against allowlist.
 // Native iOS app calls are not subject to CORS (no Origin header); these

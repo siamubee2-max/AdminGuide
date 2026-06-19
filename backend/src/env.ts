@@ -4,12 +4,32 @@ import { z } from "zod";
  * Environment variable schema using Zod
  * This ensures all required environment variables are present and valid
  */
-const envSchema = z.object({
-  // Server Configuration
-  PORT: z.string().optional().default("3000"),
-  NODE_ENV: z.string().optional(),
-  BACKEND_URL: z.url("BACKEND_URL must be a valid URL").default("http://localhost:3000"), // Public URL of this backend; set per host (Railway/Render/VPS)
-});
+const envSchema = z
+  .object({
+    // Server Configuration
+    PORT: z.string().optional().default("3000"),
+    NODE_ENV: z.string().optional(),
+    BACKEND_URL: z.url("BACKEND_URL must be a valid URL").default("http://localhost:3000"), // Public URL of this backend; set per host (Railway/Render/VPS)
+
+    // Security-critical secrets (validated so a missing one is loud, not silent).
+    ADMIN_API_KEY: z.string().min(16).optional(),
+    APP_API_KEY: z.string().min(16).optional(),
+  })
+  .superRefine((env, ctx) => {
+    // In production the auth gates MUST be configured — otherwise admin and
+    // AI endpoints silently change behavior. Fail loudly at startup instead.
+    if (env.NODE_ENV === "production") {
+      for (const key of ["ADMIN_API_KEY", "APP_API_KEY"] as const) {
+        if (!env[key]) {
+          ctx.addIssue({
+            code: "custom",
+            path: [key],
+            message: `${key} is required in production (min 16 chars)`,
+          });
+        }
+      }
+    }
+  });
 
 /**
  * Validate and parse environment variables

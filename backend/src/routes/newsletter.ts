@@ -76,11 +76,21 @@ async function getAllSubscribers(): Promise<NewsletterSubscriber[]> {
  */
 newsletterRouter.post("/subscribe", async (c) => {
   try {
+    // Reject oversized payloads before parsing (abuse/DoS guard).
+    if (Number(c.req.header("content-length") ?? 0) > 8 * 1024) {
+      return c.json({ error: "Payload too large" }, 413);
+    }
+
     const body = await c.req.json();
     const { email, name, source } = body;
 
-    if (!email || !email.includes("@")) {
+    // Use the same email validation as the B2B route (was a weak `.includes("@")`).
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (typeof email !== "string" || email.length > 320 || !emailRegex.test(email)) {
       return c.json({ error: "Invalid email" }, 400);
+    }
+    if (typeof name === "string" && name.length > 200) {
+      return c.json({ error: "Field 'name' exceeds 200 characters" }, 400);
     }
 
     const normalizedEmail = email.toLowerCase().trim();
@@ -91,7 +101,7 @@ newsletterRouter.post("/subscribe", async (c) => {
         existing.unsubscribed_at = null;
         existing.resubscribed_at = new Date().toISOString();
         await upsertSubscriber(existing);
-        console.log(`[Newsletter] Re-subscribed: ${normalizedEmail}`);
+        console.log(`[Newsletter] Re-subscribed: ${existing.id}`);
         return c.json({
           success: true,
           message: "Bon retour ! Vous êtes à nouveau inscrit.",
@@ -113,8 +123,9 @@ newsletterRouter.post("/subscribe", async (c) => {
       created_at: new Date().toISOString(),
     });
 
+    // Do not log the subscriber's email (PII) — log id + source only.
     console.log(
-      `[Newsletter] New subscriber: ${normalizedEmail} (source: ${source || "app"})`
+      `[Newsletter] New subscriber: ${subscriber.id} (source: ${source || "app"})`
     );
 
     return c.json({
