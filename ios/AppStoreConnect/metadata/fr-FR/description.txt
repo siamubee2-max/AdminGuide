@@ -3,7 +3,7 @@ AdminGuide est l’assistant administratif conçu pour les seniors et leurs aida
 POURQUOI ADMINGUIDE ?
 • Fini le jargon : chaque document devient une explication simple et une action concrète.
 • Pensé pour l’accessibilité : grands textes qui s’adaptent à vos réglages, boutons hauts, contrastes élevés, navigation en 3 onglets.
-• Confidentialité d’abord : sur iPhone récent (iOS 26), l’analyse peut se faire directement sur votre appareil — vos courriers ne quittent pas votre téléphone.
+• Confidentialité d’abord : sur iPhone récent (iOS 26), l’analyse peut s’effectuer directement sur l’appareil. Vos documents enregistrés sont chiffrés et isolés sur votre compte — vous seul y accédez.
 • Mode vocal et Siri : « Analyse un courrier », « Lis mon dernier document » — sans gestes compliqués.
 • Partage famille : les aidants suivent les courriers importants (offre Famille).
 
@@ -21,7 +21,7 @@ OFFRES
 • Famille : tout Essentiel + partage jusqu’à 5 proches, alertes aidants, export PDF.
 
 CONFIDENTIALITÉ
-Vos courriers sont traités de façon sécurisée (chiffrement en transit). Lorsque l’analyse a lieu sur votre appareil, aucun document n’est envoyé sur Internet. Consultez notre politique de confidentialité dans l’app ou sur le web.
+Vos courriers sont traités de façon sécurisée : connexion chiffrée et données isolées sur votre compte (vous seul y accédez). Sur iPhone récent, l’analyse peut s’effectuer sur l’appareil. Consultez notre politique de confidentialité dans l’app ou sur le web.
 
 ——
 Abonnements auto-renouvelables (Essentiel / Famille, mensuel ou annuel). Le paiement est débité sur votre compte Apple à la confirmation. L’abonnement se renouvelle automatiquement sauf désactivation au moins 24 h avant la fin de la période. Gérez ou annulez dans Réglages > [votre nom] > Abonnements. Politique de confidentialité : https://adminguide.app/legal/privacy-policy.html — CGU : https://adminguide.app/legal/terms-of-use.html
