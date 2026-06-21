@@ -16,6 +16,9 @@ final class AppEnvironment {
     }
 
     func bootstrap() async {
+        if ScreenshotMode.shouldReset {
+            ScreenshotMode.resetPersistence()
+        }
         if ScreenshotMode.isActive {
             ScreenshotMode.prepare(environment: self)
         }
@@ -26,6 +29,7 @@ final class AppEnvironment {
         await history.load()
         await family.load()
         await premium.refreshTier()
+        await usage.refreshRemaining(tier: premium.tier)
         ScreenshotMode.prepare(environment: self)
     }
 }

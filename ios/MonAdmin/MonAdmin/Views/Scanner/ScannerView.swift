@@ -97,7 +97,9 @@ struct ScannerView: View {
 
     private func runAnalysis() async {
         guard let capturedImage else { return }
-        guard environment.usage.canScan(tier: environment.premium.tier) else {
+        // Authoritative, server-side check-and-consume of one free scan. Premium
+        // bypasses inside consume(tier:); a reached limit routes to the paywall.
+        guard await environment.usage.consume(tier: environment.premium.tier) else {
             environment.router.present(.premium)
             return
         }
@@ -106,7 +108,6 @@ struct ScannerView: View {
         defer { isAnalyzing = false }
         do {
             let result = try await AIService.shared.analyze(image: capturedImage, language: lang)
-            environment.usage.recordScan()
             environment.router.present(.analysis(result, imagePath: savedImagePath))
         } catch {
             errorMessage = "Impossible d'analyser le document."
