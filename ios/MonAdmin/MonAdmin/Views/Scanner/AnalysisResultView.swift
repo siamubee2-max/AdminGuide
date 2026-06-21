@@ -83,7 +83,7 @@ struct AnalysisResultView: View {
     private func metaChip(_ value: String, _ symbol: String, _ color: Color) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol).foregroundStyle(color)
-            Text(value).font(.system(size: 15, weight: .semibold))
+            Text(value).appFont(15, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
         }
         .padding(.horizontal, 14)
@@ -94,10 +94,10 @@ struct AnalysisResultView: View {
     private func section(_ title: String, _ body: String, _ symbol: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(title, systemImage: symbol)
-                .font(.system(size: 17, weight: .semibold))
+                .appFont(17, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             Text(body)
-                .font(.system(size: 18))
+                .appFont(18)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .lineSpacing(2)
         }

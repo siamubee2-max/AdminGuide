@@ -8,14 +8,14 @@ struct PremiumView: View {
         ScrollView {
             VStack(spacing: InkTheme.Spacing.lg) {
                 Image(systemName: "crown.fill")
-                    .font(.system(size: 56))
+                    .appFont(56)
                     .foregroundStyle(InkTheme.Colors.accent)
                 Text(L10n.t("premium.title"))
-                    .font(.system(size: 28, weight: .bold))
+                    .appFont(28, weight: .bold)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Text("Scans illimités, lecture vocale, partage famille et export PDF.")
                     .multilineTextAlignment(.center)
-                    .font(.system(size: 18))
+                    .appFont(18)
                     .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
 
                 featureRow("Scans illimités", "camera.fill")
@@ -23,7 +23,7 @@ struct PremiumView: View {
                 featureRow("Partage famille", "person.2.fill")
 
                 Text("Plan actuel : \(tierLabel)")
-                    .font(.system(size: 16, weight: .semibold))
+                    .appFont(16, weight: .semibold)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
 
                 if environment.premium.isLoading {
@@ -43,7 +43,7 @@ struct PremiumView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(offer.title)
-                                    .font(.system(size: 17, weight: .semibold))
+                                    .appFont(17, weight: .semibold)
                                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                                 Text(offer.price)
                                     .font(.subheadline)
@@ -102,11 +102,11 @@ struct PremiumView: View {
     private func featureRow(_ text: String, _ symbol: String) -> some View {
         HStack(spacing: InkTheme.Spacing.md) {
             Image(systemName: symbol)
-                .font(.system(size: 20))
+                .appFont(20)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .frame(width: 32)
             Text(text)
-                .font(.system(size: 17))
+                .appFont(17)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             Spacer()
             Image(systemName: "checkmark.circle.fill")

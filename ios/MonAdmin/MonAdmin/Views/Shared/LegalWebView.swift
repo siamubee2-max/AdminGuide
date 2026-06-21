@@ -71,11 +71,11 @@ private struct FAQView: View {
                     set: { expanded = $0 ? item.0 : nil }
                 )) {
                     Text(item.1)
-                        .font(.system(size: 16))
+                        .appFont(16)
                         .foregroundStyle(.secondary)
                 } label: {
                     Text(item.0)
-                        .font(.system(size: 18, weight: .semibold, design: .rounded))
+                        .appFont(18, weight: .semibold, design: .rounded)
                 }
             }
         }

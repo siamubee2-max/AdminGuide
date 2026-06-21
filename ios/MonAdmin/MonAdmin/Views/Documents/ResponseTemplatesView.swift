@@ -24,7 +24,7 @@ struct ResponseTemplatesView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                     Text("Choisissez un modèle adapté à votre situation")
-                        .font(.system(size: 17))
+                        .appFont(17)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
 
                     ForEach(templates) { template in
@@ -53,21 +53,21 @@ struct ResponseTemplatesView: View {
     private func templateRow(_ template: ResponseTemplate) -> some View {
         HStack(spacing: InkTheme.Spacing.md) {
             Image(systemName: template.symbolName)
-                .font(.system(size: 20))
+                .appFont(20)
                 .foregroundStyle(tint(for: template.type))
                 .frame(width: 46, height: 46)
                 .background(tint(for: template.type).opacity(0.12), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 Text(template.label)
-                    .font(.system(size: 17, weight: .semibold))
+                    .appFont(17, weight: .semibold)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Text(template.description)
-                    .font(.system(size: 15))
+                    .appFont(15)
                     .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             }
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.system(size: 18, weight: .semibold))
+                .appFont(18, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.tertiaryText)
         }
         .padding(InkTheme.Spacing.md)
@@ -86,7 +86,7 @@ struct ResponseTemplatesView: View {
                             .foregroundStyle(tint(for: template.type))
                         VStack(alignment: .leading) {
                             Text(template.label)
-                                .font(.system(size: 20, weight: .semibold))
+                                .appFont(20, weight: .semibold)
                                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                             Text(template.description)
                                 .font(.subheadline)
@@ -101,7 +101,7 @@ struct ResponseTemplatesView: View {
                         Image(systemName: "lightbulb.fill")
                             .foregroundStyle(InkTheme.Colors.accent)
                         Text("Personnalisez les parties entre crochets [ ] avant d'envoyer.")
-                            .font(.system(size: 15))
+                            .appFont(15)
                             .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     }
                     .padding(InkTheme.Spacing.md)
@@ -137,10 +137,10 @@ struct ResponseTemplatesView: View {
     private func infoSection(_ title: String, _ content: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .appFont(12, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             Text(content)
-                .font(.system(size: 17))
+                .appFont(17)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
         }
         .frame(maxWidth: .infinity, alignment: .leading)

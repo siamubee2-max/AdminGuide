@@ -29,24 +29,24 @@ struct L99PrimaryButton: View {
         Button(action: action) {
             HStack(spacing: L99Theme.Spacing.md) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 28, weight: .semibold))
+                    .appFont(28, weight: .semibold)
                     .frame(width: 56, height: 56)
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(.white)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .appFont(22, weight: .bold, design: .rounded)
                         .foregroundStyle(.white)
                     if let subtitle {
                         Text(subtitle)
-                            .font(.system(size: 16, weight: .regular, design: .rounded))
+                            .appFont(16, weight: .regular, design: .rounded)
                             .foregroundStyle(.white.opacity(0.85))
                     }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 18, weight: .semibold))
+                    .appFont(18, weight: .semibold)
                     .foregroundStyle(.white.opacity(0.9))
             }
             .padding(L99Theme.Spacing.lg)

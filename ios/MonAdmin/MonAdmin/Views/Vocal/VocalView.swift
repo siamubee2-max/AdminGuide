@@ -14,12 +14,12 @@ struct VocalView: View {
     var body: some View {
         VStack(spacing: InkTheme.Spacing.lg) {
             Text(L10n.t("voice.title", language: environment.settings.language))
-                .font(.system(size: 28, weight: .bold))
+                .appFont(28, weight: .bold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
 
             Text(response.isEmpty ? "Appuyez sur le micro et parlez." : response)
                 .multilineTextAlignment(.center)
-                .font(.system(size: 20))
+                .appFont(20)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .padding(InkTheme.Spacing.lg)
                 .frame(maxWidth: .infinity)
@@ -35,7 +35,7 @@ struct VocalView: View {
                 Task { await toggleListening() }
             } label: {
                 Image(systemName: isListening ? "stop.circle.fill" : "mic.circle.fill")
-                    .font(.system(size: 80))
+                    .appFont(80)
                     .foregroundStyle(isListening ? Color(hex: 0xDC2626) : InkTheme.Colors.accent)
             }
             .frame(minWidth: 88, minHeight: 88)

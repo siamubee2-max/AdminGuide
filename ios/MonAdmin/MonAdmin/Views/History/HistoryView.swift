@@ -12,10 +12,10 @@ struct HistoryView: View {
                 ForEach(environment.history.actions) { action in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(action.title)
-                            .font(.system(size: 17, weight: .semibold, design: .rounded))
+                            .appFont(17, weight: .semibold, design: .rounded)
                         if let description = action.description {
                             Text(description)
-                                .font(.system(size: 15))
+                                .appFont(15)
                                 .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                         }
                         Text(relativeDate(action.timestamp))
