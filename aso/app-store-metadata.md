@@ -1,3 +1,7 @@
+> ⚠️ SUPERSEDED (brand = AdminGuide). Deployed metadata lives in `ios/AppStoreConnect/metadata/`;
+> strategy + monetization in `aso/fiche-distribution-asc.md` and `aso/aso-audit-2026-06.md`.
+> This file is kept for its 6-locale copy drafts only — rebrand MonAdmin→AdminGuide before reuse.
+
 # MonAdmin — App Store metadata (ASO)
 
 Ready-to-paste App Store Connect metadata for the 6 supported locales
