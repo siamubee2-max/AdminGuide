@@ -1,4 +1,4 @@
-name: MonAdmin
+name: ADminGuide
 options:
   bundleIdPrefix: com.adminguide
   deploymentTarget:
@@ -42,7 +42,9 @@ targets:
     info:
       path: MonAdmin/Info.plist
       properties:
-        CFBundleDisplayName: MonAdmin
+        CFBundleDisplayName: AdminGuide
+        CFBundleLocalizations: [fr, en, es, de, it, pt]
+        CFBundleAllowMixedLocalizations: true
         LSApplicationCategoryType: public.app-category.productivity
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
