@@ -12,9 +12,10 @@ files already in `ios/AppStoreConnect/`.
    (app display name + `adminguide.app`), and `MonAdmin – Scanner Courrier` (old `aso/app-store-metadata.md`).
    **Decision applied: AdminGuide.** Note a near-collision competitor **"MyAdmin IA"** — AdminGuide is the
    safer, more distinct mark. Confirm and retire the `MonAdmin` strings everywhere.
-2. **Screenshots are HTML mock-ups, not real app UI** (`screenshots/preview/*.html` rendered via
-   `capture-screenshots.mjs`). **App Review Guideline 2.3 requires actual app UI** → regenerate from the
-   XCUITest target (`MonAdminScreenshotTests.testScreenshots_iPhone69/67/iPad13`) on the simulator. Blocker.
+2. **Screenshots — RESOLVED.** Real app-UI captures generated from the XCUITest target and placed in
+   `screenshots/fr-FR/iphone-6.9/` (1320×2868) and `screenshots/fr-FR/ipad-13/` (2064×2752). The HTML
+   mock-ups (`screenshots/preview/*.html`) are superseded. 6.7" dropped — not required when 6.9" is
+   supplied, and no 6.7" simulator is installed (smaller iPhones scale from the 6.9" set).
 3. **Privacy claim accuracy (fixed).** Earlier metadata claimed "documents never leave your phone." Saved
    documents **sync to Supabase** (per-user RLS). Corrected to: *on-device analysis possible; stored docs
    encrypted + isolated to your account.* Privacy nutrition labels must match this (see `app-privacy/`).
@@ -44,8 +45,8 @@ data collected = scanned document text + email (account), **linked to user**, st
 ## 2. Screenshots
 
 Existing sets (fr-FR): `iphone-6.9/`, `iphone-6.7/`, `ipad-13/` — 5 each: accueil, scanner, résultat, documents, vocal.
-- **Required for 2026:** 6.9" iPhone (primary) + 13" iPad (app is universal, `TARGETED_DEVICE_FAMILY 1,2`). ✓ sizes present.
-- **Action:** replace the HTML-mock renders with **real** XCUITest captures (the test target + `ScreenshotMode` already exist). Run on a 6.9" sim + iPad 13" sim, export to these folders.
+- **Required for 2026:** 6.9" iPhone (primary) + 13" iPad (app is universal, `TARGETED_DEVICE_FAMILY 1,2`). ✓ done.
+- **Done:** real captures generated via `xcodebuild test` on iPhone 17 Pro Max (6.9", 1320×2868) and iPad Pro 13" M5 (2064×2752); written to `screenshots/fr-FR/`. Re-run those two tests after UI changes to refresh.
 - Caption order + benefit copy: see `aso/aso-audit-2026-06.md` §"Screenshot order" (result-with-urgency first, privacy third). Captions are ASO-owned; keep them accurate to the shown UI.
 
 ## 3. Monetization
