@@ -31,6 +31,10 @@ final class PremiumStore {
         APIConfig.revenueCatAPIKey?.hasPrefix("appl_") == true
     }
 
+    /// Public read for the paywall UI: true when a real RevenueCat key is wired,
+    /// so the view can decide between the live `PaywallView` and the dev fallback.
+    var isConfigured: Bool { isRevenueCatConfigured }
+
     func configure() {
         #if canImport(RevenueCat)
         guard isRevenueCatConfigured, let key = APIConfig.revenueCatAPIKey else { return }
@@ -40,6 +44,11 @@ final class PremiumStore {
     }
 
     func refreshTier() async {
+        // UI-test override: force the free tier so paywall/usage gates are testable.
+        if ScreenshotMode.forceFreeTier {
+            tier = .free
+            return
+        }
         isLoading = true
         defer { isLoading = false }
         // No real RevenueCat configured → unlock everything (unlimited usage).
