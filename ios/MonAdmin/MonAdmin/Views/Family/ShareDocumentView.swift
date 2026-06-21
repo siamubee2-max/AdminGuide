@@ -107,6 +107,7 @@ struct ShareDocumentView: View {
                 Image(systemName: member.avatarSymbol)
                     .foregroundStyle(InkTheme.Colors.accent)
                     .frame(width: 36)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(member.prenom).font(.headline)
                     Text(member.role.label)
@@ -116,9 +117,18 @@ struct ShareDocumentView: View {
                 Spacer()
                 Image(systemName: selectedIDs.contains(member.id) ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(selectedIDs.contains(member.id) ? InkTheme.Colors.accent : .secondary)
+                    .accessibilityHidden(true)
             }
         }
         .buttonStyle(.plain)
+        // Expose selection state to VoiceOver / Switch Control instead of
+        // relying on the checkmark icon + color alone.
+        .accessibilityLabel("\(member.prenom), \(member.role.label)")
+        .accessibilityValue(selectedIDs.contains(member.id) ? "Sélectionné" : "Non sélectionné")
+        .accessibilityAddTraits(
+            selectedIDs.contains(member.id) ? [.isButton, .isSelected] : .isButton
+        )
+        .accessibilityHint("Touchez pour partager avec cette personne")
     }
 
     private func doShare() async {
