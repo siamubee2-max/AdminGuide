@@ -147,6 +147,16 @@ struct AIService {
         // backend's 5 MB cap → the request would 413 and the scan would fail).
         // Downscale before upload — 2000px is plenty for the AI to read text.
         let prepared = Self.downscaled(image, maxDimension: 2000)
+
+        // Privacy-first: analyze entirely on-device (Vision OCR + Foundation
+        // Models) when available. The document never leaves the iPhone, there's
+        // no API key, and no per-scan cost. Fall back to the backend proxy only
+        // when on-device analysis is unavailable or fails.
+        if OnDeviceAnalyzer.isAvailable,
+           let onDevice = try? await OnDeviceAnalyzer.analyze(image: prepared, language: language) {
+            return onDevice
+        }
+
         guard let jpeg = prepared.jpegData(compressionQuality: 0.7) else {
             throw AIServiceError.encodingFailed
         }
