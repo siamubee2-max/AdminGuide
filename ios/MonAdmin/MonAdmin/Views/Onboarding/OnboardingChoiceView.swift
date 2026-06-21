@@ -17,6 +17,7 @@ struct OnboardingChoiceView: View {
                             InkTheme.Colors.foreground(colorScheme),
                             in: RoundedRectangle(cornerRadius: 11, style: .continuous)
                         )
+                        .accessibilityHidden(true)
                     Text("AdminGuide")
                         .appFont(18, weight: .semibold)
                         .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
