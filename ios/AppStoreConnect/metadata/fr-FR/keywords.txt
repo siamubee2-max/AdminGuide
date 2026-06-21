@@ -1,1 +1,1 @@
-courrier,administratif,senior,scanner,IA,famille,facture,impots,sante,retraite,aidant,vocal,accessibilite
+facture,impôt,CAF,CPAM,mutuelle,retraite,aidant,vocal,document,lettre,pension,assurance,banque,santé
