@@ -11,11 +11,33 @@ struct RootView: View {
                 OnboardingFlowView()
             }
         }
-        .task { await environment.bootstrap() }
+        .task {
+            await environment.bootstrap()
+            // Apply any intent fired before launch (cold start from Siri/Shortcuts).
+            applyPendingIntent(IntentBridge.shared.pending)
+        }
+        // Apply intents fired while the app is already running (warm foreground).
+        .onChange(of: IntentBridge.shared.pending) { _, action in
+            applyPendingIntent(action)
+        }
         .sheet(item: Bindable(environment.router).sheet) { sheet in
             SheetHost(sheet: sheet)
                 .environment(environment)
         }
+    }
+
+    private func applyPendingIntent(_ action: IntentAction?) {
+        guard let action else { return }
+        switch action {
+        case .scan:
+            environment.router.dismissSheet()
+            environment.router.selectedTab = .scanner
+        case .lastDocument:
+            if let latest = environment.documents.documents.first {
+                environment.router.present(.result(latest))
+            }
+        }
+        IntentBridge.shared.pending = nil   // consume so it fires once
     }
 }
 
