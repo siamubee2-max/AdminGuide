@@ -59,10 +59,11 @@ struct AnalysisResultView: View {
         VStack(alignment: .leading, spacing: InkTheme.Spacing.sm) {
             UrgenceBadge(level: result.urgence)
             Text(result.titre)
-                .font(.system(size: 27, weight: .bold))
+                .appFont(27, weight: .bold, relativeTo: .title)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                .accessibilityAddTraits(.isHeader)
             Label(result.organisme, systemImage: "building.2")
-                .font(.system(size: 16))
+                .appFont(16)
                 .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
         }
     }

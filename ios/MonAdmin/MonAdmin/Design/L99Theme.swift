@@ -60,10 +60,49 @@ extension Color {
     }
 }
 
+/// A system font that scales with Dynamic Type, anchored to a text style.
+///
+/// Use `.appFont(...)` instead of `.font(.system(size:))` so text grows when a
+/// user enables Larger Text — essential for our senior audience. `@ScaledMetric`
+/// scales the base point size relative to the chosen text style.
+struct ScaledSystemFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    let weight: Font.Weight
+    let design: Font.Design
+
+    init(size: CGFloat,
+         weight: Font.Weight = .regular,
+         design: Font.Design = .default,
+         relativeTo textStyle: Font.TextStyle = .body) {
+        self._size = ScaledMetric(wrappedValue: size, relativeTo: textStyle)
+        self.weight = weight
+        self.design = design
+    }
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: size, weight: weight, design: design))
+    }
+}
+
+extension View {
+    /// Dynamic-Type-aware replacement for `.font(.system(size:weight:design:))`.
+    func appFont(_ size: CGFloat,
+                 weight: Font.Weight = .regular,
+                 design: Font.Design = .default,
+                 relativeTo textStyle: Font.TextStyle = .body) -> some View {
+        modifier(ScaledSystemFont(size: size, weight: weight, design: design, relativeTo: textStyle))
+    }
+}
+
 struct L99Font: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
-    let size: CGFloat
+    @ScaledMetric private var size: CGFloat
     let weight: Font.Weight
+
+    init(size: CGFloat, weight: Font.Weight) {
+        self._size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        self.weight = weight
+    }
 
     func body(content: Content) -> some View {
         content
