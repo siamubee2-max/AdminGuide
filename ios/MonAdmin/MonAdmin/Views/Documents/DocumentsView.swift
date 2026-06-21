@@ -48,7 +48,7 @@ struct DocumentsView: View {
                         ForEach(DocumentCategory.allCases, id: \.self) { cat in
                             Button { category = cat } label: {
                                 Text(cat.label)
-                                    .font(.system(size: 15, weight: .medium))
+                                    .appFont(15, weight: .medium)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 10)
                                     .background(
@@ -162,10 +162,10 @@ struct DocumentDetailView: View {
                     .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             }
             Text(document.titre)
-                .font(.system(size: 27, weight: .bold))
+                .appFont(27, weight: .bold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             Label(document.organisme, systemImage: "building.2")
-                .font(.system(size: 16))
+                .appFont(16)
                 .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
         }
     }
@@ -185,7 +185,7 @@ struct DocumentDetailView: View {
     private func metaChip(_ value: String, _ symbol: String, _ color: Color) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol).foregroundStyle(color)
-            Text(value).font(.system(size: 15, weight: .semibold))
+            Text(value).appFont(15, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
         }
         .padding(.horizontal, 14)
@@ -196,10 +196,10 @@ struct DocumentDetailView: View {
     private func infoCard(_ title: String, _ content: String, _ symbol: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(title, systemImage: symbol)
-                .font(.system(size: 17, weight: .semibold))
+                .appFont(17, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             Text(content)
-                .font(.system(size: 18))
+                .appFont(18)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .lineSpacing(2)
         }
@@ -325,17 +325,17 @@ private struct DocumentRow: View {
     var body: some View {
         HStack(spacing: InkTheme.Spacing.md) {
             Image(systemName: document.categorie.symbolName)
-                .font(.system(size: 20))
+                .appFont(20)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .frame(width: 46, height: 46)
                 .background(InkTheme.Colors.tile(colorScheme), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(document.titre)
-                    .font(.system(size: 17, weight: .medium))
+                    .appFont(17, weight: .medium)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     .lineLimit(2)
                 Text(document.organisme)
-                    .font(.system(size: 14))
+                    .appFont(14)
                     .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             }
             Spacer()

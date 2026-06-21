@@ -62,10 +62,10 @@ struct ScannerView: View {
     private var instructionCard: some View {
         HStack(alignment: .top, spacing: InkTheme.Spacing.md) {
             Image(systemName: "lightbulb.fill")
-                .font(.system(size: 18))
+                .appFont(18)
                 .foregroundStyle(InkTheme.Colors.accent)
             Text(L10n.t("scanner.hint", language: lang))
-                .font(.system(size: 16))
+                .appFont(16)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

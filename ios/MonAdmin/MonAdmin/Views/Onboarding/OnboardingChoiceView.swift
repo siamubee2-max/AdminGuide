@@ -10,7 +10,7 @@ struct OnboardingChoiceView: View {
             VStack(alignment: .leading, spacing: InkTheme.Spacing.md) {
                 HStack(spacing: 10) {
                     Image(systemName: "envelope.fill")
-                        .font(.system(size: 20))
+                        .appFont(20)
                         .foregroundStyle(InkTheme.Colors.paper(colorScheme))
                         .frame(width: 38, height: 38)
                         .background(
@@ -18,17 +18,17 @@ struct OnboardingChoiceView: View {
                             in: RoundedRectangle(cornerRadius: 11, style: .continuous)
                         )
                     Text("AdminGuide")
-                        .font(.system(size: 18, weight: .semibold))
+                        .appFont(18, weight: .semibold)
                         .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 }
                 .padding(.top, InkTheme.Spacing.sm)
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text("Bienvenue")
-                        .font(.system(size: 26, weight: .bold))
+                        .appFont(26, weight: .bold)
                         .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     Text(L10n.t("home.subtitle", language: environment.settings.language))
-                        .font(.system(size: 15))
+                        .appFont(15)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 }
                 .padding(.bottom, InkTheme.Spacing.sm)
@@ -57,10 +57,10 @@ struct OnboardingChoiceView: View {
 
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark.shield.fill")
-                        .font(.system(size: 14))
+                        .appFont(14)
                         .foregroundStyle(InkTheme.Colors.accent)
                     Text("Vos données sont protégées")
-                        .font(.system(size: 13))
+                        .appFont(13)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 }
                 .frame(maxWidth: .infinity)
@@ -75,7 +75,7 @@ struct OnboardingChoiceView: View {
         Button { onSelect(route) } label: {
             HStack(spacing: InkTheme.Spacing.md) {
                 Image(systemName: symbol)
-                    .font(.system(size: 22))
+                    .appFont(22)
                     .foregroundStyle(emphasized ? InkTheme.Colors.accent : InkTheme.Colors.foreground(colorScheme))
                     .frame(width: 46, height: 46)
                     .background(
@@ -85,11 +85,11 @@ struct OnboardingChoiceView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(title)
-                            .font(.system(size: 17, weight: .semibold))
+                            .appFont(17, weight: .semibold)
                             .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                         if emphasized {
                             Text("Conseillé")
-                                .font(.system(size: 11, weight: .medium))
+                                .appFont(11, weight: .medium)
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 1)
@@ -97,13 +97,13 @@ struct OnboardingChoiceView: View {
                         }
                     }
                     Text(subtitle)
-                        .font(.system(size: 14))
+                        .appFont(14)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 18, weight: .semibold))
+                    .appFont(18, weight: .semibold)
                     .foregroundStyle(emphasized ? InkTheme.Colors.foreground(colorScheme) : InkTheme.Colors.tertiaryText)
             }
             .padding(InkTheme.Spacing.md)
@@ -132,12 +132,12 @@ struct OnboardingSeniorView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Votre prénom")
-                .font(.system(size: 15, weight: .semibold))
+                .appFont(15, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .padding(.bottom, InkTheme.Spacing.sm)
 
             TextField("Prénom", text: $prenom)
-                .font(.system(size: 17))
+                .appFont(17)
                 .padding(.horizontal, 16)
                 .frame(height: 56)
                 .background(
@@ -150,7 +150,7 @@ struct OnboardingSeniorView: View {
                 )
 
             Text("Facultatif — vous pourrez le changer plus tard")
-                .font(.system(size: 13))
+                .appFont(13)
                 .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 .padding(.top, InkTheme.Spacing.sm)
 
@@ -178,20 +178,20 @@ struct OnboardingHelperView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: InkTheme.Spacing.md) {
             Text("Votre prénom")
-                .font(.system(size: 15, weight: .semibold))
+                .appFont(15, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             InkField(placeholder: "Prénom", text: $name)
 
             if let generatedCode {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Code à partager")
-                        .font(.system(size: 13, weight: .semibold))
+                        .appFont(13, weight: .semibold)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                     Text(generatedCode)
-                        .font(.system(size: 30, weight: .bold, design: .monospaced))
+                        .appFont(30, weight: .bold, design: .monospaced)
                         .foregroundStyle(InkTheme.Colors.accent)
                     Text("Communiquez ce code au senior.")
-                        .font(.system(size: 14))
+                        .appFont(14)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -201,7 +201,7 @@ struct OnboardingHelperView: View {
 
             if let error {
                 Text(error)
-                    .font(.system(size: 14))
+                    .appFont(14)
                     .foregroundStyle(Color(hex: 0xDC2626))
             }
 
@@ -241,14 +241,14 @@ struct OnboardingSeniorCodeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: InkTheme.Spacing.md) {
             Text("Code de liaison")
-                .font(.system(size: 15, weight: .semibold))
+                .appFont(15, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             InkField(placeholder: "Code à 6 caractères", text: $code)
                 .textInputAutocapitalization(.characters)
 
             if let message {
                 Label(message, systemImage: success ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                    .font(.system(size: 15))
+                    .appFont(15)
                     .foregroundStyle(success ? Color(hex: 0x059669) : Color(hex: 0xDC2626))
             }
 

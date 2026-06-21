@@ -59,7 +59,7 @@ struct ShareDocumentView: View {
             Section("Message (optionnel)") {
                 TextField("Ex : Voici le document important…", text: $message, axis: .vertical)
                     .lineLimit(3...5)
-                    .font(.system(size: 17))
+                    .appFont(17)
             }
 
             if let existing = environment.family.getShares(for: document.id) {
