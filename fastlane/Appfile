@@ -1,0 +1,2 @@
+app_identifier("com.adminguide.monadmin")
+# apple_id / team handled by the App Store Connect API key (see Fastfile).
