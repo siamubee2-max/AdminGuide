@@ -36,6 +36,7 @@
 		77247AE23619F48096494E3A /* MonAdminApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE8D05FDEF5CFD5BEA2D0071 /* MonAdminApp.swift */; };
 		7813E372C689EE1BF7393144 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC22544039A41A19871B423B /* HistoryView.swift */; };
 		790A2F8E835D1E7AC19406AD /* ConfianceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F32E2CB606FB7B9B65ED840 /* ConfianceView.swift */; };
+		7BAE169143FD2E7C3D7FBEF8 /* MonAdminIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0A54BA87BA8892C9878F63 /* MonAdminIntents.swift */; };
 		823CFD90A4F11A9CE3DC43BB /* OnDeviceAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF6DC08E2E5030EFB0567CF /* OnDeviceAnalyzer.swift */; };
 		84B8E2E7DE66A849716AC15E /* VocalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4285FABDA127BF9CE2FD4FA /* VocalView.swift */; };
 		85DE891AFBC910D2ECA1049A /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 205A2C45639214626A251C9A /* AppEnvironment.swift */; };
@@ -120,6 +121,7 @@
 		A787D0776AF0AF0509622547 /* FamilyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyView.swift; sourceTree = "<group>"; };
 		A9E0FBE3F257EA5B0B9C8ED0 /* AnalysisResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisResultView.swift; sourceTree = "<group>"; };
 		ABF5DC7D39D547E87CCF76E4 /* DocumentCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentCameraView.swift; sourceTree = "<group>"; };
+		AE0A54BA87BA8892C9878F63 /* MonAdminIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonAdminIntents.swift; sourceTree = "<group>"; };
 		B4750BD47C31682FF32B53E4 /* VocalSpeechRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocalSpeechRecognizer.swift; sourceTree = "<group>"; };
 		B6785AD40A9824377F894FD8 /* B2BService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = B2BService.swift; sourceTree = "<group>"; };
 		BDD174075EB36CAE2F5ED0FB /* ScreenshotMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotMode.swift; sourceTree = "<group>"; };
@@ -253,6 +255,14 @@
 			path = Misc;
 			sourceTree = "<group>";
 		};
+		4AD087947865AD2E02EF1F83 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				AE0A54BA87BA8892C9878F63 /* MonAdminIntents.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
 		5C3BECCC9EEC66207F1948D9 /* Views */ = {
 			isa = PBXGroup;
 			children = (
@@ -351,6 +361,7 @@
 				6AE4FC27C7E52C75F8FA6EF3 /* PrivacyInfo.xcprivacy */,
 				DB5EEBC2DA7B4280665F6605 /* RootView.swift */,
 				A73A438ED07F672701FDF20D /* Design */,
+				4AD087947865AD2E02EF1F83 /* Intents */,
 				DD0C8A15B40203A77B3B3BCA /* L10n */,
 				F23AF278EDFDDD7335A3BA3C /* Models */,
 				716C789A2E220D4E214F1D01 /* Navigation */,
@@ -569,6 +580,7 @@
 				CF476947D829F2796BFCF5A1 /* LinkingService.swift in Sources */,
 				6CFDB9FBB8703564F05A6D82 /* MainTabView.swift in Sources */,
 				77247AE23619F48096494E3A /* MonAdminApp.swift in Sources */,
+				7BAE169143FD2E7C3D7FBEF8 /* MonAdminIntents.swift in Sources */,
 				71962AA19AC27F6D885BE3E1 /* NotificationService.swift in Sources */,
 				823CFD90A4F11A9CE3DC43BB /* OnDeviceAnalyzer.swift in Sources */,
 				5568AB42FF098A51EBC44FA5 /* OnboardingChoiceView.swift in Sources */,
