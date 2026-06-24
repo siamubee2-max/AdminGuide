@@ -7,7 +7,7 @@ struct HistoryView: View {
     var body: some View {
         List {
             if environment.history.actions.isEmpty {
-                ContentUnavailableView("Aucune action", systemImage: "clock")
+                ContentUnavailableView(L10n.t("history.empty", language: environment.settings.language), systemImage: "clock")
             } else {
                 ForEach(environment.history.actions) { action in
                     VStack(alignment: .leading, spacing: 4) {
@@ -29,7 +29,7 @@ struct HistoryView: View {
         .navigationTitle(L10n.t("history.title", language: environment.settings.language))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Effacer", role: .destructive) {
+                Button(L10n.t("history.clear", language: environment.settings.language), role: .destructive) {
                     Task { await environment.history.clear() }
                 }
             }

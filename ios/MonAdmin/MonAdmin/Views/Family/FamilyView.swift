@@ -7,7 +7,7 @@ struct FamilyView: View {
 
     var body: some View {
         List {
-            Section("Membres") {
+            Section(L10n.t("family.members_section", language: environment.settings.language)) {
                 ForEach(environment.family.members) { member in
                     HStack {
                         Image(systemName: member.avatarSymbol)
@@ -25,18 +25,18 @@ struct FamilyView: View {
                 }
             }
             Section {
-                Button("Ajouter un membre") { showAdd = true }
+                Button(L10n.t("family.add_member", language: environment.settings.language)) { showAdd = true }
             }
         }
         .navigationTitle(L10n.t("family.title", language: environment.settings.language))
         .refreshable { await environment.family.load() }
-        .alert("Nouveau membre", isPresented: $showAdd) {
-            TextField("Prénom", text: $prenom)
-            Button("Ajouter") {
+        .alert(L10n.t("family.new_member", language: environment.settings.language), isPresented: $showAdd) {
+            TextField(L10n.t("common.firstname", language: environment.settings.language), text: $prenom)
+            Button(L10n.t("common.add", language: environment.settings.language)) {
                 environment.family.add(FamilyMember(prenom: prenom, role: .viewer))
                 prenom = ""
             }
-            Button("Annuler", role: .cancel) {}
+            Button(L10n.t("common.cancel", language: environment.settings.language), role: .cancel) {}
         }
     }
 }

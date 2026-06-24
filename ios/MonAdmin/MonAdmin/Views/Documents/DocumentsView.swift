@@ -35,7 +35,7 @@ struct DocumentsView: View {
             }
             .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
             .navigationTitle(L10n.t("docs.title", language: environment.settings.language))
-            .searchable(text: $searchText, prompt: "Rechercher")
+            .searchable(text: $searchText, prompt: L10n.t("search.placeholder", language: environment.settings.language))
             .refreshable { await environment.documents.load(language: environment.settings.language) }
         }
     }
@@ -112,8 +112,8 @@ struct DocumentDetailView: View {
             VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                 header
                 if document.montant != nil || document.dateLimite != nil { metaRow }
-                infoCard("Explication", document.explication, "text.book.closed.fill")
-                infoCard("Action recommandée", document.action, "checkmark.circle.fill")
+                infoCard(L10n.t("doc.explanation", language: environment.settings.language), document.explication, "text.book.closed.fill")
+                infoCard(L10n.t("doc.recommended_action", language: environment.settings.language), document.action, "checkmark.circle.fill")
                 if let path = document.imagePath, let img = UIImage(contentsOfFile: path) {
                     Image(uiImage: img)
                         .resizable()
@@ -137,14 +137,14 @@ struct DocumentDetailView: View {
             ShareDocumentView(document: document)
                 .environment(environment)
         }
-        .alert("Supprimer ce document ?", isPresented: $showDeleteAlert) {
-            Button("Supprimer", role: .destructive) {
+        .alert(L10n.t("doc.delete_title", language: environment.settings.language), isPresented: $showDeleteAlert) {
+            Button(L10n.t("common.delete", language: environment.settings.language), role: .destructive) {
                 environment.documents.remove(id: document.id)
                 dismiss()
             }
-            Button("Annuler", role: .cancel) {}
+            Button(L10n.t("common.cancel", language: environment.settings.language), role: .cancel) {}
         } message: {
-            Text("Cette action est irréversible.")
+            Text(L10n.t("doc.delete_irreversible", language: environment.settings.language))
         }
         .onAppear {
             environment.history.log(.view, title: "Document consulté", description: document.titre, document: document)
@@ -211,34 +211,34 @@ struct DocumentDetailView: View {
     private var actionBar: some View {
         HStack(spacing: InkTheme.Spacing.sm) {
             tinyButton(symbol: isSpeaking ? "stop.circle.fill" : "speaker.wave.2.fill",
-                       label: isSpeaking ? "Stop" : "Lire",
+                       label: isSpeaking ? L10n.t("voice.stop", language: environment.settings.language) : L10n.t("result.read", language: environment.settings.language),
                        tint: isSpeaking ? Color(hex: 0xDC2626) : InkTheme.Colors.accent) {
                 if isSpeaking { synthesizer.stop(); isSpeaking = false }
                 else { synthesizer.speak(shareText); isSpeaking = true }
             }
-            tinyButton(symbol: "doc.on.doc.fill", label: "Copier", tint: InkTheme.Colors.accent) {
+            tinyButton(symbol: "doc.on.doc.fill", label: L10n.t("common.copy", language: environment.settings.language), tint: InkTheme.Colors.accent) {
                 UIPasteboard.general.string = shareText
             }
             ShareLink(item: shareText) {
                 VStack(spacing: 4) {
                     Image(systemName: "square.and.arrow.up.fill").font(.title2)
-                    Text("Partager").font(.caption)
+                    Text(L10n.t("common.share", language: environment.settings.language)).font(.caption)
                 }
                 .frame(maxWidth: .infinity, minHeight: 64)
             }
             .buttonStyle(.bordered)
             .tint(InkTheme.Colors.accent)
             if document.dateLimite != nil {
-                tinyButton(symbol: "bell.fill", label: "Rappel", tint: Color(hex: 0xD97706)) {
+                tinyButton(symbol: "bell.fill", label: L10n.t("result.reminder", language: environment.settings.language), tint: Color(hex: 0xD97706)) {
                     showReminderMenu = true
                 }
-                .confirmationDialog("Programmer un rappel", isPresented: $showReminderMenu) {
-                    Button("La veille") { Task { await scheduleReminder(days: 1) } }
-                    Button("3 jours avant") { Task { await scheduleReminder(days: 3) } }
-                    Button("1 semaine avant") { Task { await scheduleReminder(days: 7) } }
-                    Button("Annuler", role: .cancel) {}
+                .confirmationDialog(L10n.t("doc.reminder_schedule_title", language: environment.settings.language), isPresented: $showReminderMenu) {
+                    Button(L10n.t("doc.reminder_day_before", language: environment.settings.language)) { Task { await scheduleReminder(days: 1) } }
+                    Button(L10n.t("doc.reminder_3days", language: environment.settings.language)) { Task { await scheduleReminder(days: 3) } }
+                    Button(L10n.t("doc.reminder_1week", language: environment.settings.language)) { Task { await scheduleReminder(days: 7) } }
+                    Button(L10n.t("common.cancel", language: environment.settings.language), role: .cancel) {}
                 } message: {
-                    Text("Vous serez notifié avant l'échéance.")
+                    Text(L10n.t("doc.reminder_set", language: environment.settings.language))
                 }
             }
         }
@@ -261,7 +261,7 @@ struct DocumentDetailView: View {
     private var secondaryActions: some View {
         VStack(spacing: InkTheme.Spacing.sm) {
             Button { showTemplates = true } label: {
-                Label("Modèles de réponse", systemImage: "pencil.and.list.clipboard")
+                Label(L10n.t("result.templates", language: environment.settings.language), systemImage: "pencil.and.list.clipboard")
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
@@ -269,7 +269,7 @@ struct DocumentDetailView: View {
 
             if environment.premium.tier.isFamily {
                 Button { showFamilyShare = true } label: {
-                    Label("Partager avec la famille", systemImage: "person.2.fill")
+                    Label(L10n.t("result.share_family", language: environment.settings.language), systemImage: "person.2.fill")
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.bordered)
@@ -277,7 +277,7 @@ struct DocumentDetailView: View {
             }
 
             Button(role: .destructive) { showDeleteAlert = true } label: {
-                Label("Supprimer", systemImage: "trash")
+                Label(L10n.t("common.delete", language: environment.settings.language), systemImage: "trash")
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
