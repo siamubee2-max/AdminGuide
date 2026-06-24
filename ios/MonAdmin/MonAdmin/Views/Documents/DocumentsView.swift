@@ -22,21 +22,21 @@ struct DocumentsView: View {
         NavigationStack {
             Group {
                 if environment.documents.isLoading && environment.documents.documents.isEmpty {
-                    ProgressView(L10n.t("common.loading"))
+                    ProgressView(L10n.t("common.loading", language: environment.settings.language))
                 } else if filtered.isEmpty {
                     ContentUnavailableView(
-                        L10n.t("docs.title"),
+                        L10n.t("docs.title", language: environment.settings.language),
                         systemImage: "folder",
-                        description: Text(L10n.t("docs.empty"))
+                        description: Text(L10n.t("docs.empty", language: environment.settings.language))
                     )
                 } else {
                     listContent
                 }
             }
             .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
-            .navigationTitle(L10n.t("docs.title"))
+            .navigationTitle(L10n.t("docs.title", language: environment.settings.language))
             .searchable(text: $searchText, prompt: "Rechercher")
-            .refreshable { await environment.documents.load() }
+            .refreshable { await environment.documents.load(language: environment.settings.language) }
         }
     }
 
@@ -47,7 +47,7 @@ struct DocumentsView: View {
                     HStack {
                         ForEach(DocumentCategory.allCases, id: \.self) { cat in
                             Button { category = cat } label: {
-                                Text(cat.label)
+                                Text(cat.localizedLabel(environment.settings.language))
                                     .appFont(15, weight: .medium)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 10)
