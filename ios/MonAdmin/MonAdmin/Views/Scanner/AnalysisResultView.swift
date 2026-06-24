@@ -37,7 +37,7 @@ struct AnalysisResultView: View {
                 section(L10n.t("result.explain", language: environment.settings.language), result.explication, "text.book.closed.fill")
                 section(L10n.t("result.action", language: environment.settings.language), result.action, "checkmark.circle.fill")
                 if let gen = generatedResponse {
-                    section("Réponse proposée",
+                    section(L10n.t("result.proposed", language: environment.settings.language),
                             "\(gen.objet)\n\n\(gen.corps)\n\n\(gen.signature)",
                             "envelope.fill")
                 }
@@ -47,7 +47,7 @@ struct AnalysisResultView: View {
             .padding(InkTheme.Spacing.lg)
         }
         .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
-        .navigationTitle("Résultat")
+        .navigationTitle(L10n.t("result.screen_title", language: environment.settings.language))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showTemplates) {
             ResponseTemplatesView(document: savedDocument ?? tempDocument)
@@ -108,7 +108,7 @@ struct AnalysisResultView: View {
 
     private var saveButton: some View {
         InkPrimaryButton(
-            title: savedDocument != nil ? "Enregistré ✓" : L10n.t("result.save", language: environment.settings.language),
+            title: savedDocument != nil ? "\(L10n.t("result.saved", language: environment.settings.language)) ✓" : L10n.t("result.save", language: environment.settings.language),
             leadingSystemImage: savedDocument != nil ? "checkmark.circle.fill" : "square.and.arrow.down.fill",
             trailingSystemImage: nil
         ) {
@@ -130,7 +130,7 @@ struct AnalysisResultView: View {
                     if isGenerating {
                         ProgressView()
                     } else {
-                        Label("Générer une réponse IA", systemImage: "envelope.badge.fill")
+                        Label(L10n.t("result.generate_ai", language: environment.settings.language), systemImage: "envelope.badge.fill")
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 52)
@@ -140,7 +140,7 @@ struct AnalysisResultView: View {
             .disabled(isGenerating)
 
             Button { showTemplates = true } label: {
-                Label("Modèles de réponse", systemImage: "pencil.and.list.clipboard")
+                Label(L10n.t("result.templates", language: environment.settings.language), systemImage: "pencil.and.list.clipboard")
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)

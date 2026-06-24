@@ -7,11 +7,11 @@ struct DashboardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: InkTheme.Spacing.md) {
-                statCard(title: "Documents", value: "\(environment.documents.documents.count)", symbol: "doc.fill", action: openDocuments)
-                statCard(title: "Urgents", value: "\(environment.documents.urgentCount)", symbol: "exclamationmark.triangle.fill", tint: Color(hex: 0xDC2626), action: openDocuments)
-                statCard(title: "Cette semaine", value: "\(environment.documents.documents.filter { $0.urgence == .orange }.count)", symbol: "clock.fill", tint: Color(hex: 0xD97706), action: openDocuments)
+                statCard(title: L10n.t("docs.title", language: environment.settings.language), value: "\(environment.documents.documents.count)", symbol: "doc.fill", action: openDocuments)
+                statCard(title: L10n.t("dashboard.urgent", language: environment.settings.language), value: "\(environment.documents.urgentCount)", symbol: "exclamationmark.triangle.fill", tint: Color(hex: 0xDC2626), action: openDocuments)
+                statCard(title: L10n.t("dashboard.this_week", language: environment.settings.language), value: "\(environment.documents.documents.filter { $0.urgence == .orange }.count)", symbol: "clock.fill", tint: Color(hex: 0xD97706), action: openDocuments)
                 if let remaining = environment.usage.scansRemaining(tier: environment.premium.tier) {
-                    statCard(title: "Scans restants", value: "\(remaining)", symbol: "camera.fill", action: { environment.router.present(.premium) })
+                    statCard(title: L10n.t("dashboard.scans_remaining", language: environment.settings.language), value: "\(remaining)", symbol: "camera.fill", action: { environment.router.present(.premium) })
                 }
             }
             .padding(InkTheme.Spacing.lg)
