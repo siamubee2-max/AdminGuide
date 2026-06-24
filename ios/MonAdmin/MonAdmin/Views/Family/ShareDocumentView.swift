@@ -110,7 +110,7 @@ struct ShareDocumentView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(member.prenom).font(.headline)
-                    Text(member.role.label)
+                    Text(member.role.localizedLabel(environment.settings.language))
                         .font(.caption)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 }
@@ -123,7 +123,7 @@ struct ShareDocumentView: View {
         .buttonStyle(.plain)
         // Expose selection state to VoiceOver / Switch Control instead of
         // relying on the checkmark icon + color alone.
-        .accessibilityLabel("\(member.prenom), \(member.role.label)")
+        .accessibilityLabel("\(member.prenom), \(member.role.localizedLabel(environment.settings.language))")
         .accessibilityValue(selectedIDs.contains(member.id) ? "Sélectionné" : "Non sélectionné")
         .accessibilityAddTraits(
             selectedIDs.contains(member.id) ? [.isButton, .isSelected] : .isButton

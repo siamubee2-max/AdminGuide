@@ -21,7 +21,7 @@ struct SettingsView: View {
             Section(L10n.t("settings.display", language: settings.language)) {
                 Picker(L10n.t("settings.text_size", language: settings.language), selection: $settings.fontSize) {
                     ForEach(FontSizeSetting.allCases, id: \.self) { size in
-                        Text(size.label).tag(size)
+                        Text(size.localizedLabel(settings.language)).tag(size)
                     }
                 }
                 Toggle(L10n.t("settings.dark_mode", language: settings.language), isOn: $settings.modeSombre)

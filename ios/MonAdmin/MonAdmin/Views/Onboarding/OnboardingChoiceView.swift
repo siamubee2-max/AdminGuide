@@ -25,7 +25,7 @@ struct OnboardingChoiceView: View {
                 .padding(.top, InkTheme.Spacing.sm)
 
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("Bienvenue")
+                    Text(L10n.t("onboarding.welcome_short", language: environment.settings.language))
                         .appFont(26, weight: .bold)
                         .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     Text(L10n.t("home.subtitle", language: environment.settings.language))
@@ -35,22 +35,22 @@ struct OnboardingChoiceView: View {
                 .padding(.bottom, InkTheme.Spacing.sm)
 
                 choiceCard(
-                    title: "Je suis senior",
-                    subtitle: "Je gère mes courriers moi-même",
+                    title: L10n.t("onboarding.role_senior", language: environment.settings.language),
+                    subtitle: L10n.t("onboarding.role_senior_sub", language: environment.settings.language),
                     symbol: "person.fill",
                     route: .senior,
                     emphasized: true
                 )
                 choiceCard(
-                    title: "Je suis aidant",
-                    subtitle: "J'aide un proche à distance",
+                    title: L10n.t("onboarding.role_helper", language: environment.settings.language),
+                    subtitle: L10n.t("onboarding.role_helper_sub", language: environment.settings.language),
                     symbol: "person.2.fill",
                     route: .helper,
                     emphasized: false
                 )
                 choiceCard(
-                    title: "J'ai un code",
-                    subtitle: "Mon aidant m'a donné un code",
+                    title: L10n.t("onboarding.role_code", language: environment.settings.language),
+                    subtitle: L10n.t("onboarding.role_code_sub", language: environment.settings.language),
                     symbol: "link",
                     route: .seniorCode,
                     emphasized: false
@@ -60,7 +60,7 @@ struct OnboardingChoiceView: View {
                     Image(systemName: "checkmark.shield.fill")
                         .appFont(14)
                         .foregroundStyle(InkTheme.Colors.accent)
-                    Text("Vos données sont protégées")
+                    Text(L10n.t("onboarding.data_protected", language: environment.settings.language))
                         .appFont(13)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 }
@@ -89,7 +89,7 @@ struct OnboardingChoiceView: View {
                             .appFont(17, weight: .semibold)
                             .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                         if emphasized {
-                            Text("Conseillé")
+                            Text(L10n.t("onboarding.recommended", language: environment.settings.language))
                                 .appFont(11, weight: .medium)
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 7)
@@ -132,12 +132,12 @@ struct OnboardingSeniorView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Votre prénom")
+            Text(L10n.t("onboarding.your_firstname", language: environment.settings.language))
                 .appFont(15, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .padding(.bottom, InkTheme.Spacing.sm)
 
-            TextField("Prénom", text: $prenom)
+            TextField(L10n.t("common.firstname", language: environment.settings.language), text: $prenom)
                 .appFont(17)
                 .padding(.horizontal, 16)
                 .frame(height: 56)
@@ -150,21 +150,21 @@ struct OnboardingSeniorView: View {
                         .strokeBorder(InkTheme.Colors.accent, lineWidth: 1.5)
                 )
 
-            Text("Facultatif — vous pourrez le changer plus tard")
+            Text(L10n.t("onboarding.firstname_optional", language: environment.settings.language))
                 .appFont(13)
                 .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 .padding(.top, InkTheme.Spacing.sm)
 
             Spacer()
 
-            InkPrimaryButton(title: "Commencer") {
+            InkPrimaryButton(title: L10n.t("onboarding.start", language: environment.settings.language)) {
                 environment.settings.completeOnboarding(prenom: prenom)
             }
         }
         .padding(InkTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
-        .navigationTitle("Bienvenue")
+        .navigationTitle(L10n.t("onboarding.welcome_short", language: environment.settings.language))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -178,20 +178,20 @@ struct OnboardingHelperView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: InkTheme.Spacing.md) {
-            Text("Votre prénom")
+            Text(L10n.t("onboarding.your_firstname", language: environment.settings.language))
                 .appFont(15, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
-            InkField(placeholder: "Prénom", text: $name)
+            InkField(placeholder: L10n.t("common.firstname", language: environment.settings.language), text: $name)
 
             if let generatedCode {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Code à partager")
+                    Text(L10n.t("onboarding.code_to_share", language: environment.settings.language))
                         .appFont(13, weight: .semibold)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                     Text(generatedCode)
                         .appFont(30, weight: .bold, design: .monospaced)
                         .foregroundStyle(InkTheme.Colors.accent)
-                    Text("Communiquez ce code au senior.")
+                    Text(L10n.t("onboarding.share_code_with_senior", language: environment.settings.language))
                         .appFont(14)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 }
@@ -209,17 +209,17 @@ struct OnboardingHelperView: View {
             Spacer()
 
             if generatedCode == nil {
-                InkPrimaryButton(title: "Générer un code", trailingSystemImage: nil, enabled: !name.isEmpty) {
+                InkPrimaryButton(title: L10n.t("onboarding.generate_code", language: environment.settings.language), trailingSystemImage: nil, enabled: !name.isEmpty) {
                     Task {
                         do {
                             generatedCode = try await LinkingService.generateCode(helperName: name)
                         } catch {
-                            self.error = "Impossible de générer le code."
+                            self.error = L10n.t("onboarding.generate_code_failed", language: environment.settings.language)
                         }
                     }
                 }
             } else {
-                InkPrimaryButton(title: "Continuer") {
+                InkPrimaryButton(title: L10n.t("onboarding.continue", language: environment.settings.language)) {
                     environment.settings.completeOnboarding(prenom: name)
                 }
             }
@@ -227,7 +227,7 @@ struct OnboardingHelperView: View {
         .padding(InkTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
-        .navigationTitle("Aidant")
+        .navigationTitle(L10n.t("onboarding.title_helper", language: environment.settings.language))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -241,10 +241,10 @@ struct OnboardingSeniorCodeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: InkTheme.Spacing.md) {
-            Text("Code de liaison")
+            Text(L10n.t("onboarding.linking_code", language: environment.settings.language))
                 .appFont(15, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
-            InkField(placeholder: "Code à 6 caractères", text: $code)
+            InkField(placeholder: L10n.t("onboarding.code_6chars", language: environment.settings.language), text: $code)
                 .textInputAutocapitalization(.characters)
 
             if let message {
@@ -255,18 +255,19 @@ struct OnboardingSeniorCodeView: View {
 
             Spacer()
 
-            InkPrimaryButton(title: "Valider", trailingSystemImage: nil, enabled: !code.isEmpty) {
+            InkPrimaryButton(title: L10n.t("onboarding.validate", language: environment.settings.language), trailingSystemImage: nil, enabled: !code.isEmpty) {
                 Task {
+                    let lang = environment.settings.language
                     do {
                         let r = try await LinkingService.validateCode(code)
                         success = r.success
-                        message = r.success ? "Lié à \(r.helperName ?? "votre aidant")" : "Code invalide"
+                        message = r.success ? "\(L10n.t("onboarding.linked_to", language: lang)) \(r.helperName ?? L10n.t("onboarding.your_helper", language: lang))" : L10n.t("onboarding.code_invalid", language: lang)
                         if r.success {
                             environment.settings.completeOnboarding(prenom: environment.settings.profile.prenom)
                         }
                     } catch {
                         success = false
-                        message = "Erreur de validation"
+                        message = L10n.t("onboarding.validation_error", language: lang)
                     }
                 }
             }
@@ -274,7 +275,7 @@ struct OnboardingSeniorCodeView: View {
         .padding(InkTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
-        .navigationTitle("Code senior")
+        .navigationTitle(L10n.t("onboarding.title_senior_code", language: environment.settings.language))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
