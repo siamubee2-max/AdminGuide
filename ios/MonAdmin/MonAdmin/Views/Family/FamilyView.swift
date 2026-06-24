@@ -14,7 +14,7 @@ struct FamilyView: View {
                             .foregroundStyle(InkTheme.Colors.accent)
                         VStack(alignment: .leading) {
                             Text(member.prenom).font(.headline)
-                            Text(member.role.label).font(.caption).foregroundStyle(.secondary)
+                            Text(member.role.localizedLabel(environment.settings.language)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 }

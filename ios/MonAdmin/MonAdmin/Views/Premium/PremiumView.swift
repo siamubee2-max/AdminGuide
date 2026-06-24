@@ -67,13 +67,13 @@ struct PremiumView: View {
                 Text(L10n.t("premium.title", language: environment.settings.language))
                     .font(.title.bold())
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
-                Text("Plan actuel : \(tierLabel)")
+                Text("\(L10n.t("premium.current_plan", language: environment.settings.language)) : \(tierLabel)")
                     .font(.headline)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
 
-                featureRow("Scans illimités", "camera.fill")
-                featureRow("Lecture vocale", "speaker.wave.2.fill")
-                featureRow("Partage famille", "person.2.fill")
+                featureRow(L10n.t("premium.feature_unlimited_scans", language: environment.settings.language), "camera.fill")
+                featureRow(L10n.t("premium.feature_voice", language: environment.settings.language), "speaker.wave.2.fill")
+                featureRow(L10n.t("premium.feature_family", language: environment.settings.language), "person.2.fill")
 
                 Button(L10n.t("premium.restore", language: environment.settings.language)) {
                     Task { await environment.premium.restorePurchases() }
@@ -98,14 +98,14 @@ struct PremiumView: View {
                 Text(L10n.t("premium.title", language: environment.settings.language))
                     .font(.title.bold())
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
-                Text("Scans illimités, lecture vocale, partage famille et export PDF.")
+                Text(L10n.t("premium.pitch", language: environment.settings.language))
                     .multilineTextAlignment(.center)
                     .font(.body)
                     .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
 
-                featureRow("Scans illimités", "camera.fill")
-                featureRow("Lecture vocale", "speaker.wave.2.fill")
-                featureRow("Partage famille", "person.2.fill")
+                featureRow(L10n.t("premium.feature_unlimited_scans", language: environment.settings.language), "camera.fill")
+                featureRow(L10n.t("premium.feature_voice", language: environment.settings.language), "speaker.wave.2.fill")
+                featureRow(L10n.t("premium.feature_family", language: environment.settings.language), "person.2.fill")
 
                 Text("Configurez RevenueCat (REVENUECAT_API_KEY `appl_…` + une Offering avec Paywall) pour activer l'écran d'achat.")
                     .font(.footnote)
@@ -119,10 +119,11 @@ struct PremiumView: View {
     }
 
     private var tierLabel: String {
+        let lang = environment.settings.language
         switch environment.premium.tier {
-        case .free: "Gratuit"
-        case .essential: "Essentiel"
-        case .family: "Famille"
+        case .free: return L10n.t("plan.free", language: lang)
+        case .essential: return L10n.t("plan.essential", language: lang)
+        case .family: return L10n.t("plan.family", language: lang)
         }
     }
 
