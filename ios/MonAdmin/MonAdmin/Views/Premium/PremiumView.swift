@@ -22,7 +22,7 @@ struct PremiumView: View {
 
     var body: some View {
         content
-            .navigationTitle(L10n.t("premium.title"))
+            .navigationTitle(L10n.t("premium.title", language: environment.settings.language))
             .task { await environment.premium.refreshTier() }
     }
 
@@ -64,7 +64,7 @@ struct PremiumView: View {
                     .font(.system(size: 56))
                     .foregroundStyle(InkTheme.Colors.accent)
                     .accessibilityHidden(true)
-                Text(L10n.t("premium.title"))
+                Text(L10n.t("premium.title", language: environment.settings.language))
                     .font(.title.bold())
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Text("Plan actuel : \(tierLabel)")
@@ -75,7 +75,7 @@ struct PremiumView: View {
                 featureRow("Lecture vocale", "speaker.wave.2.fill")
                 featureRow("Partage famille", "person.2.fill")
 
-                Button(L10n.t("premium.restore")) {
+                Button(L10n.t("premium.restore", language: environment.settings.language)) {
                     Task { await environment.premium.restorePurchases() }
                 }
                 .tint(InkTheme.Colors.accent)
@@ -95,7 +95,7 @@ struct PremiumView: View {
                     .font(.system(size: 56))
                     .foregroundStyle(InkTheme.Colors.accent)
                     .accessibilityHidden(true)
-                Text(L10n.t("premium.title"))
+                Text(L10n.t("premium.title", language: environment.settings.language))
                     .font(.title.bold())
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Text("Scans illimités, lecture vocale, partage famille et export PDF.")

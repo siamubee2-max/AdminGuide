@@ -25,7 +25,7 @@ final class AppEnvironment {
         premium.configure()
         usage.load()
         await settings.load()
-        await documents.load()
+        await documents.load(language: settings.language)
         await history.load()
         await family.load()
         await premium.refreshTier()

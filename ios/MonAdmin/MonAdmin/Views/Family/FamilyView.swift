@@ -28,7 +28,7 @@ struct FamilyView: View {
                 Button("Ajouter un membre") { showAdd = true }
             }
         }
-        .navigationTitle(L10n.t("family.title"))
+        .navigationTitle(L10n.t("family.title", language: environment.settings.language))
         .refreshable { await environment.family.load() }
         .alert("Nouveau membre", isPresented: $showAdd) {
             TextField("Prénom", text: $prenom)

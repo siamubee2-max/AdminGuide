@@ -26,7 +26,7 @@ struct HistoryView: View {
                 }
             }
         }
-        .navigationTitle(L10n.t("history.title"))
+        .navigationTitle(L10n.t("history.title", language: environment.settings.language))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Effacer", role: .destructive) {

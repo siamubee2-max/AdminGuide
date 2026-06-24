@@ -127,17 +127,37 @@ extension OnDeviceAnalyzer {
         var action: String
     }
 
+    /// Localized session instructions. Steers the model to answer in the
+    /// user's language and recognise that market's common issuing bodies
+    /// (the `@Guide` examples on `DocAnalysis` are compile-time and stay
+    /// generic, so the country-specific hints live here, per call).
+    fileprivate static func instructions(for language: AppLanguage) -> String {
+        let orgs = language.commonOrganismes
+        if language == .fr {
+            return """
+            Tu es AdminGuide, un assistant bienveillant qui explique des documents \
+            administratifs à des personnes âgées. Analyse le texte fourni et renseigne \
+            les champs demandés. Parle simplement, sans jargon, de façon rassurante. \
+            Le champ « organisme » est l'émetteur du document — par exemple : \(orgs). \
+            Réponds en français. DO NOT inventer d'informations absentes du document.
+            """
+        }
+        let lang = language.englishName
+        return """
+        You are AdminGuide, a caring assistant who explains administrative \
+        documents to elderly people. Analyze the provided text and fill in the \
+        requested fields. Speak simply, without jargon, in a reassuring tone. \
+        The "organisme" field is the document's issuer — for example: \(orgs). \
+        Respond in \(lang). DO NOT invent information absent from the document.
+        """
+    }
+
     fileprivate static func generate(from documentText: String, language: AppLanguage) async throws -> AIService.AnalysisResult {
         // Instructions describe the role/format only. The OCR'd document is
         // untrusted content, so it goes in the prompt — never in instructions
         // (which sit above the guardrail boundary).
         let session = LanguageModelSession {
-            """
-            Tu es AdminGuide, un assistant bienveillant qui explique des documents \
-            administratifs à des personnes âgées. Analyse le texte fourni et renseigne \
-            les champs demandés. Parle simplement, sans jargon, de façon rassurante. \
-            Réponds en français. DO NOT inventer d'informations absentes du document.
-            """
+            instructions(for: language)
         }
 
         let prompt = "Voici le texte reconnu sur le document à analyser :\n\n\(documentText)"

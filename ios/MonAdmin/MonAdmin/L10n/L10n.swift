@@ -2,8 +2,14 @@ import Foundation
 
 /// Localisation fr / en / es / de (sous-ensemble des clés Expo `translations.ts`).
 enum L10n {
+    /// App-wide current language, kept in sync with `SettingsStore.language`.
+    /// Used as the ambient fallback so `t(key)` calls that don't pass an explicit
+    /// `language:` still follow the user's in-app choice instead of defaulting to
+    /// French. Written only from the main actor (settings load / picker change).
+    nonisolated(unsafe) static var current: AppLanguage = .fr
+
     static func t(_ key: String, language: AppLanguage? = nil) -> String {
-        let lang = language ?? .fr
+        let lang = language ?? current
         return table[lang]?[key] ?? table[.fr]?[key] ?? key
     }
 
@@ -72,6 +78,19 @@ enum L10n {
         "family.share_title": "Partager avec la famille",
         "family.no_members": "Aucun membre",
         "family.add_first": "Ajoutez des membres depuis l'écran Famille.",
+        "urgence.label": "Urgence",
+        "urgence.vert": "Pas urgent",
+        "urgence.orange": "Cette semaine",
+        "urgence.rouge": "Urgent",
+        "category.tous": "Tous",
+        "category.sante": "Santé",
+        "category.energie": "Énergie",
+        "category.pension": "Pension",
+        "category.banque": "Banque",
+        "category.impots": "Impôts",
+        "category.assurance": "Assurance",
+        "category.juridique": "Juridique",
+        "category.medical": "Médical",
     ]
 
     private static let en: [String: String] = [
@@ -122,6 +141,19 @@ enum L10n {
         "common.save": "Save",
         "common.copy": "Copy",
         "common.share": "Share",
+        "urgence.label": "Urgency",
+        "urgence.vert": "Not urgent",
+        "urgence.orange": "This week",
+        "urgence.rouge": "Urgent",
+        "category.tous": "All",
+        "category.sante": "Health",
+        "category.energie": "Energy",
+        "category.pension": "Pension",
+        "category.banque": "Bank",
+        "category.impots": "Taxes",
+        "category.assurance": "Insurance",
+        "category.juridique": "Legal",
+        "category.medical": "Medical",
     ]
 
     private static let es: [String: String] = [
@@ -165,6 +197,19 @@ enum L10n {
         "common.delete": "Eliminar",
         "common.copy": "Copiar",
         "common.share": "Compartir",
+        "urgence.label": "Urgencia",
+        "urgence.vert": "No urgente",
+        "urgence.orange": "Esta semana",
+        "urgence.rouge": "Urgente",
+        "category.tous": "Todos",
+        "category.sante": "Salud",
+        "category.energie": "Energía",
+        "category.pension": "Pensión",
+        "category.banque": "Banco",
+        "category.impots": "Impuestos",
+        "category.assurance": "Seguro",
+        "category.juridique": "Jurídico",
+        "category.medical": "Médico",
     ]
 
     private static let de: [String: String] = [
@@ -215,6 +260,19 @@ enum L10n {
         "common.save": "Speichern",
         "common.copy": "Kopieren",
         "common.share": "Teilen",
+        "urgence.label": "Dringlichkeit",
+        "urgence.vert": "Nicht dringend",
+        "urgence.orange": "Diese Woche",
+        "urgence.rouge": "Dringend",
+        "category.tous": "Alle",
+        "category.sante": "Gesundheit",
+        "category.energie": "Energie",
+        "category.pension": "Rente",
+        "category.banque": "Bank",
+        "category.impots": "Steuern",
+        "category.assurance": "Versicherung",
+        "category.juridique": "Rechtliches",
+        "category.medical": "Medizinisch",
     ]
 
     private static let it: [String: String] = [
@@ -265,6 +323,19 @@ enum L10n {
         "common.save": "Salva",
         "common.copy": "Copia",
         "common.share": "Condividi",
+        "urgence.label": "Urgenza",
+        "urgence.vert": "Non urgente",
+        "urgence.orange": "Questa settimana",
+        "urgence.rouge": "Urgente",
+        "category.tous": "Tutti",
+        "category.sante": "Salute",
+        "category.energie": "Energia",
+        "category.pension": "Pensione",
+        "category.banque": "Banca",
+        "category.impots": "Tasse",
+        "category.assurance": "Assicurazione",
+        "category.juridique": "Legale",
+        "category.medical": "Medico",
     ]
 
     private static let pt: [String: String] = [
@@ -315,5 +386,18 @@ enum L10n {
         "common.save": "Guardar",
         "common.copy": "Copiar",
         "common.share": "Partilhar",
+        "urgence.label": "Urgência",
+        "urgence.vert": "Não urgente",
+        "urgence.orange": "Esta semana",
+        "urgence.rouge": "Urgente",
+        "category.tous": "Todos",
+        "category.sante": "Saúde",
+        "category.energie": "Energia",
+        "category.pension": "Pensão",
+        "category.banque": "Banco",
+        "category.impots": "Impostos",
+        "category.assurance": "Seguro",
+        "category.juridique": "Jurídico",
+        "category.medical": "Médico",
     ]
 }

@@ -17,7 +17,7 @@ struct DashboardView: View {
             .padding(InkTheme.Spacing.lg)
         }
         .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
-        .navigationTitle(L10n.t("dashboard.title"))
+        .navigationTitle(L10n.t("dashboard.title", language: environment.settings.language))
     }
 
     private func openDocuments() {

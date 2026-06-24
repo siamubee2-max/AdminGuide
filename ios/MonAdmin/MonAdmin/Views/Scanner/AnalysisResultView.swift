@@ -34,8 +34,8 @@ struct AnalysisResultView: View {
             VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                 headerSection
                 if result.montant != nil || result.dateLimite != nil { metaSection }
-                section(L10n.t("result.explain"), result.explication, "text.book.closed.fill")
-                section(L10n.t("result.action"), result.action, "checkmark.circle.fill")
+                section(L10n.t("result.explain", language: environment.settings.language), result.explication, "text.book.closed.fill")
+                section(L10n.t("result.action", language: environment.settings.language), result.action, "checkmark.circle.fill")
                 if let gen = generatedResponse {
                     section("Réponse proposée",
                             "\(gen.objet)\n\n\(gen.corps)\n\n\(gen.signature)",
@@ -108,7 +108,7 @@ struct AnalysisResultView: View {
 
     private var saveButton: some View {
         InkPrimaryButton(
-            title: savedDocument != nil ? "Enregistré ✓" : L10n.t("result.save"),
+            title: savedDocument != nil ? "Enregistré ✓" : L10n.t("result.save", language: environment.settings.language),
             leadingSystemImage: savedDocument != nil ? "checkmark.circle.fill" : "square.and.arrow.down.fill",
             trailingSystemImage: nil
         ) {
