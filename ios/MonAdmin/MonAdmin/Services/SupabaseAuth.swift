@@ -22,11 +22,27 @@ actor SupabaseAuth {
     private var expiresAt: TimeInterval
     private var inFlight: Task<String, Error>?
 
-    private init() {
-        let d = UserDefaults.standard
-        accessToken = d.string(forKey: accessKey)
-        refreshToken = d.string(forKey: refreshKey)
-        expiresAt = d.double(forKey: expiryKey)
+    private let store: UserDefaults
+    private let session: URLSession
+    private let baseURLProvider: @Sendable () -> URL?
+    private let anonKeyProvider: @Sendable () -> String?
+
+    /// Dependencies default to the app's real configuration but are injectable so
+    /// the token lifecycle can be unit-tested with a stubbed `URLProtocol` session
+    /// and an isolated `UserDefaults`, without touching the bundle or the network.
+    init(
+        store: UserDefaults = .standard,
+        session: URLSession = .shared,
+        baseURL: @escaping @Sendable @autoclosure () -> URL? = APIConfig.supabaseURL,
+        anonKey: @escaping @Sendable @autoclosure () -> String? = APIConfig.supabaseAnonKey
+    ) {
+        self.store = store
+        self.session = session
+        self.baseURLProvider = baseURL
+        self.anonKeyProvider = anonKey
+        accessToken = store.string(forKey: accessKey)
+        refreshToken = store.string(forKey: refreshKey)
+        expiresAt = store.double(forKey: expiryKey)
     }
 
     /// A valid access token, refreshing or signing up anonymously as needed.
@@ -62,16 +78,16 @@ actor SupabaseAuth {
     }
 
     private func signUpAnonymously() async throws -> String {
-        try await store(authRequest(path: "signup", body: Data("{}".utf8)))
+        try await persistSession(authRequest(path: "signup", body: Data("{}".utf8)))
     }
 
     private func refreshSession(_ refresh: String) async throws -> String {
         let body = try JSONSerialization.data(withJSONObject: ["refresh_token": refresh])
-        return try await store(authRequest(path: "token?grant_type=refresh_token", body: body))
+        return try await persistSession(authRequest(path: "token?grant_type=refresh_token", body: body))
     }
 
     private func authRequest(path: String, body: Data) async throws -> AuthSession {
-        guard let base = APIConfig.supabaseURL, let anon = APIConfig.supabaseAnonKey else {
+        guard let base = baseURLProvider(), let anon = anonKeyProvider() else {
             throw SupabaseRESTClient.SupabaseError.notConfigured
         }
         guard let url = URL(string: base.appendingPathComponent("auth/v1").absoluteString + "/" + path) else {
@@ -83,7 +99,7 @@ actor SupabaseAuth {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = body
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, (200 ..< 300).contains(http.statusCode) else {
             throw SupabaseRESTClient.SupabaseError.httpStatus((response as? HTTPURLResponse)?.statusCode ?? -1)
         }
@@ -91,15 +107,14 @@ actor SupabaseAuth {
     }
 
     @discardableResult
-    private func store(_ session: AuthSession) -> String {
+    private func persistSession(_ session: AuthSession) -> String {
         accessToken = session.access_token
         refreshToken = session.refresh_token
         expiresAt = session.expires_at ?? (Date().timeIntervalSince1970 + (session.expires_in ?? 3600))
 
-        let d = UserDefaults.standard
-        d.set(accessToken, forKey: accessKey)
-        d.set(refreshToken, forKey: refreshKey)
-        d.set(expiresAt, forKey: expiryKey)
+        store.set(accessToken, forKey: accessKey)
+        store.set(refreshToken, forKey: refreshKey)
+        store.set(expiresAt, forKey: expiryKey)
         return session.access_token
     }
 
