@@ -1,6 +1,10 @@
 import XCTest
 @testable import MonAdmin
 
+// UserDefaults is documented as thread-safe; tell the Swift 6 region checker so a
+// shared suite can be passed into the SupabaseAuth actor and inspected in tests.
+extension UserDefaults: @retroactive @unchecked Sendable {}
+
 /// Unit tests for the app's pure logic — the parts that UI tests can't exercise
 /// deterministically (voice-command parsing runs without the speech engine,
 /// response-template generation, AI result decoding, and the usage quota maths).
@@ -227,5 +231,85 @@ final class NetworkClientTests: XCTestCase {
             path: "x", body: ["a": 1],
             baseURL: URL(string: "https://e.test")!, appKey: nil,
             session: StubURLProtocol.session())
+    }
+}
+
+// MARK: - SupabaseAuth token lifecycle (injectable session + store)
+
+final class SupabaseAuthTests: XCTestCase {
+    override func tearDown() {
+        StubURLProtocol.handler = nil
+        super.tearDown()
+    }
+
+    private func freshStore(_ name: String) -> UserDefaults {
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    func testValidAccessTokenReturnsCachedWhenFresh() async throws {
+        let base = URL(string: "https://supa.test")!
+        let d = freshStore("test.supaauth.cached")
+        d.set("CACHED", forKey: "l99.sb_access_token")
+        d.set("R", forKey: "l99.sb_refresh_token")
+        d.set(Date().timeIntervalSince1970 + 3600, forKey: "l99.sb_expires_at")
+        StubURLProtocol.handler = { _ in
+            XCTFail("un token frais ne doit pas déclencher de requête réseau")
+            return (HTTPURLResponse(url: URL(string: "https://x")!, statusCode: 500, httpVersion: nil, headerFields: nil)!, Data())
+        }
+        let auth = SupabaseAuth(store: d, session: StubURLProtocol.session(),
+                                baseURL: base, anonKey: "anon")
+        let token = try await auth.validAccessToken()
+        XCTAssertEqual(token, "CACHED")
+    }
+
+    func testSignsUpAnonymouslyAndPersistsTokens() async throws {
+        let base = URL(string: "https://supa.test")!
+        let d = freshStore("test.supaauth.signup")
+        StubURLProtocol.handler = { req in
+            XCTAssertEqual(req.value(forHTTPHeaderField: "apikey"), "anon-xyz")
+            XCTAssertTrue(req.url?.absoluteString.contains("/auth/v1/signup") ?? false)
+            let body = #"{"access_token":"AAA","refresh_token":"RRR","expires_in":3600}"#.data(using: .utf8)!
+            return (HTTPURLResponse(url: req.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+        }
+        let auth = SupabaseAuth(store: d, session: StubURLProtocol.session(),
+                                baseURL: base, anonKey: "anon-xyz")
+        let token = try await auth.validAccessToken()  // no cache → anonymous signup
+        XCTAssertEqual(token, "AAA")
+        XCTAssertEqual(d.string(forKey: "l99.sb_access_token"), "AAA")
+        XCTAssertEqual(d.string(forKey: "l99.sb_refresh_token"), "RRR")
+    }
+
+    func testForceRefreshUsesRefreshToken() async throws {
+        let base = URL(string: "https://supa.test")!
+        let d = freshStore("test.supaauth.refresh")
+        d.set("OLD", forKey: "l99.sb_access_token")
+        d.set("REFRESH", forKey: "l99.sb_refresh_token")
+        d.set(Date().timeIntervalSince1970 + 3600, forKey: "l99.sb_expires_at")
+        StubURLProtocol.handler = { req in
+            XCTAssertTrue(req.url?.absoluteString.contains("grant_type=refresh_token") ?? false)
+            let body = #"{"access_token":"NEW","refresh_token":"REFRESH2","expires_in":3600}"#.data(using: .utf8)!
+            return (HTTPURLResponse(url: req.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+        }
+        let auth = SupabaseAuth(store: d, session: StubURLProtocol.session(),
+                                baseURL: base, anonKey: "anon")
+        let token = try await auth.forceRefresh()
+        XCTAssertEqual(token, "NEW")
+        XCTAssertEqual(d.string(forKey: "l99.sb_access_token"), "NEW")
+    }
+
+    func testNotConfiguredWhenNoBaseURL() async {
+        let d = freshStore("test.supaauth.noconfig")
+        let auth = SupabaseAuth(store: d, session: StubURLProtocol.session(),
+                                baseURL: nil, anonKey: nil)
+        do {
+            _ = try await auth.validAccessToken()
+            XCTFail("devait lever notConfigured")
+        } catch SupabaseRESTClient.SupabaseError.notConfigured {
+            // expected
+        } catch {
+            XCTFail("erreur inattendue: \(error)")
+        }
     }
 }
