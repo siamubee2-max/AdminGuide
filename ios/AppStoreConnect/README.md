@@ -66,12 +66,12 @@ Réponses : `age-rating/questionnaire.md`.
 
 ## Hébergement légal (obligatoire avant review)
 
-Publier sur le web (ex. `https://adminguide.app`) :
+Publier sur le web (ex. `https://inferencevision.store`) :
 
 ```
 /legal/privacy-policy.html  ← legal/privacy-policy.html
 /legal/terms-of-use.html    ← legal/terms-of-use.html
-/support                    ← page contact (email contact@adminguide.app)
+/support                    ← page contact (email contact@inferencevision.store)
 ```
 
 Sans site live, Apple peut rejeter les URLs de confidentialité.

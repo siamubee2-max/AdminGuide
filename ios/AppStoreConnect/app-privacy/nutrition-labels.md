@@ -30,6 +30,6 @@ Fichier `MonAdmin/PrivacyInfo.xcprivacy` inclus dans le target — APIs UserDefa
 
 ## URL politique
 
-https://adminguide.app/legal/privacy-policy.html
+https://inferencevision.store/confidentialite.html
 
 **Important :** héberger `legal/` sur le domaine marketing avant soumission, ou utiliser une URL GitHub Pages temporaire validée par Apple.

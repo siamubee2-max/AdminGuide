@@ -1,1 +1,1 @@
-facture,impôt,CAF,CPAM,mutuelle,retraite,aidant,vocal,document,lettre,pension,assurance,banque,santé
+facture,impôt,CAF,CPAM,mutuelle,retraite,aidant,vocal,document,lettre,pension,assurance,banque,ameli
