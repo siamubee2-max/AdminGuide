@@ -1,1 +1,1 @@
-mail,administrative,senior,scanner,AI,family,bills,taxes,health,caregiver,voice,accessibility
+senior,caregiver,Medicare,pension,insurance,tax,voice,family,accessibility,retirement,IRS,bank,elder
