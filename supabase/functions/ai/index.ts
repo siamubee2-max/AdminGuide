@@ -32,6 +32,15 @@ const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
 const MAX_BODY_BYTES = 15 * 1024 * 1024;
 // Hard cap on text-to-speech input (OpenAI tts-1 itself caps at 4096 chars).
 const MAX_TTS_CHARS = 4096;
+// Upstream AI calls must be bounded: a hung provider socket would otherwise keep
+// this function (and its provider billing) alive indefinitely. 60s covers a slow
+// vision/chat completion while still cutting off a stuck connection.
+const AI_TIMEOUT_MS = 60_000;
+
+// All calls to paid AI providers go through here so every one is time-bounded.
+function aiFetch(url: string, init: RequestInit): Promise<Response> {
+  return fetch(url, { ...init, signal: AbortSignal.timeout(AI_TIMEOUT_MS) });
+}
 
 function corsHeaders(origin: string | null): Record<string, string> {
   const headers: Record<string, string> = {
@@ -276,7 +285,7 @@ User information:
 Write an appropriate response letter.`;
 
   if (ANTHROPIC_API_KEY) {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await aiFetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -324,7 +333,7 @@ async function handleSpeechToText(body: any): Promise<Response> {
   formData.append("model", "whisper-1");
   formData.append("language", language);
 
-  const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+  const response = await aiFetch("https://api.openai.com/v1/audio/transcriptions", {
     method: "POST",
     headers: { Authorization: `Bearer ${OPENAI_API_KEY}` },
     body: formData,
@@ -349,7 +358,7 @@ async function handleTextToSpeech(body: any): Promise<Response> {
     return json({ error: "Text-to-speech service not configured" }, 503);
   }
 
-  const response = await fetch("https://api.openai.com/v1/audio/speech", {
+  const response = await aiFetch("https://api.openai.com/v1/audio/speech", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -383,7 +392,7 @@ async function analyzeWithClaude(
       ? "Analyse ce document administratif et fournis les informations demandées. Inclus la transcription complète du texte visible dans le champ contenuBrut."
       : "Analyze this administrative document and provide the requested information. Include the complete transcription of visible text in the contenuBrut field.";
 
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
+  const response = await aiFetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -427,7 +436,7 @@ async function analyzeWithOpenAI(
       ? "Analyse ce document administratif et fournis les informations demandées. Inclus la transcription complète du texte visible dans le champ contenuBrut."
       : "Analyze this administrative document and provide the requested information. Include the complete transcription of visible text in the contenuBrut field.";
 
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+  const response = await aiFetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
