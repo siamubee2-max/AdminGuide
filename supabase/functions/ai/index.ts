@@ -9,7 +9,8 @@
 //
 // Auth: X-App-Key header must match the APP_API_KEY secret (same contract as
 // the mobile app). Deploy with verify_jwt = false so the gateway lets the
-// X-App-Key request through to this code.
+// X-App-Key request through to this code. The function FAILS CLOSED: if
+// APP_API_KEY is not set, every request is rejected with 503.
 
 import { decodeBase64, encodeBase64 } from "jsr:@std/encoding@1/base64";
 
@@ -17,17 +18,58 @@ const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
 const APP_API_KEY = Deno.env.get("APP_API_KEY");
 
-const CORS_HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-app-key, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+// CORS: native iOS clients send no Origin and are unaffected. Browsers are
+// restricted to an explicit allowlist (comma-separated ALLOWED_ORIGINS env var).
+// No wildcard — this endpoint bills paid AI providers and must not be invocable
+// from arbitrary web origins.
+const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+// Reject bodies larger than this before parsing (DoS guard). Generous enough for
+// a 10 MB base64 audio payload plus JSON overhead.
+const MAX_BODY_BYTES = 15 * 1024 * 1024;
+// Hard cap on text-to-speech input (OpenAI tts-1 itself caps at 4096 chars).
+const MAX_TTS_CHARS = 4096;
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-app-key, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    Vary: "Origin",
+  };
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", ...CORS_HEADERS },
+    headers: { "Content-Type": "application/json" },
   });
+}
+
+function withCors(res: Response, cors: Record<string, string>): Response {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+  return new Response(res.body, { status: res.status, headers });
+}
+
+// Constant-time secret comparison via SHA-256 digests (avoids length & timing leaks).
+async function secretsMatch(provided: string, expected: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(provided)),
+    crypto.subtle.digest("SHA-256", enc.encode(expected)),
+  ]);
+  const av = new Uint8Array(a);
+  const bv = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < av.length; i++) diff |= av[i] ^ bv[i];
+  return diff === 0;
 }
 
 // ─── System Prompts ─────────────────────────────────────────────────────────
@@ -41,6 +83,18 @@ const LANG_NAMES: Record<string, string> = {
   it: "Italian",
   pt: "Portuguese",
   ja: "Japanese",
+};
+
+// Well-known issuing bodies per market, used only as examples to steer the
+// `organisme` field. Mirror of AppLanguage.commonOrganismes on iOS — keep both
+// in sync when adding a locale.
+const COMMON_ORGANISMES: Record<string, string> = {
+  fr: "CPAM, Ameli, CAF, Impôts/DGFIP, URSSAF, France Travail, EDF, Engie",
+  en: "HMRC, NHS, DWP, Council Tax, DVLA, TV Licensing, British Gas",
+  es: "Seguridad Social, Agencia Tributaria (Hacienda), DGT, INSS, Iberdrola, Endesa",
+  de: "Finanzamt, Krankenkasse (AOK/TK), Deutsche Rentenversicherung, Bundesagentur für Arbeit, Rundfunkbeitrag, E.ON",
+  it: "Agenzia delle Entrate, INPS, ASL, INAIL, Enel",
+  pt: "Segurança Social, Autoridade Tributária (Finanças), SNS, ADSE, EDP",
 };
 
 const SYSTEM_PROMPT_ANALYSE_FR = `Tu es AdminGuide, un assistant administratif bienveillant.
@@ -88,6 +142,7 @@ function getSystemPromptAnalyse(language: string): string {
   if (language === "fr") return SYSTEM_PROMPT_ANALYSE_FR;
 
   const langName = LANG_NAMES[language] ?? "English";
+  const orgExamples = COMMON_ORGANISMES[language] ?? COMMON_ORGANISMES.en;
 
   return `You are AdminGuide, a friendly administrative assistant.
 You analyze administrative documents and explain them simply.
@@ -104,7 +159,7 @@ Important rules:
 Respond ONLY in valid JSON with this exact structure:
 {
   "type": "Invoice|Letter|Summons|Certificate|Information|Statement|Contract|Tax Notice|Formal Notice|Other",
-  "organisme": "Name of the organization",
+  "organisme": "Name of the issuing organization (common ones in this market: ${orgExamples})",
   "titre": "Short title of the document in ${langName}",
   "categorie": "sante|energie|pension|banque|impots|assurance|juridique|medical|tous",
   "urgence": "vert|orange|rouge",
@@ -287,6 +342,9 @@ async function handleSpeechToText(body: any): Promise<Response> {
 async function handleTextToSpeech(body: any): Promise<Response> {
   const { text, language: _language = "fr" } = body;
   if (!text) return json({ error: "text is required" }, 400);
+  if (typeof text !== "string" || text.length > MAX_TTS_CHARS) {
+    return json({ error: `text must be a string under ${MAX_TTS_CHARS} characters` }, 413);
+  }
   if (!OPENAI_API_KEY) {
     return json({ error: "Text-to-speech service not configured" }, 503);
   }
@@ -403,15 +461,26 @@ async function analyzeWithOpenAI(
 // ─── Entry point ────────────────────────────────────────────────────────────
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const cors = corsHeaders(req.headers.get("Origin"));
 
-  // App-key auth (same contract as the mobile app). If unset, allow (dev).
-  if (APP_API_KEY) {
-    const appKey = req.headers.get("X-App-Key");
-    if (!appKey || appKey !== APP_API_KEY) {
-      return json({ error: "Unauthorized" }, 401);
-    }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return withCors(json({ error: "Method not allowed" }, 405), cors);
+
+  // App-key auth. FAIL CLOSED: a missing APP_API_KEY secret disables the
+  // function rather than leaving the paid AI endpoints open to anyone.
+  if (!APP_API_KEY) {
+    console.error("[AI] APP_API_KEY not configured — refusing all requests");
+    return withCors(json({ error: "Service unavailable" }, 503), cors);
+  }
+  const appKey = req.headers.get("X-App-Key");
+  if (!appKey || !(await secretsMatch(appKey, APP_API_KEY))) {
+    return withCors(json({ error: "Unauthorized" }, 401), cors);
+  }
+
+  // Reject oversized bodies before buffering them into memory (DoS guard).
+  const contentLength = Number(req.headers.get("Content-Length") ?? "0");
+  if (contentLength > MAX_BODY_BYTES) {
+    return withCors(json({ error: "Payload too large" }, 413), cors);
   }
 
   const op = new URL(req.url).pathname.split("/").filter(Boolean).pop();
@@ -420,24 +489,30 @@ Deno.serve(async (req) => {
   try {
     body = await req.json();
   } catch {
-    return json({ error: "Invalid JSON body" }, 400);
+    return withCors(json({ error: "Invalid JSON body" }, 400), cors);
   }
 
   try {
+    let res: Response;
     switch (op) {
       case "analyze":
-        return await handleAnalyze(body);
+        res = await handleAnalyze(body);
+        break;
       case "generate-response":
-        return await handleGenerateResponse(body);
+        res = await handleGenerateResponse(body);
+        break;
       case "speech-to-text":
-        return await handleSpeechToText(body);
+        res = await handleSpeechToText(body);
+        break;
       case "text-to-speech":
-        return await handleTextToSpeech(body);
+        res = await handleTextToSpeech(body);
+        break;
       default:
-        return json({ error: `Unknown operation: ${op}` }, 404);
+        res = json({ error: `Unknown operation: ${op}` }, 404);
     }
+    return withCors(res, cors);
   } catch (error) {
     console.error(`[AI] ${op} error:`, error);
-    return json({ error: `${op} failed` }, 500);
+    return withCors(json({ error: `${op} failed` }, 500), cors);
   }
 });
