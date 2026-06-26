@@ -1,21 +1,29 @@
 import Foundation
 
 enum BackendAPIClient {
+    /// Posts `body` as JSON to `path` and decodes the response.
+    ///
+    /// `baseURL`, `appKey`, and `session` default to the app's real configuration
+    /// but are injectable so the request/response pipeline can be unit-tested with
+    /// a stubbed `URLProtocol` and without depending on the bundle's Info.plist.
     static func postJSON<Body: Encodable, Response: Decodable>(
         path: String,
-        body: Body
+        body: Body,
+        baseURL: URL? = APIConfig.backendBaseURL,
+        appKey: String? = APIConfig.appAPIKey,
+        session: URLSession = .shared
     ) async throws -> Response {
-        guard let base = APIConfig.backendBaseURL else {
+        guard let base = baseURL else {
             throw APIError.notConfigured
         }
         var request = URLRequest(url: base.appending(path: path))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        if let key = APIConfig.appAPIKey {
-            request.setValue(key, forHTTPHeaderField: "X-App-Key")
+        if let appKey {
+            request.setValue(appKey, forHTTPHeaderField: "X-App-Key")
         }
         request.httpBody = try JSONEncoder().encode(body)
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
         guard (200 ..< 300).contains(http.statusCode) else {
             throw APIError.httpStatus(http.statusCode)
