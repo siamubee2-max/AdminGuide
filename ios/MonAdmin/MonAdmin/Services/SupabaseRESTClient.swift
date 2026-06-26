@@ -4,13 +4,31 @@ import Foundation
 actor SupabaseRESTClient {
     static let shared = SupabaseRESTClient()
 
-    private let session = URLSession.shared
-    private let decoder: JSONDecoder = {
-        let d = JSONDecoder()
-        return d
-    }()
+    private let session: URLSession
+    private let baseURLProvider: @Sendable () -> URL?
+    private let anonKeyProvider: @Sendable () -> String?
+    private let tokenProvider: @Sendable () async throws -> String
+    private let refreshProvider: @Sendable () async throws -> String
+    private let decoder = JSONDecoder()
 
-    private var isEnabled: Bool { APIConfig.isSupabaseEnabled }
+    /// Dependencies default to the app's real configuration but are injectable so
+    /// the PostgREST pipeline (auth header, 401-retry, row decoding) can be tested
+    /// offline with a stubbed `URLProtocol` session and a fake token provider.
+    init(
+        session: URLSession = .shared,
+        baseURL: @escaping @Sendable @autoclosure () -> URL? = APIConfig.supabaseURL,
+        anonKey: @escaping @Sendable @autoclosure () -> String? = APIConfig.supabaseAnonKey,
+        token: @escaping @Sendable () async throws -> String = { try await SupabaseAuth.shared.validAccessToken() },
+        refresh: @escaping @Sendable () async throws -> String = { try await SupabaseAuth.shared.forceRefresh() }
+    ) {
+        self.session = session
+        self.baseURLProvider = baseURL
+        self.anonKeyProvider = anonKey
+        self.tokenProvider = token
+        self.refreshProvider = refresh
+    }
+
+    private var isEnabled: Bool { baseURLProvider() != nil && anonKeyProvider() != nil }
 
     // MARK: - Documents
 
@@ -128,7 +146,7 @@ actor SupabaseRESTClient {
 
     /// Calls a PostgREST RPC that returns a scalar integer (e.g. consume_scan).
     private func rpcScalarInt(function: String) async throws -> Int? {
-        guard let base = APIConfig.supabaseURL else { throw SupabaseError.notConfigured }
+        guard let base = baseURLProvider() else { throw SupabaseError.notConfigured }
         let url = base.appendingPathComponent("rest/v1/rpc/\(function)")
         let data = try await perform(url: url, method: "POST", body: Data("{}".utf8))
         // A scalar RPC returns a bare JSON number (e.g. `1`); parse leniently.
@@ -163,11 +181,11 @@ actor SupabaseRESTClient {
             return request
         }
 
-        let token = try await SupabaseAuth.shared.validAccessToken()
+        let token = try await tokenProvider()
         var (data, response) = try await session.data(for: makeRequest(token))
 
         if let http = response as? HTTPURLResponse, http.statusCode == 401 {
-            let fresh = try await SupabaseAuth.shared.forceRefresh()
+            let fresh = try await refreshProvider()
             (data, response) = try await session.data(for: makeRequest(fresh))
         }
 
@@ -176,7 +194,7 @@ actor SupabaseRESTClient {
     }
 
     private func restURL(table: String, query: String?) throws -> URL {
-        guard let base = APIConfig.supabaseURL else { throw SupabaseError.notConfigured }
+        guard let base = baseURLProvider() else { throw SupabaseError.notConfigured }
         var components = URLComponents(url: base.appendingPathComponent("rest/v1/\(table)"), resolvingAgainstBaseURL: false)!
         if let query, !query.isEmpty {
             components.percentEncodedQuery = query
@@ -186,7 +204,7 @@ actor SupabaseRESTClient {
     }
 
     private func applyHeaders(_ request: inout URLRequest, token: String) {
-        if let key = APIConfig.supabaseAnonKey {
+        if let key = anonKeyProvider() {
             request.setValue(key, forHTTPHeaderField: "apikey")
         }
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

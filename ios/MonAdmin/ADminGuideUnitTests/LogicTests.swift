@@ -313,3 +313,101 @@ final class SupabaseAuthTests: XCTestCase {
         }
     }
 }
+
+// MARK: - SupabaseRESTClient (injectable session + token, offline row decoding)
+
+final class SupabaseRESTClientTests: XCTestCase {
+    private final class Box: @unchecked Sendable { var n = 0 }
+
+    override func tearDown() {
+        StubURLProtocol.handler = nil
+        super.tearDown()
+    }
+
+    private func client(token: @escaping @Sendable () async throws -> String = { "TOKEN" },
+                        refresh: @escaping @Sendable () async throws -> String = { "TOKEN2" })
+        -> SupabaseRESTClient {
+        SupabaseRESTClient(
+            session: StubURLProtocol.session(),
+            baseURL: URL(string: "https://supa.test")!,
+            anonKey: "anon",
+            token: token,
+            refresh: refresh)
+    }
+
+    private func ok(_ req: URLRequest, _ json: String) -> (HTTPURLResponse, Data) {
+        (HTTPURLResponse(url: req.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+         json.data(using: .utf8)!)
+    }
+
+    func testFetchDocumentsDecodesRows() async throws {
+        StubURLProtocol.handler = { req in
+            XCTAssertEqual(req.value(forHTTPHeaderField: "Authorization"), "Bearer TOKEN")
+            XCTAssertEqual(req.value(forHTTPHeaderField: "apikey"), "anon")
+            return self.ok(req, """
+            [{"id":42,"device_id":"dev","type":"Facture","organisme":"EDF","titre":"F",
+              "urgence":"orange","urgence_label":"Cette semaine","urgence_icon":"x",
+              "montant":"50 €","date_limite":null,"explication":"e","action":"a",
+              "categorie":"energie","image_uri":null,"date_ajout":"2026-06-20","contenu_brut":null}]
+            """)
+        }
+        let docs = try await client().fetchDocuments()
+        XCTAssertEqual(docs?.count, 1)
+        XCTAssertEqual(docs?.first?.id, 42)
+        XCTAssertEqual(docs?.first?.urgence, .orange)
+        XCTAssertEqual(docs?.first?.categorie, .energie)
+        XCTAssertEqual(docs?.first?.montant, "50 €")
+    }
+
+    func testFetchHistoryDecodesRows() async throws {
+        StubURLProtocol.handler = { req in
+            self.ok(req, """
+            [{"id":"h1","device_id":"dev","type":"view","timestamp":1700000000000,
+              "title":"T","description":"d","document_id":null,"document_title":null}]
+            """)
+        }
+        let history = try await client().fetchHistory()
+        XCTAssertEqual(history?.count, 1)
+        XCTAssertEqual(history?.first?.id, "h1")
+        XCTAssertEqual(history?.first?.title, "T")
+    }
+
+    func testFetchFamilyDecodesRows() async throws {
+        StubURLProtocol.handler = { req in
+            self.ok(req, """
+            [{"id":"f1","device_id":"dev","prenom":"Paul","nom":null,"telephone":null,
+              "email":null,"avatar":"person.fill","role":"viewer","date_ajout":"2026-06-20",
+              "dernier_acces":null,"notifications_actives":true}]
+            """)
+        }
+        let members = try await client().fetchFamilyMembers()
+        XCTAssertEqual(members?.count, 1)
+        XCTAssertEqual(members?.first?.prenom, "Paul")
+        XCTAssertEqual(members?.first?.role, .viewer)
+    }
+
+    func test401TriggersRefreshThenSucceeds() async throws {
+        let box = Box()
+        StubURLProtocol.handler = { req in
+            box.n += 1
+            if box.n == 1 {
+                return (HTTPURLResponse(url: req.url!, statusCode: 401, httpVersion: nil, headerFields: nil)!, Data())
+            }
+            // Second attempt must carry the refreshed token.
+            XCTAssertEqual(req.value(forHTTPHeaderField: "Authorization"), "Bearer TOKEN2")
+            return self.ok(req, "[]")
+        }
+        let docs = try await client().fetchDocuments()
+        XCTAssertEqual(docs?.count, 0)
+        XCTAssertEqual(box.n, 2, "le 401 doit déclencher exactement un retry")
+    }
+
+    func testFetchReturnsNilWhenNotConfigured() async throws {
+        let c = SupabaseRESTClient(
+            session: StubURLProtocol.session(),
+            baseURL: nil, anonKey: nil,
+            token: { "T" }, refresh: { "T" })
+        let docs = try await c.fetchDocuments()
+        XCTAssertNil(docs, "Supabase non configuré → nil (fallback local)")
+    }
+}
