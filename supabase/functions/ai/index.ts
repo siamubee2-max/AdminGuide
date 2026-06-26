@@ -13,10 +13,16 @@
 // APP_API_KEY is not set, every request is rejected with 503.
 
 import { decodeBase64, encodeBase64 } from "jsr:@std/encoding@1/base64";
+import { getChallenge, verifyAssertion, verifyAttestation } from "./appAttest.ts";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
 const APP_API_KEY = Deno.env.get("APP_API_KEY");
+// App Attest enforcement. Default OFF (monitor mode): assertions are verified and
+// failures logged, but requests still proceed. Flip to "true" ONLY after a real
+// device is observed passing verification in the logs — otherwise every client
+// without a valid assertion is locked out.
+const APP_ATTEST_ENFORCE = (Deno.env.get("APP_ATTEST_ENFORCE") ?? "").toLowerCase() === "true";
 
 // CORS: native iOS clients send no Origin and are unaffected. Browsers are
 // restricted to an explicit allowlist (comma-separated ALLOWED_ORIGINS env var).
@@ -494,11 +500,48 @@ Deno.serve(async (req) => {
 
   const op = new URL(req.url).pathname.split("/").filter(Boolean).pop();
 
+  // App Attest: issue a one-time challenge for the registration step (no body).
+  if (op === "attest-challenge") {
+    const challenge = await getChallenge();
+    if (!challenge) return withCors(json({ error: "attestation unavailable" }, 503), cors);
+    return withCors(json({ challenge }), cors);
+  }
+
+  // Read the raw body once so App Attest can hash the exact bytes the client signed.
+  const rawBody = await req.text();
   let body: any;
   try {
-    body = await req.json();
+    body = rawBody ? JSON.parse(rawBody) : {};
   } catch {
     return withCors(json({ error: "Invalid JSON body" }, 400), cors);
+  }
+
+  // App Attest: one-time key registration. Always enforced (its whole purpose).
+  if (op === "attest") {
+    const result = await verifyAttestation(body.keyId, body.attestation, body.challenge)
+      .catch((e) => { console.error("[AppAttest] attest error:", e); return { ok: false, reason: "error" }; });
+    if (!result.ok) {
+      console.warn("[AppAttest] registration rejected:", result.reason);
+      return withCors(json({ error: "attestation rejected" }, 401), cors);
+    }
+    return withCors(json({ ok: true }), cors);
+  }
+
+  // Per-request assertion check. Contained: any error degrades to "not verified",
+  // and in monitor mode (APP_ATTEST_ENFORCE off) the request proceeds regardless.
+  const attestKeyId = req.headers.get("X-Attest-Key-Id");
+  const attestAssertion = req.headers.get("X-Attest-Assertion");
+  const attestTs = req.headers.get("X-Attest-Timestamp");
+  if (attestKeyId && attestAssertion && attestTs) {
+    const verdict = await verifyAssertion(
+      attestKeyId, attestAssertion, attestTs, new TextEncoder().encode(rawBody),
+    ).catch((e) => { console.error("[AppAttest] assert error:", e); return { ok: false, reason: "error" }; });
+    if (!verdict.ok) {
+      console.warn(`[AppAttest] assertion failed (${op}): ${verdict.reason}`);
+      if (APP_ATTEST_ENFORCE) return withCors(json({ error: "attestation required" }, 401), cors);
+    }
+  } else if (APP_ATTEST_ENFORCE) {
+    return withCors(json({ error: "attestation required" }, 401), cors);
   }
 
   try {
