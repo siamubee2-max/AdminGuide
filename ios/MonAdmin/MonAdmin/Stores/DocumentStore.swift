@@ -9,21 +9,21 @@ final class DocumentStore {
 
     var urgentCount: Int { documents.filter { $0.urgence == .rouge }.count }
 
-    func load() async {
+    func load(language: AppLanguage = .fr) async {
         isLoading = true
         defer { isLoading = false }
         do {
             if let remote = try await SupabaseRESTClient.shared.fetchDocuments(), !remote.isEmpty {
                 documents = remote
             } else if documents.isEmpty {
-                documents = loadCached() ?? AdminDocument.samples
+                documents = loadCached() ?? AdminDocument.samples(for: language)
             }
             lastSyncError = nil
             saveCached()
         } catch {
             lastSyncError = error.localizedDescription
             if documents.isEmpty {
-                documents = loadCached() ?? AdminDocument.samples
+                documents = loadCached() ?? AdminDocument.samples(for: language)
             }
         }
     }
@@ -74,9 +74,9 @@ final class DocumentStore {
     }
 
     /// Données d’exemple pour captures simulateur / tests UI.
-    func useSampleDocumentsIfEmpty() {
+    func useSampleDocumentsIfEmpty(language: AppLanguage = .fr) {
         guard documents.isEmpty else { return }
-        documents = AdminDocument.samples
+        documents = AdminDocument.samples(for: language)
         saveCached()
     }
 

@@ -1,4 +1,4 @@
-name: MonAdmin
+name: ADminGuide
 options:
   bundleIdPrefix: com.adminguide
   deploymentTarget:
@@ -26,6 +26,8 @@ targets:
     dependencies:
       - package: RevenueCat
         product: RevenueCat
+      - package: RevenueCat
+        product: RevenueCatUI
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adminguide.monadmin
@@ -37,10 +39,20 @@ targets:
         SWIFT_STRICT_CONCURRENCY: targeted
         DEVELOPMENT_TEAM: GG9U76Z4X7
         CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: MonAdmin/MonAdmin.entitlements
+      configs:
+        # App Attest environment: development for local/Debug, production for
+        # TestFlight/App Store. Consumed by MonAdmin.entitlements via $().
+        Debug:
+          APP_ATTEST_ENVIRONMENT: development
+        Release:
+          APP_ATTEST_ENVIRONMENT: production
     info:
       path: MonAdmin/Info.plist
       properties:
-        CFBundleDisplayName: MonAdmin
+        CFBundleDisplayName: AdminGuide
+        CFBundleLocalizations: [fr, en, es, de, it, pt]
+        CFBundleAllowMixedLocalizations: true
         LSApplicationCategoryType: public.app-category.productivity
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}

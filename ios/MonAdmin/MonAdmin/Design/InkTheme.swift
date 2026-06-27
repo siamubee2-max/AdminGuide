@@ -96,11 +96,11 @@ struct InkPrimaryButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let leadingSystemImage {
-                    Image(systemName: leadingSystemImage).font(.system(size: 18, weight: .semibold))
+                    Image(systemName: leadingSystemImage).appFont(18, weight: .semibold)
                 }
-                Text(title).font(.system(size: 17, weight: .semibold))
+                Text(title).appFont(17, weight: .semibold)
                 if let trailingSystemImage {
-                    Image(systemName: trailingSystemImage).font(.system(size: 18, weight: .semibold))
+                    Image(systemName: trailingSystemImage).appFont(18, weight: .semibold)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 60)
@@ -124,9 +124,9 @@ struct InkField: View {
 
     var body: some View {
         TextField(placeholder, text: $text)
-            .font(.system(size: 17))
+            .appFont(17)
             .padding(.horizontal, 16)
-            .frame(height: 56)
+            .frame(minHeight: 56)
             .background(
                 InkTheme.Colors.surface(scheme),
                 in: RoundedRectangle(cornerRadius: InkTheme.Radius.button, style: .continuous)

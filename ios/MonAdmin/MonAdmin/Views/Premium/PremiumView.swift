@@ -1,116 +1,146 @@
 import SwiftUI
+#if canImport(RevenueCat)
+import RevenueCat
+#endif
+#if canImport(RevenueCatUI)
+import RevenueCatUI
+#endif
 
+/// Premium screen.
+///
+/// When a real RevenueCat key is wired, this renders the **dashboard-configured**
+/// `PaywallView` so paywall copy, pricing and layout can be iterated and A/B
+/// tested remotely (see the `revenuecat-experiment-analysis` skill) without an
+/// App Store release. RevenueCatUI owns the purchase flow — we never call
+/// `Purchases.purchase` here — and we only refresh our entitlement tier on the
+/// completion callbacks. `PremiumStore` stays the single source of truth for
+/// access.
 struct PremiumView: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        content
+            .navigationTitle(L10n.t("premium.title", language: environment.settings.language))
+            .task { await environment.premium.refreshTier() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if environment.premium.tier.isPremium {
+            alreadyPremium
+        } else {
+            #if canImport(RevenueCatUI)
+            if environment.premium.isConfigured {
+                // Dashboard template. The sheet (NavigationStack + Cancel button)
+                // already provides a dismiss affordance, so no close button here.
+                PaywallView()
+                    .onPurchaseCompleted { _ in
+                        Task {
+                            await environment.premium.refreshTier()
+                            dismiss()
+                        }
+                    }
+                    .onRestoreCompleted { _ in
+                        Task { await environment.premium.refreshTier() }
+                    }
+            } else {
+                notConfigured
+            }
+            #else
+            notConfigured
+            #endif
+        }
+    }
+
+    // MARK: - States that aren't the live paywall
+
+    /// Shown to existing subscribers — never show a paywall to someone who already paid.
+    private var alreadyPremium: some View {
         ScrollView {
             VStack(spacing: InkTheme.Spacing.lg) {
-                Image(systemName: "crown.fill")
+                Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 56))
                     .foregroundStyle(InkTheme.Colors.accent)
-                Text(L10n.t("premium.title"))
-                    .font(.system(size: 28, weight: .bold))
+                    .accessibilityHidden(true)
+                Text(L10n.t("premium.title", language: environment.settings.language))
+                    .font(.title.bold())
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
-                Text("Scans illimités, lecture vocale, partage famille et export PDF.")
-                    .multilineTextAlignment(.center)
-                    .font(.system(size: 18))
-                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
-
-                featureRow("Scans illimités", "camera.fill")
-                featureRow("Lecture vocale", "speaker.wave.2.fill")
-                featureRow("Partage famille", "person.2.fill")
-
-                Text("Plan actuel : \(tierLabel)")
-                    .font(.system(size: 16, weight: .semibold))
+                Text("\(L10n.t("premium.current_plan", language: environment.settings.language)) : \(tierLabel)")
+                    .font(.headline)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
 
-                if environment.premium.isLoading {
-                    ProgressView()
-                }
+                featureRow(L10n.t("premium.feature_unlimited_scans", language: environment.settings.language), "camera.fill")
+                featureRow(L10n.t("premium.feature_voice", language: environment.settings.language), "speaker.wave.2.fill")
+                featureRow(L10n.t("premium.feature_family", language: environment.settings.language), "person.2.fill")
 
-                #if canImport(RevenueCat)
-                if environment.premium.packages.isEmpty, !environment.premium.isLoading {
-                    Text("Configurez les offres dans RevenueCat (identifiants $rc_monthly, $rc_annual, etc.).")
-                        .font(.footnote)
-                        .multilineTextAlignment(.center)
-                }
-                ForEach(environment.premium.packages) { offer in
-                    Button {
-                        Task { await environment.premium.purchase(packageID: offer.id) }
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(offer.title)
-                                    .font(.system(size: 17, weight: .semibold))
-                                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
-                                Text(offer.price)
-                                    .font(.subheadline)
-                                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
-                            }
-                            Spacer()
-                            if environment.premium.isPurchasing {
-                                ProgressView()
-                            } else {
-                                Image(systemName: "chevron.right")
-                                    .foregroundStyle(InkTheme.Colors.tertiaryText)
-                            }
-                        }
-                        .padding(InkTheme.Spacing.md)
-                        .inkCard()
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(environment.premium.isPurchasing)
-                }
-                #else
-                Text("Ajoutez RevenueCat via SPM et REVENUECAT_API_KEY dans Config.xcconfig.")
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-                #endif
-
-                if let error = environment.premium.lastError {
-                    Text(error)
-                        .font(.footnote)
-                        .foregroundStyle(Color(hex: 0xDC2626))
-                        .multilineTextAlignment(.center)
-                }
-
-                Button(L10n.t("premium.restore")) {
+                Button(L10n.t("premium.restore", language: environment.settings.language)) {
                     Task { await environment.premium.restorePurchases() }
                 }
                 .tint(InkTheme.Colors.accent)
             }
             .padding(InkTheme.Spacing.lg)
+            .frame(maxWidth: .infinity)
         }
         .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
-        .navigationTitle(L10n.t("premium.title"))
-        .task {
-            await environment.premium.loadOfferings()
-            await environment.premium.refreshTier()
+    }
+
+    /// Dev/preview fallback: no real key, so monetization is off and everything
+    /// is unlocked. Keep the wiring hint visible for whoever sets RevenueCat up.
+    private var notConfigured: some View {
+        ScrollView {
+            VStack(spacing: InkTheme.Spacing.lg) {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 56))
+                    .foregroundStyle(InkTheme.Colors.accent)
+                    .accessibilityHidden(true)
+                Text(L10n.t("premium.title", language: environment.settings.language))
+                    .font(.title.bold())
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                Text(L10n.t("premium.pitch", language: environment.settings.language))
+                    .multilineTextAlignment(.center)
+                    .font(.body)
+                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
+
+                featureRow(L10n.t("premium.feature_unlimited_scans", language: environment.settings.language), "camera.fill")
+                featureRow(L10n.t("premium.feature_voice", language: environment.settings.language), "speaker.wave.2.fill")
+                featureRow(L10n.t("premium.feature_family", language: environment.settings.language), "person.2.fill")
+
+                Text("Configurez RevenueCat (REVENUECAT_API_KEY `appl_…` + une Offering avec Paywall) pour activer l'écran d'achat.")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(InkTheme.Colors.tertiaryText)
+            }
+            .padding(InkTheme.Spacing.lg)
+            .frame(maxWidth: .infinity)
         }
+        .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
     }
 
     private var tierLabel: String {
+        let lang = environment.settings.language
         switch environment.premium.tier {
-        case .free: "Gratuit"
-        case .essential: "Essentiel"
-        case .family: "Famille"
+        case .free: return L10n.t("plan.free", language: lang)
+        case .essential: return L10n.t("plan.essential", language: lang)
+        case .family: return L10n.t("plan.family", language: lang)
         }
     }
 
     private func featureRow(_ text: String, _ symbol: String) -> some View {
         HStack(spacing: InkTheme.Spacing.md) {
             Image(systemName: symbol)
-                .font(.system(size: 20))
+                .font(.title3)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .frame(width: 32)
+                .accessibilityHidden(true)
             Text(text)
-                .font(.system(size: 17))
+                .font(.body)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             Spacer()
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(InkTheme.Colors.accent)
+                .accessibilityHidden(true)
         }
         .padding(InkTheme.Spacing.md)
         .inkCard()

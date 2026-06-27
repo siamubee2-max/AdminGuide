@@ -1,6 +1,6 @@
-Première version App Store de MonAdmin (design L99, iOS 26) :
-• Scanner et analyse IA de vos courriers administratifs
-• Explications simples, niveaux d’urgence et actions recommandées
+Nouveautés AdminGuide (iOS 26) :
+• Analyse possible directement sur votre iPhone — vos courriers restent privés
+• Siri & Raccourcis : « Analyse un courrier », « Lis mon dernier document »
+• Accessibilité renforcée : les textes s’adaptent à la taille « Plus grand texte » d’iOS
+• Scanner et analyse IA : explications simples, niveaux d’urgence, actions recommandées
 • Mode vocal, historique, partage famille (abonnement Famille)
-• Interface accessible : grands textes, contrastes, Liquid Glass
-• Français, anglais et espagnol

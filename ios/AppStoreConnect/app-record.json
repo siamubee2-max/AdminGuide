@@ -1,5 +1,5 @@
 {
-  "appName": "MonAdmin",
+  "appName": "AdminGuide",
   "designSystem": "L99",
   "bundleId": "com.adminguide.monadmin",
   "sku": "monadmin-l99-ios",
@@ -9,7 +9,7 @@
   "marketingVersion": "1.0.0",
   "buildVersion": "1",
   "developerName": "Christophe G. Weber",
-  "supportEmail": "contact@adminguide.app",
+  "supportEmail": "contact@inferencevision.store",
   "copyright": "© 2026 Christophe G. Weber",
   "primaryCategory": "PRODUCTIVITY",
   "secondaryCategory": "LIFESTYLE",

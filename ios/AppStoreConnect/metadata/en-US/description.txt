@@ -1,31 +1,32 @@
-MonAdmin is an AI administrative assistant built for older adults and family caregivers. Take a photo of a letter or bill (health insurance, tax, utility, bank…)—AI reads it, explains it in plain language, and tells you what to do next, with clear urgency colors.
+AdminGuide is the AI assistant for older adults and caregivers. Photograph any letter — insurance, tax, Medicare, utility, bank — and AI reads it instantly, explains it in plain language, and tells you exactly what to do. Urgency is color-coded: green, orange, or red.
 
-WHY MONADMIN?
-• No jargon: every document becomes a simple explanation and a concrete action.
-• L99 interface: large text, tall buttons, strong contrast, three-tab navigation—designed for accessibility.
-• Liquid Glass on iOS 26: modern, calm, easy to read.
-• Voice mode: “Scan a letter”, “Read my last letter”—no complex gestures.
-• Family sharing for caregivers (Family plan).
+WHY ADMINGUIDE?
+• No jargon: every document becomes a simple explanation and one clear next step.
+• Senior-friendly: large text, tall buttons, high contrast, three-tab navigation — built for accessibility.
+• Privacy-first: on iPhone with iOS 26, AI analysis can happen on-device. Stored documents are encrypted and isolated to your account.
+• Voice & Siri: "Scan a letter", "Read my last document" — no complex gestures.
+• Family sharing: caregivers stay informed about important letters (Family plan).
 
 FEATURES
 • Scanner: camera or photo library import.
-• AI analysis: document type, sender, deadlines, amounts, recommendations.
-• Documents library with categories.
-• Dashboard and action history.
-• Settings: profile, text size, dark mode, high contrast.
-• Languages: French, English, Spanish.
+• AI analysis: document type, sender, deadlines, amounts, next-action recommendation.
+• Documents library organized by category (health, tax, energy, insurance…).
+• Action history dashboard.
+• Accessibility: Dynamic Type, dark mode, high-contrast mode, VoiceOver support.
+• 6 languages: French, English, Spanish, German, Italian, Portuguese.
 
 PLANS
 • Free: try with usage limits.
-• Essential: unlimited scans, full analysis, voice readout, unlimited history.
-• Family: everything in Essential plus sharing for up to 5 relatives, caregiver alerts, PDF export.
+• Essential: unlimited scans, full AI analysis, voice readout, unlimited history.
+• Family: everything in Essential + sharing for up to 5 people, caregiver alerts, PDF export.
 
 PRIVACY
-Your documents are processed securely in transit. See our in-app and web privacy policy.
+Your documents are processed with encrypted connections. On recent iPhone (iOS 26), analysis can happen entirely on-device. See our privacy policy in-app or at inferencevision.store.
 
 ——
-Auto-renewable subscriptions (Essential / Family, monthly or annual). Payment charged to your Apple ID. Renews unless canceled at least 24 hours before period end. Manage in Settings > [your name] > Subscriptions. Privacy: https://adminguide.app/legal/privacy-policy.html — Terms: https://adminguide.app/legal/terms-of-use.html
+Auto-renewable subscriptions (Essential / Family, monthly or annual). Payment charged to your Apple ID at confirmation. Renews automatically unless canceled at least 24 hours before the period ends. Manage or cancel in Settings > [your name] > Subscriptions.
+Privacy policy: https://inferencevision.store/confidentialite.html — Terms of use: https://inferencevision.store/cgu.html
 
-MonAdmin is not legal, medical, or tax advice. When in doubt, contact the issuing organization or a qualified professional.
+AdminGuide is not legal, medical, or tax advice. When uncertain about an official letter, contact the issuing organization or a qualified professional.
 
-Support: contact@adminguide.app
+Support: contact@inferencevision.store

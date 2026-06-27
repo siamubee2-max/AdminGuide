@@ -14,12 +14,12 @@ struct VocalView: View {
     var body: some View {
         VStack(spacing: InkTheme.Spacing.lg) {
             Text(L10n.t("voice.title", language: environment.settings.language))
-                .font(.system(size: 28, weight: .bold))
+                .appFont(28, weight: .bold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
 
             Text(response.isEmpty ? "Appuyez sur le micro et parlez." : response)
                 .multilineTextAlignment(.center)
-                .font(.system(size: 20))
+                .appFont(20)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 .padding(InkTheme.Spacing.lg)
                 .frame(maxWidth: .infinity)
@@ -35,11 +35,11 @@ struct VocalView: View {
                 Task { await toggleListening() }
             } label: {
                 Image(systemName: isListening ? "stop.circle.fill" : "mic.circle.fill")
-                    .font(.system(size: 80))
+                    .appFont(80)
                     .foregroundStyle(isListening ? Color(hex: 0xDC2626) : InkTheme.Colors.accent)
             }
             .frame(minWidth: 88, minHeight: 88)
-            .accessibilityLabel(isListening ? "Arrêter" : "Parler")
+            .accessibilityLabel(isListening ? L10n.t("voice.stop", language: environment.settings.language) : L10n.t("voice.speak", language: environment.settings.language))
         }
         .padding(InkTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -69,7 +69,7 @@ struct VocalView: View {
 
     private func toggleListening() async {
         guard speechAuth else {
-            response = "Autorisez la reconnaissance vocale dans Réglages."
+            response = L10n.t("voice.permission", language: environment.settings.language)
             return
         }
         if isListening {
@@ -80,21 +80,21 @@ struct VocalView: View {
         }
         isListening = true
         transcript = ""
-        response = "Écoute en cours…"
+        response = L10n.t("voice.listening", language: environment.settings.language)
         do {
             try speechRecognizer.start { partial in
                 transcript = partial
             }
         } catch {
             isListening = false
-            response = "Reconnaissance vocale indisponible sur cet appareil."
+            response = L10n.t("voice.unavailable", language: environment.settings.language)
         }
     }
 
     private func processTranscript() {
         let trimmed = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            response = "Je n'ai rien entendu. Réessayez."
+            response = L10n.t("voice.nothing_heard", language: environment.settings.language)
             return
         }
         let result = AIService.shared.processVoiceCommand(

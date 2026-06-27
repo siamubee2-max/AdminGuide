@@ -1,4 +1,4 @@
-# App Store Connect — MonAdmin L99 (iOS 26)
+# App Store Connect — AdminGuide L99 (iOS 26)
 
 Dossier prêt à copier-coller dans [App Store Connect](https://appstoreconnect.apple.com) pour l’app native **`com.adminguide.monadmin`**.
 
@@ -6,7 +6,7 @@ Dossier prêt à copier-coller dans [App Store Connect](https://appstoreconnect.
 
 | Champ | Valeur |
 |-------|--------|
-| Nom | MonAdmin |
+| Nom | AdminGuide |
 | Bundle ID | `com.adminguide.monadmin` |
 | SKU | `monadmin-l99-ios` |
 | Langue principale | Français (France) |
@@ -35,7 +35,7 @@ Dossier prêt à copier-coller dans [App Store Connect](https://appstoreconnect.
 Répéter la localisation **anglais (États-Unis)** avec les fichiers `metadata/en-US/*`.
 
 ### 3. Abonnements (Achats intégrés)
-Créer le groupe **MonAdmin Premium**, puis 4 abonnements auto-renouvelables :
+Créer le groupe **AdminGuide Premium**, puis 4 abonnements auto-renouvelables :
 
 | Product ID | RevenueCat package |
 |------------|-------------------|
@@ -66,12 +66,12 @@ Réponses : `age-rating/questionnaire.md`.
 
 ## Hébergement légal (obligatoire avant review)
 
-Publier sur le web (ex. `https://adminguide.app`) :
+Publier sur le web (ex. `https://inferencevision.store`) :
 
 ```
 /legal/privacy-policy.html  ← legal/privacy-policy.html
 /legal/terms-of-use.html    ← legal/terms-of-use.html
-/support                    ← page contact (email contact@adminguide.app)
+/support                    ← page contact (email contact@inferencevision.store)
 ```
 
 Sans site live, Apple peut rejeter les URLs de confidentialité.

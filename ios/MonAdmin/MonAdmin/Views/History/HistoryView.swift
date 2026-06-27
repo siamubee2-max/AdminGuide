@@ -7,15 +7,15 @@ struct HistoryView: View {
     var body: some View {
         List {
             if environment.history.actions.isEmpty {
-                ContentUnavailableView("Aucune action", systemImage: "clock")
+                ContentUnavailableView(L10n.t("history.empty", language: environment.settings.language), systemImage: "clock")
             } else {
                 ForEach(environment.history.actions) { action in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(action.title)
-                            .font(.system(size: 17, weight: .semibold, design: .rounded))
+                            .appFont(17, weight: .semibold, design: .rounded)
                         if let description = action.description {
                             Text(description)
-                                .font(.system(size: 15))
+                                .appFont(15)
                                 .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                         }
                         Text(relativeDate(action.timestamp))
@@ -26,10 +26,10 @@ struct HistoryView: View {
                 }
             }
         }
-        .navigationTitle(L10n.t("history.title"))
+        .navigationTitle(L10n.t("history.title", language: environment.settings.language))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Effacer", role: .destructive) {
+                Button(L10n.t("history.clear", language: environment.settings.language), role: .destructive) {
                     Task { await environment.history.clear() }
                 }
             }
