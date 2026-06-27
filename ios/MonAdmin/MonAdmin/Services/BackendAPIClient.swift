@@ -22,7 +22,19 @@ enum BackendAPIClient {
         if let appKey {
             request.setValue(appKey, forHTTPHeaderField: "X-App-Key")
         }
-        request.httpBody = try JSONEncoder().encode(body)
+        let bodyData = try JSONEncoder().encode(body)
+        request.httpBody = bodyData
+
+        // App Attest: prove this is a genuine app instance on real hardware.
+        // No-op on Simulator / unsupported devices, so existing behaviour and
+        // unit tests are unaffected; the server decides if it is mandatory.
+        let attestHeaders = await AppAttestService.shared.headers(
+            for: bodyData, baseURL: base, appKey: appKey, session: session
+        )
+        for (field, value) in attestHeaders {
+            request.setValue(value, forHTTPHeaderField: field)
+        }
+
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
         guard (200 ..< 300).contains(http.statusCode) else {
