@@ -76,14 +76,22 @@ else
   echo "📦  Deploying AdminGuide web → inferencevision.store …"
 fi
 
+# lftp embeds user:pass in the URLs it logs; mask them in our output. pipefail
+# (set at the top) keeps an lftp failure from being hidden by the sed exit code.
+{
 lftp -u "$FTP_USER","$FTP_PASS" "$FTP_HOST" <<EOF
 set ftp:ssl-allow yes
 set ssl:verify-certificate yes
+# Hostinger exposes only an IP for FTP, with a wildcard *.hstgr.io certificate,
+# so the hostname can never match. Keep CA-chain validation (rejects self-signed
+# / invalid certs) but skip the hostname check, which is impossible by IP here.
+set ssl:check-hostname no
 set net:timeout 30
 set cmd:fail-exit yes
 mirror ${MIRROR_OPTS[*]} "$SCRIPT_DIR/" "$REMOTE_DIR/"
 bye
 EOF
+} 2>&1 | sed -E 's#(ftps?)://[^@ ]*@#\1://***:***@#g'
 
 if [[ $DRY_RUN -eq 1 ]]; then
   echo "✅  Dry run complete (nothing transferred)."
