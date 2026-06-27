@@ -43,19 +43,19 @@ struct HomeView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t(greetingKey, language: lang))
-                    .font(.system(size: 26, weight: .semibold))
+                    .appFont(26, weight: .semibold)
                     .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
                 Text("\(environment.settings.profile.prenom) !")
-                    .font(.system(size: 32, weight: .bold))
+                    .appFont(32, weight: .bold)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Text(L10n.t("home.subtitle", language: lang))
-                    .font(.system(size: 16))
+                    .appFont(16)
                     .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
             }
             Spacer()
             Button { environment.router.present(.settings) } label: {
                 Image(systemName: environment.settings.profile.avatarSymbol)
-                    .font(.system(size: 34))
+                    .appFont(34)
                     .foregroundStyle(InkTheme.Colors.accent)
                     .frame(width: 64, height: 64)
                     .background(InkTheme.Colors.accentTint, in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
@@ -72,7 +72,7 @@ struct HomeView: View {
         return Button { environment.router.present(.dashboard) } label: {
             HStack(spacing: InkTheme.Spacing.md) {
                 Image(systemName: urgent > 0 ? "exclamationmark.triangle.fill" : "tray.full.fill")
-                    .font(.system(size: 22))
+                    .appFont(22)
                     .foregroundStyle(urgent > 0 ? Color(hex: 0xD97706) : InkTheme.Colors.accent)
                     .frame(width: 46, height: 46)
                     .background(
@@ -81,17 +81,17 @@ struct HomeView: View {
                     )
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(pending) courrier\(pending > 1 ? "s" : "")")
-                        .font(.system(size: 17, weight: .semibold))
+                        .appFont(17, weight: .semibold)
                         .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     if urgent > 0 {
                         Text("\(urgent) urgent\(urgent > 1 ? "s" : "")")
-                            .font(.system(size: 14))
+                            .appFont(14)
                             .foregroundStyle(Color(hex: 0xDC2626))
                     }
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 18, weight: .semibold))
+                    .appFont(18, weight: .semibold)
                     .foregroundStyle(InkTheme.Colors.tertiaryText)
             }
             .padding(InkTheme.Spacing.md)
@@ -111,20 +111,20 @@ struct HomeView: View {
         } label: {
             HStack(spacing: InkTheme.Spacing.md) {
                 Image(systemName: "camera.fill")
-                    .font(.system(size: 26))
+                    .appFont(26)
                     .foregroundStyle(InkTheme.Colors.paper(colorScheme))
                     .frame(width: 54, height: 54)
                     .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.t("home.scan", language: lang))
-                        .font(.system(size: 19, weight: .semibold))
+                        .appFont(19, weight: .semibold)
                     Text(L10n.t("home.scan_sub", language: lang))
-                        .font(.system(size: 14))
+                        .appFont(14)
                         .opacity(0.7)
                 }
                 Spacer()
                 Image(systemName: "arrow.right")
-                    .font(.system(size: 18, weight: .semibold))
+                    .appFont(18, weight: .semibold)
             }
             .foregroundStyle(InkTheme.Colors.paper(colorScheme))
             .padding(InkTheme.Spacing.lg)
@@ -140,7 +140,7 @@ struct HomeView: View {
     private var quickActions: some View {
         VStack(alignment: .leading, spacing: InkTheme.Spacing.md) {
             Text(L10n.t("home.quick", language: lang))
-                .font(.system(size: 18, weight: .semibold))
+                .appFont(18, weight: .semibold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             quickRow(symbol: "mic.fill", title: L10n.t("home.voice", language: lang)) {
                 environment.router.present(.vocal)
@@ -165,16 +165,16 @@ struct HomeView: View {
         Button(action: action) {
             HStack(spacing: InkTheme.Spacing.md) {
                 Image(systemName: symbol)
-                    .font(.system(size: 20))
+                    .appFont(20)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     .frame(width: 44, height: 44)
                     .background(InkTheme.Colors.tile(colorScheme), in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous))
                 Text(title)
-                    .font(.system(size: 17, weight: .medium))
+                    .appFont(17, weight: .medium)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 18, weight: .semibold))
+                    .appFont(18, weight: .semibold)
                     .foregroundStyle(InkTheme.Colors.tertiaryText)
             }
             .padding(InkTheme.Spacing.md)

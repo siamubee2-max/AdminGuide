@@ -6,6 +6,10 @@ const aiRouter = new Hono();
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
+// Abort upstream AI calls that hang, so a stalled provider can't pile up
+// open connections and exhaust the runtime (outbound DoS guard).
+const AI_FETCH_TIMEOUT_MS = 30_000;
+
 // ─── System Prompts ─────────────────────────────────────────────────────────
 
 const SYSTEM_PROMPT_ANALYSE_FR = `Tu es AdminGuide, un assistant administratif bienveillant.
@@ -146,6 +150,13 @@ Respond in JSON with this structure:
 
 aiRouter.post("/analyze", async (c) => {
   try {
+    // Reject oversized payloads before parsing them into memory (DoS guard).
+    // Allow a little headroom over the 5MB base64 cap for the JSON envelope.
+    const declaredSize = Number(c.req.header("content-length") ?? 0);
+    if (declaredSize > 6 * 1024 * 1024) {
+      return c.json({ error: "Image too large. Maximum 5MB." }, 413);
+    }
+
     const body = await c.req.json();
     const { imageBase64, language = "fr" } = body;
 
@@ -218,6 +229,7 @@ Write an appropriate response letter.`;
     if (ANTHROPIC_API_KEY) {
       const response = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
+        signal: AbortSignal.timeout(AI_FETCH_TIMEOUT_MS),
         headers: {
           "Content-Type": "application/json",
           "x-api-key": ANTHROPIC_API_KEY,
@@ -256,6 +268,12 @@ Write an appropriate response letter.`;
 
 aiRouter.post("/speech-to-text", async (c) => {
   try {
+    // Reject oversized payloads before parsing them into memory (DoS guard).
+    const declaredSize = Number(c.req.header("content-length") ?? 0);
+    if (declaredSize > 11 * 1024 * 1024) {
+      return c.json({ error: "Audio too large. Maximum 10MB." }, 413);
+    }
+
     const body = await c.req.json();
     const { audioBase64, language = "fr" } = body;
 
@@ -286,6 +304,7 @@ aiRouter.post("/speech-to-text", async (c) => {
       "https://api.openai.com/v1/audio/transcriptions",
       {
         method: "POST",
+        signal: AbortSignal.timeout(AI_FETCH_TIMEOUT_MS),
         headers: {
           Authorization: `Bearer ${OPENAI_API_KEY}`,
         },
@@ -324,6 +343,7 @@ aiRouter.post("/text-to-speech", async (c) => {
 
     const response = await fetch("https://api.openai.com/v1/audio/speech", {
       method: "POST",
+      signal: AbortSignal.timeout(AI_FETCH_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${OPENAI_API_KEY}`,
@@ -365,6 +385,7 @@ async function analyzeWithClaude(
 
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
+    signal: AbortSignal.timeout(AI_FETCH_TIMEOUT_MS),
     headers: {
       "Content-Type": "application/json",
       "x-api-key": ANTHROPIC_API_KEY!,
@@ -422,6 +443,7 @@ async function analyzeWithOpenAI(
 
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
+    signal: AbortSignal.timeout(AI_FETCH_TIMEOUT_MS),
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${OPENAI_API_KEY}`,

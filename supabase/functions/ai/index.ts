@@ -9,25 +9,82 @@
 //
 // Auth: X-App-Key header must match the APP_API_KEY secret (same contract as
 // the mobile app). Deploy with verify_jwt = false so the gateway lets the
-// X-App-Key request through to this code.
+// X-App-Key request through to this code. The function FAILS CLOSED: if
+// APP_API_KEY is not set, every request is rejected with 503.
 
 import { decodeBase64, encodeBase64 } from "jsr:@std/encoding@1/base64";
+import { getChallenge, verifyAssertion, verifyAttestation } from "./appAttest.ts";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
 const APP_API_KEY = Deno.env.get("APP_API_KEY");
+// App Attest enforcement. Default OFF (monitor mode): assertions are verified and
+// failures logged, but requests still proceed. Flip to "true" ONLY after a real
+// device is observed passing verification in the logs — otherwise every client
+// without a valid assertion is locked out.
+const APP_ATTEST_ENFORCE = (Deno.env.get("APP_ATTEST_ENFORCE") ?? "").toLowerCase() === "true";
 
-const CORS_HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-app-key, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+// CORS: native iOS clients send no Origin and are unaffected. Browsers are
+// restricted to an explicit allowlist (comma-separated ALLOWED_ORIGINS env var).
+// No wildcard — this endpoint bills paid AI providers and must not be invocable
+// from arbitrary web origins.
+const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+// Reject bodies larger than this before parsing (DoS guard). Generous enough for
+// a 10 MB base64 audio payload plus JSON overhead.
+const MAX_BODY_BYTES = 15 * 1024 * 1024;
+// Hard cap on text-to-speech input (OpenAI tts-1 itself caps at 4096 chars).
+const MAX_TTS_CHARS = 4096;
+// Upstream AI calls must be bounded: a hung provider socket would otherwise keep
+// this function (and its provider billing) alive indefinitely. 60s covers a slow
+// vision/chat completion while still cutting off a stuck connection.
+const AI_TIMEOUT_MS = 60_000;
+
+// All calls to paid AI providers go through here so every one is time-bounded.
+function aiFetch(url: string, init: RequestInit): Promise<Response> {
+  return fetch(url, { ...init, signal: AbortSignal.timeout(AI_TIMEOUT_MS) });
+}
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-app-key, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    Vary: "Origin",
+  };
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", ...CORS_HEADERS },
+    headers: { "Content-Type": "application/json" },
   });
+}
+
+function withCors(res: Response, cors: Record<string, string>): Response {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+  return new Response(res.body, { status: res.status, headers });
+}
+
+// Constant-time secret comparison via SHA-256 digests (avoids length & timing leaks).
+async function secretsMatch(provided: string, expected: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(provided)),
+    crypto.subtle.digest("SHA-256", enc.encode(expected)),
+  ]);
+  const av = new Uint8Array(a);
+  const bv = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < av.length; i++) diff |= av[i] ^ bv[i];
+  return diff === 0;
 }
 
 // ─── System Prompts ─────────────────────────────────────────────────────────
@@ -41,6 +98,18 @@ const LANG_NAMES: Record<string, string> = {
   it: "Italian",
   pt: "Portuguese",
   ja: "Japanese",
+};
+
+// Well-known issuing bodies per market, used only as examples to steer the
+// `organisme` field. Mirror of AppLanguage.commonOrganismes on iOS — keep both
+// in sync when adding a locale.
+const COMMON_ORGANISMES: Record<string, string> = {
+  fr: "CPAM, Ameli, CAF, Impôts/DGFIP, URSSAF, France Travail, EDF, Engie",
+  en: "HMRC, NHS, DWP, Council Tax, DVLA, TV Licensing, British Gas",
+  es: "Seguridad Social, Agencia Tributaria (Hacienda), DGT, INSS, Iberdrola, Endesa",
+  de: "Finanzamt, Krankenkasse (AOK/TK), Deutsche Rentenversicherung, Bundesagentur für Arbeit, Rundfunkbeitrag, E.ON",
+  it: "Agenzia delle Entrate, INPS, ASL, INAIL, Enel",
+  pt: "Segurança Social, Autoridade Tributária (Finanças), SNS, ADSE, EDP",
 };
 
 const SYSTEM_PROMPT_ANALYSE_FR = `Tu es AdminGuide, un assistant administratif bienveillant.
@@ -88,6 +157,7 @@ function getSystemPromptAnalyse(language: string): string {
   if (language === "fr") return SYSTEM_PROMPT_ANALYSE_FR;
 
   const langName = LANG_NAMES[language] ?? "English";
+  const orgExamples = COMMON_ORGANISMES[language] ?? COMMON_ORGANISMES.en;
 
   return `You are AdminGuide, a friendly administrative assistant.
 You analyze administrative documents and explain them simply.
@@ -104,7 +174,7 @@ Important rules:
 Respond ONLY in valid JSON with this exact structure:
 {
   "type": "Invoice|Letter|Summons|Certificate|Information|Statement|Contract|Tax Notice|Formal Notice|Other",
-  "organisme": "Name of the organization",
+  "organisme": "Name of the issuing organization (common ones in this market: ${orgExamples})",
   "titre": "Short title of the document in ${langName}",
   "categorie": "sante|energie|pension|banque|impots|assurance|juridique|medical|tous",
   "urgence": "vert|orange|rouge",
@@ -221,7 +291,7 @@ User information:
 Write an appropriate response letter.`;
 
   if (ANTHROPIC_API_KEY) {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await aiFetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -269,7 +339,7 @@ async function handleSpeechToText(body: any): Promise<Response> {
   formData.append("model", "whisper-1");
   formData.append("language", language);
 
-  const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+  const response = await aiFetch("https://api.openai.com/v1/audio/transcriptions", {
     method: "POST",
     headers: { Authorization: `Bearer ${OPENAI_API_KEY}` },
     body: formData,
@@ -287,11 +357,14 @@ async function handleSpeechToText(body: any): Promise<Response> {
 async function handleTextToSpeech(body: any): Promise<Response> {
   const { text, language: _language = "fr" } = body;
   if (!text) return json({ error: "text is required" }, 400);
+  if (typeof text !== "string" || text.length > MAX_TTS_CHARS) {
+    return json({ error: `text must be a string under ${MAX_TTS_CHARS} characters` }, 413);
+  }
   if (!OPENAI_API_KEY) {
     return json({ error: "Text-to-speech service not configured" }, 503);
   }
 
-  const response = await fetch("https://api.openai.com/v1/audio/speech", {
+  const response = await aiFetch("https://api.openai.com/v1/audio/speech", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -325,7 +398,7 @@ async function analyzeWithClaude(
       ? "Analyse ce document administratif et fournis les informations demandées. Inclus la transcription complète du texte visible dans le champ contenuBrut."
       : "Analyze this administrative document and provide the requested information. Include the complete transcription of visible text in the contenuBrut field.";
 
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
+  const response = await aiFetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -369,7 +442,7 @@ async function analyzeWithOpenAI(
       ? "Analyse ce document administratif et fournis les informations demandées. Inclus la transcription complète du texte visible dans le champ contenuBrut."
       : "Analyze this administrative document and provide the requested information. Include the complete transcription of visible text in the contenuBrut field.";
 
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+  const response = await aiFetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -403,41 +476,95 @@ async function analyzeWithOpenAI(
 // ─── Entry point ────────────────────────────────────────────────────────────
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const cors = corsHeaders(req.headers.get("Origin"));
 
-  // App-key auth (same contract as the mobile app). If unset, allow (dev).
-  if (APP_API_KEY) {
-    const appKey = req.headers.get("X-App-Key");
-    if (!appKey || appKey !== APP_API_KEY) {
-      return json({ error: "Unauthorized" }, 401);
-    }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return withCors(json({ error: "Method not allowed" }, 405), cors);
+
+  // App-key auth. FAIL CLOSED: a missing APP_API_KEY secret disables the
+  // function rather than leaving the paid AI endpoints open to anyone.
+  if (!APP_API_KEY) {
+    console.error("[AI] APP_API_KEY not configured — refusing all requests");
+    return withCors(json({ error: "Service unavailable" }, 503), cors);
+  }
+  const appKey = req.headers.get("X-App-Key");
+  if (!appKey || !(await secretsMatch(appKey, APP_API_KEY))) {
+    return withCors(json({ error: "Unauthorized" }, 401), cors);
+  }
+
+  // Reject oversized bodies before buffering them into memory (DoS guard).
+  const contentLength = Number(req.headers.get("Content-Length") ?? "0");
+  if (contentLength > MAX_BODY_BYTES) {
+    return withCors(json({ error: "Payload too large" }, 413), cors);
   }
 
   const op = new URL(req.url).pathname.split("/").filter(Boolean).pop();
 
+  // App Attest: issue a one-time challenge for the registration step (no body).
+  if (op === "attest-challenge") {
+    const challenge = await getChallenge();
+    if (!challenge) return withCors(json({ error: "attestation unavailable" }, 503), cors);
+    return withCors(json({ challenge }), cors);
+  }
+
+  // Read the raw body once so App Attest can hash the exact bytes the client signed.
+  const rawBody = await req.text();
   let body: any;
   try {
-    body = await req.json();
+    body = rawBody ? JSON.parse(rawBody) : {};
   } catch {
-    return json({ error: "Invalid JSON body" }, 400);
+    return withCors(json({ error: "Invalid JSON body" }, 400), cors);
+  }
+
+  // App Attest: one-time key registration. Always enforced (its whole purpose).
+  if (op === "attest") {
+    const result = await verifyAttestation(body.keyId, body.attestation, body.challenge)
+      .catch((e) => { console.error("[AppAttest] attest error:", e); return { ok: false, reason: "error" }; });
+    if (!result.ok) {
+      console.warn("[AppAttest] registration rejected:", result.reason);
+      return withCors(json({ error: "attestation rejected" }, 401), cors);
+    }
+    return withCors(json({ ok: true }), cors);
+  }
+
+  // Per-request assertion check. Contained: any error degrades to "not verified",
+  // and in monitor mode (APP_ATTEST_ENFORCE off) the request proceeds regardless.
+  const attestKeyId = req.headers.get("X-Attest-Key-Id");
+  const attestAssertion = req.headers.get("X-Attest-Assertion");
+  const attestTs = req.headers.get("X-Attest-Timestamp");
+  if (attestKeyId && attestAssertion && attestTs) {
+    const verdict = await verifyAssertion(
+      attestKeyId, attestAssertion, attestTs, new TextEncoder().encode(rawBody),
+    ).catch((e) => { console.error("[AppAttest] assert error:", e); return { ok: false, reason: "error" }; });
+    if (!verdict.ok) {
+      console.warn(`[AppAttest] assertion failed (${op}): ${verdict.reason}`);
+      if (APP_ATTEST_ENFORCE) return withCors(json({ error: "attestation required" }, 401), cors);
+    }
+  } else if (APP_ATTEST_ENFORCE) {
+    return withCors(json({ error: "attestation required" }, 401), cors);
   }
 
   try {
+    let res: Response;
     switch (op) {
       case "analyze":
-        return await handleAnalyze(body);
+        res = await handleAnalyze(body);
+        break;
       case "generate-response":
-        return await handleGenerateResponse(body);
+        res = await handleGenerateResponse(body);
+        break;
       case "speech-to-text":
-        return await handleSpeechToText(body);
+        res = await handleSpeechToText(body);
+        break;
       case "text-to-speech":
-        return await handleTextToSpeech(body);
+        res = await handleTextToSpeech(body);
+        break;
       default:
-        return json({ error: `Unknown operation: ${op}` }, 404);
+        res = json({ error: `Unknown operation: ${op}` }, 404);
     }
+    return withCors(res, cors);
   } catch (error) {
     console.error(`[AI] ${op} error:`, error);
-    return json({ error: `${op} failed` }, 500);
+    return withCors(json({ error: `${op} failed` }, 500), cors);
   }
 });

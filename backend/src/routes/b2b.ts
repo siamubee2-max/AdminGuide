@@ -97,6 +97,11 @@ async function updateLeadStatus(
  */
 b2bRouter.post("/contact", async (c) => {
   try {
+    // Reject oversized payloads before parsing (abuse/DoS guard).
+    if (Number(c.req.header("content-length") ?? 0) > 64 * 1024) {
+      return c.json({ error: "Payload too large" }, 413);
+    }
+
     const body = await c.req.json();
     const { structure, name, email, phone, residents, message } = body;
 
@@ -107,6 +112,17 @@ b2bRouter.post("/contact", async (c) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return c.json({ error: "Invalid email format" }, 400);
+    }
+
+    // Bound each field to prevent storage abuse and oversized stored content.
+    const limits: Record<string, number> = {
+      structure: 200, name: 200, email: 320, phone: 40, residents: 40, message: 5000,
+    };
+    for (const [field, value] of Object.entries({ structure, name, email, phone, residents, message })) {
+      const max = limits[field];
+      if (max !== undefined && typeof value === "string" && value.length > max) {
+        return c.json({ error: `Field '${field}' exceeds ${max} characters` }, 400);
+      }
     }
 
     const id = `lead_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -123,13 +139,8 @@ b2bRouter.post("/contact", async (c) => {
       status: "new",
     });
 
-    console.log(`[B2B] New lead received:`, {
-      id: lead.id,
-      structure,
-      name,
-      email,
-      residents,
-    });
+    // Do not log PII (name/email/phone) — log identifiers only.
+    console.log(`[B2B] New lead received:`, { id: lead.id });
 
     return c.json({
       success: true,
@@ -178,8 +189,8 @@ b2bRouter.patch("/leads/:id", async (c) => {
       "converted",
       "lost",
     ];
-    if (status && !validStatuses.includes(status)) {
-      return c.json({ error: "Invalid status" }, 400);
+    if (!status || !validStatuses.includes(status)) {
+      return c.json({ error: "A valid 'status' is required" }, 400);
     }
 
     const lead = await updateLeadStatus(id, status);

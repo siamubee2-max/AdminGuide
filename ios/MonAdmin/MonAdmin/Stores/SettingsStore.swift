@@ -4,7 +4,9 @@ import SwiftUI
 @MainActor
 @Observable
 final class SettingsStore {
-    var language: AppLanguage = .fr
+    var language: AppLanguage = .fr {
+        didSet { L10n.current = language }
+    }
     var profile: UserProfile = .default
     var fontSize: FontSizeSetting = .normal
     var modeSombre = false

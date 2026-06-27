@@ -17,8 +17,12 @@ Les clés suivantes étaient exposées en clair dans `mobile/eas.json` et ont é
 | `EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY` | OpenAI | Utilisation frauduleuse, facturation |
 | `EXPO_PUBLIC_VIBECODE_ELEVENLABS_API_KEY` | ElevenLabs | Utilisation frauduleuse |
 | `EXPO_PUBLIC_VIBECODE_GOOGLE_API_KEY` | Google AI | Utilisation frauduleuse |
-| `EXPO_PUBLIC_VIBECODE_REVENUECAT_APPLE_KEY` | RevenueCat | Manipulation abonnements |
-| `EXPO_PUBLIC_VIBECODE_REVENUECAT_TEST_KEY` | RevenueCat | Manipulation abonnements |
+| `EXPO_PUBLIC_VIBECODE_REVENUECAT_APPLE_KEY` | RevenueCat (Apple) | Manipulation abonnements |
+| `EXPO_PUBLIC_VIBECODE_REVENUECAT_GOOGLE_KEY` | RevenueCat (Google) | Manipulation abonnements |
+| `EXPO_PUBLIC_VIBECODE_REVENUECAT_TEST_KEY` | RevenueCat (Test) | Manipulation abonnements |
+| `EXPO_PUBLIC_VIBECODE_GROK_API_KEY` | xAI (Grok) | Utilisation frauduleuse, facturation |
+
+> **Correctif (revue contradictoire)** : l'inventaire initial listait 6 clés ; l'historique Git de `mobile/.env` en contenait en réalité **9** (ajout de xAI/Grok et de la clé RevenueCat Google). Toutes doivent être révoquées — voir `REVOCATION_CHECKLIST.md`.
 
 ### 1.2 Actions manuelles requises (URGENT)
 
@@ -53,7 +57,9 @@ Mobile App  →  Backend Proxy  →  API externe (Anthropic, OpenAI, etc.)
 | `backend/src/routes/ai.ts` | Proxy AI : analyse de documents, speech-to-text, text-to-speech |
 | `backend/src/middleware/auth.ts` | Middleware d'authentification admin + rate limiting |
 | `backend/src/lib/supabase.ts` | Client Supabase avec fallback en mémoire |
-| `backend/supabase_schema.sql` | Schéma SQL pour b2b_leads, newsletter_subscribers, ai_cache |
+| `backend/supabase_schema.sql` | Schéma SQL pour b2b_leads, newsletter_subscribers, ai_cache¹ |
+
+> ¹ **À noter (revue contradictoire)** : la table `ai_cache` est définie dans le schéma mais n'est référencée **nulle part** dans le code backend — le cache AI n'est pas implémenté. De même, `JWT_SECRET` (section 5) est documenté mais aucun code JWT n'existe. Supprimer ces éléments ou les implémenter pour éviter une fausse impression de complétude.
 | `backend/.env.example` | Template des variables d'environnement requises |
 | `.gitignore` | Protection globale contre les fuites de secrets |
 
@@ -63,7 +69,7 @@ Mobile App  →  Backend Proxy  →  API externe (Anthropic, OpenAI, etc.)
 |---|---|
 | `POST /api/b2b/contact` | Rate limit (5 req/h) |
 | `POST /api/newsletter/subscribe` | Rate limit (10 req/h) |
-| `POST /api/ai/*` | Rate limit (20 req/min) |
+| `POST /api/ai/*` | Clé app (`X-App-Key`) + Rate limit (5 req/min) |
 | `GET /api/b2b/leads` | Admin API Key (Bearer token) |
 | `GET /api/newsletter/subscribers` | Admin API Key (Bearer token) |
 | `GET /api/newsletter/stats` | Admin API Key (Bearer token) |

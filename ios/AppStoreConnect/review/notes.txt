@@ -1,4 +1,4 @@
-MonAdmin (L99) — notes pour l’équipe App Review
+AdminGuide (L99) — notes pour l’équipe App Review
 
 CONTEXTE
 Application d’assistance administrative pour seniors (iOS 26, SwiftUI). L’utilisateur photographie un courrier ; le serveur backend analyse le document via IA et renvoie une explication simplifiée. Pas de compte obligatoire : identification par device_id (Supabase).
@@ -26,4 +26,4 @@ FRANCECONNECT
 • Écran « à venir » — pas de connexion réelle aux services publics dans cette version.
 
 CONTACT
-contact@adminguide.app — Christophe G. Weber
+contact@inferencevision.store — Christophe G. Weber

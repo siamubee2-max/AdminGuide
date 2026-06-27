@@ -1,6 +1,6 @@
 # Questionnaire classification d’âge (App Store Connect)
 
-Réponses recommandées pour **MonAdmin** (assistant administratif, pas de contenu mature).
+Réponses recommandées pour **AdminGuide** (assistant administratif, pas de contenu mature).
 
 | Question | Réponse |
 |----------|---------|

@@ -1,0 +1,36 @@
+default_platform(:ios)
+
+# Uploads the App Store listing (metadata + screenshots) for AdminGuide.
+# Listing only — no binary (skip_binary_upload), no auto-submit. Review in
+# App Store Connect, then submit manually.
+#
+# Auth — create an App Store Connect API key (Users and Access → Integrations →
+# App Store Connect API), download the .p8, then:
+#   export ASC_KEY_ID=XXXXXXXXXX
+#   export ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+#   export ASC_KEY_PATH=/absolute/path/AuthKey_XXXXXXXXXX.p8
+#   bundle exec fastlane ios upload_listing      # (or: fastlane ios upload_listing)
+platform :ios do
+  desc "Upload App Store metadata + screenshots to App Store Connect (no binary, no submit)"
+  lane :upload_listing do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+      in_house: false
+    )
+
+    deliver(
+      app_identifier: "com.adminguide.monadmin",
+      metadata_path: "../ios/AppStoreConnect/metadata",
+      screenshots_path: "../ios/AppStoreConnect/screenshots",
+      skip_binary_upload: true,        # listing only — no IPA / signing needed
+      submit_for_review: false,        # review in ASC before submitting
+      automatic_release: false,
+      run_precheck_before_submit: false,
+      force: false,                    # show the HTML preview to confirm (set true for CI)
+      overwrite_screenshots: true,
+      languages: ["fr-FR", "en-US"]
+    )
+  end
+end

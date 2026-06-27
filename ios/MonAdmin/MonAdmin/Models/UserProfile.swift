@@ -27,11 +27,21 @@ enum FontSizeSetting: String, Codable, CaseIterable {
         }
     }
 
+    /// French default. Prefer `localizedLabel(_:)` for display.
     var label: String {
         switch self {
         case .normal: "Normal"
         case .grand: "Grand"
         case .tresGrand: "Très grand"
+        }
+    }
+
+    /// Localized size label routed through `L10n` (keys `fontsize.<case>`).
+    func localizedLabel(_ language: AppLanguage) -> String {
+        switch self {
+        case .normal: L10n.t("fontsize.normal", language: language)
+        case .grand: L10n.t("fontsize.grand", language: language)
+        case .tresGrand: L10n.t("fontsize.tresGrand", language: language)
         }
     }
 }

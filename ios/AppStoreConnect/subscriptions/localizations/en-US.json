@@ -1,18 +1,18 @@
 {
   "com.adminguide.monadmin.essential.monthly": {
-    "name": "MonAdmin Essential",
+    "name": "AdminGuide Essential",
     "description": "Unlimited scans, full AI analysis, voice readout, unlimited history. Auto-renews monthly."
   },
   "com.adminguide.monadmin.essential.annual": {
-    "name": "MonAdmin Essential (Yearly)",
+    "name": "AdminGuide Essential (Yearly)",
     "description": "Same as Essential, billed yearly (~50% savings vs monthly). Auto-renews annually."
   },
   "com.adminguide.monadmin.family.monthly": {
-    "name": "MonAdmin Family",
+    "name": "AdminGuide Family",
     "description": "Everything in Essential plus sharing for up to 5 relatives, caregiver alerts, PDF export. Monthly."
   },
   "com.adminguide.monadmin.family.annual": {
-    "name": "MonAdmin Family (Yearly)",
+    "name": "AdminGuide Family (Yearly)",
     "description": "Family plan billed once per year. Built for caregivers supporting a loved one."
   }
 }

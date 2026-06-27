@@ -3,12 +3,18 @@ import Foundation
 enum FamilyRole: String, Codable, Sendable, CaseIterable {
     case owner, helper, viewer
 
+    /// French default. Prefer `localizedLabel(_:)` for display.
     var label: String {
         switch self {
         case .owner: "Propriétaire"
         case .helper: "Aidant"
         case .viewer: "Observateur"
         }
+    }
+
+    /// Localized role label routed through `L10n` (keys `role.<rawValue>`).
+    func localizedLabel(_ language: AppLanguage) -> String {
+        L10n.t("role.\(rawValue)", language: language)
     }
 }
 

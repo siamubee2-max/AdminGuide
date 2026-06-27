@@ -5,12 +5,19 @@ enum UrgenceLevel: String, Codable, CaseIterable, Sendable {
     case orange
     case rouge
 
+    /// French default. Used as the stored fallback for `AdminDocument.urgenceLabel`
+    /// and any non-localized call site. Prefer `localizedLabel(_:)` for display.
     var label: String {
         switch self {
         case .vert: "Pas urgent"
         case .orange: "Cette semaine"
         case .rouge: "Urgent"
         }
+    }
+
+    /// Localized badge label routed through `L10n` (keys `urgence.<rawValue>`).
+    func localizedLabel(_ language: AppLanguage) -> String {
+        L10n.t("urgence.\(rawValue)", language: language)
     }
 
     var symbolName: String {
@@ -33,6 +40,7 @@ enum UrgenceLevel: String, Codable, CaseIterable, Sendable {
 enum DocumentCategory: String, Codable, CaseIterable, Sendable {
     case tous, sante, energie, pension, banque, impots, assurance, juridique, medical
 
+    /// French default. Prefer `localizedLabel(_:)` for display.
     var label: String {
         switch self {
         case .tous: "Tous"
@@ -45,6 +53,11 @@ enum DocumentCategory: String, Codable, CaseIterable, Sendable {
         case .juridique: "Juridique"
         case .medical: "Médical"
         }
+    }
+
+    /// Localized filter-chip label routed through `L10n` (keys `category.<rawValue>`).
+    func localizedLabel(_ language: AppLanguage) -> String {
+        L10n.t("category.\(rawValue)", language: language)
     }
 
     var symbolName: String {

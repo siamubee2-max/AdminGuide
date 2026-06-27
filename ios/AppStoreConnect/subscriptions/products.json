@@ -1,8 +1,8 @@
 {
-  "subscriptionGroupReferenceName": "MonAdmin Premium",
+  "subscriptionGroupReferenceName": "AdminGuide Premium",
   "subscriptionGroupDisplayName": {
-    "fr-FR": "MonAdmin Premium",
-    "en-US": "MonAdmin Premium"
+    "fr-FR": "AdminGuide Premium",
+    "en-US": "AdminGuide Premium"
   },
   "entitlements": {
     "premium": "Essentiel — scans illimités, IA complète, lecture vocale",
