@@ -100,4 +100,14 @@ final class UsageStore {
         monthlyResetDate = UserDefaults.standard.string(forKey: "l99.scanMonth") ?? ""
         resetMonthIfNeeded()
     }
+
+    /// Clear the local scan counter after a data deletion (App Store 5.1.1).
+    /// The server counter is bound to the anonymous user, which is itself reset.
+    func reset() {
+        scansThisMonth = 0
+        monthlyResetDate = ""
+        serverRemaining = nil
+        UserDefaults.standard.removeObject(forKey: "l99.scans")
+        UserDefaults.standard.removeObject(forKey: "l99.scanMonth")
+    }
 }

@@ -11,4 +11,14 @@ enum DeviceIdentity {
         UserDefaults.standard.set(newID, forKey: key)
         return newID
     }
+
+    /// Mint a brand-new device identity. Used after a full data deletion so the
+    /// fresh anonymous session is fully unlinked from the erased data (App Store
+    /// Guideline 5.1.1).
+    @discardableResult
+    static func regenerate() -> String {
+        let newID = UUID().uuidString.lowercased()
+        UserDefaults.standard.set(newID, forKey: key)
+        return newID
+    }
 }

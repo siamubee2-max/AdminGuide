@@ -50,6 +50,23 @@ final class SettingsStore {
         Task { await persist() }
     }
 
+    /// Reset profile + preferences to defaults after a data deletion, keeping
+    /// only the chosen language (a UI preference, not personal data).
+    /// (App Store Guideline 5.1.1)
+    func reset() {
+        let keepLanguage = language
+        profile = .default
+        fontSize = .normal
+        modeSombre = false
+        contrasteEleve = false
+        onboardingComplete = false
+        notificationsActives = true
+        vitesseVocale = "normal"
+        volumeVocal = 80
+        language = keepLanguage
+        defaults.removeObject(forKey: localKey)
+    }
+
     private func snapshot() -> SettingsSnapshot {
         SettingsSnapshot(
             language: language,

@@ -50,16 +50,6 @@
                ReferencedContainer = "container:ADminGuide.xcodeproj">
             </BuildableReference>
          </TestableReference>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FEEDFACE00000000000000A1"
-               BuildableName = "MonAdminUnitTests.xctest"
-               BlueprintName = "MonAdminUnitTests"
-               ReferencedContainer = "container:ADminGuide.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

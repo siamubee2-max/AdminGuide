@@ -73,6 +73,14 @@ final class DocumentStore {
         documents.first { $0.id == id }
     }
 
+    /// Wipe all in-memory documents and the on-disk cache (App Store 5.1.1).
+    /// Server rows are deleted separately by `DataResetService`.
+    func reset() {
+        documents = []
+        lastSyncError = nil
+        try? FileManager.default.removeItem(at: cacheURL())
+    }
+
     /// Données d’exemple pour captures simulateur / tests UI.
     func useSampleDocumentsIfEmpty(language: AppLanguage = .fr) {
         guard documents.isEmpty else { return }

@@ -2,10 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- App Attest. Value is supplied by the APP_ATTEST_ENVIRONMENT build setting
-	     (development for Debug, production for Release/TestFlight/App Store) so the
-	     same entitlements file works in every configuration. -->
-	<key>com.apple.developer.devicecheck.appattest-environment</key>
-	<string>$(APP_ATTEST_ENVIRONMENT)</string>
+	<!-- App Attest ships monitor-only (server APP_ATTEST_ENFORCE off) and the
+	     App Store App ID (com.vibecode.monadminai.joqnph) doesn't carry the App
+	     Attest capability, so the entitlement is omitted for this release. The
+	     client (AppAttestService) fails open to X-App-Key auth — no behaviour
+	     change. Re-add com.apple.developer.devicecheck.appattest-environment when
+	     activating App Attest per supabase/functions/ai/APP_ATTEST_ROLLOUT.md. -->
 </dict>
 </plist>

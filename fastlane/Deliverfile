@@ -1,0 +1,12 @@
+# Config deliver (métadonnées ASO/SEO). Auth via clé API ASC (api_key_path).
+api_key_path "/private/tmp/claude-501/-Volumes-EVO-rork-barkly-629/5e824244-7810-4191-bc77-6d5c1cf9c426/scratchpad/asc_key.json"
+app_identifier "com.vibecode.monadminai.joqnph"
+metadata_path "/Volumes/EVO/AdminGuide/ios/AppStoreConnect/metadata"
+screenshots_path "/Volumes/EVO/AdminGuide/ios/AppStoreConnect/screenshots"
+languages ["fr-FR", "en-US"]
+skip_binary_upload true
+submit_for_review false
+automatic_release false
+run_precheck_before_submit false
+force true
+overwrite_screenshots true

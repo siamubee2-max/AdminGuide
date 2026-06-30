@@ -60,6 +60,19 @@ actor SupabaseAuth {
         return try await renew(forced: true)
     }
 
+    /// Forget the current anonymous session so the next request mints a brand-new
+    /// anonymous user. Used after a full data deletion (App Store Guideline 5.1.1)
+    /// to sever any link to the erased account.
+    func resetSession() {
+        accessToken = nil
+        refreshToken = nil
+        expiresAt = 0
+        inFlight = nil
+        store.removeObject(forKey: accessKey)
+        store.removeObject(forKey: refreshKey)
+        store.removeObject(forKey: expiryKey)
+    }
+
     // MARK: - Internal
 
     private func renew(forced: Bool) async throws -> String {

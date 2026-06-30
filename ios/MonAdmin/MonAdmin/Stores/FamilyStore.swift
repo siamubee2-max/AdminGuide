@@ -31,6 +31,15 @@ final class FamilyStore {
         Task { try? await SupabaseRESTClient.shared.deleteFamilyMember(id: id) }
     }
 
+    /// Wipe all in-memory family members + shares and their local storage
+    /// (App Store 5.1.1). Server rows are deleted separately by `DataResetService`.
+    func reset() {
+        members = []
+        documentShares = [:]
+        UserDefaults.standard.removeObject(forKey: "l99.family")
+        UserDefaults.standard.removeObject(forKey: "l99.shares")
+    }
+
     func shareDocument(_ documentID: Int64, documentTitle: String, with memberIDs: [String], message: String? = nil) {
         let shared = SharedDocument(
             documentID: documentID,

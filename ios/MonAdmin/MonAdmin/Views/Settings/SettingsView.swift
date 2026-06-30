@@ -4,6 +4,10 @@ struct SettingsView: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.dismiss) private var dismiss
 
+    @State private var showDeleteConfirm = false
+    @State private var isDeleting = false
+    @State private var deleteDoneMessage: String?
+
     var body: some View {
         @Bindable var settings = environment.settings
         Form {
@@ -42,9 +46,36 @@ struct SettingsView: View {
                     dismiss()
                 }
             }
+            Section(L10n.t("settings.data_section", language: settings.language)) {
+                if let deleteDoneMessage {
+                    Label(deleteDoneMessage, systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                } else if isDeleting {
+                    HStack(spacing: 12) {
+                        ProgressView()
+                        Text(L10n.t("settings.delete_data", language: settings.language))
+                    }
+                } else {
+                    Button(L10n.t("settings.delete_data", language: settings.language), role: .destructive) {
+                        showDeleteConfirm = true
+                    }
+                }
+            }
         }
         .navigationTitle(L10n.t("settings.title", language: environment.settings.language))
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(
+            L10n.t("settings.delete_data_title", language: environment.settings.language),
+            isPresented: $showDeleteConfirm,
+            titleVisibility: .visible
+        ) {
+            Button(L10n.t("settings.delete_data_confirm", language: environment.settings.language), role: .destructive) {
+                deleteAllData()
+            }
+            Button(L10n.t("common.cancel", language: environment.settings.language), role: .cancel) {}
+        } message: {
+            Text(L10n.t("settings.delete_data_msg", language: environment.settings.language))
+        }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(L10n.t("common.ok", language: environment.settings.language)) {
@@ -52,6 +83,17 @@ struct SettingsView: View {
                     dismiss()
                 }
             }
+        }
+    }
+
+    /// Erase all user data (server + device) and start a fresh anonymous session.
+    /// (App Store Guideline 5.1.1)
+    private func deleteAllData() {
+        isDeleting = true
+        Task {
+            await DataResetService.eraseAllData(environment: environment)
+            isDeleting = false
+            deleteDoneMessage = L10n.t("settings.delete_data_done", language: environment.settings.language)
         }
     }
 }

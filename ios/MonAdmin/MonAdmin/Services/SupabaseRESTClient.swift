@@ -124,6 +124,27 @@ actor SupabaseRESTClient {
         try await post(table: "settings", body: [row], prefer: "resolution=merge-duplicates")
     }
 
+    // MARK: - Account / data deletion (App Store Guideline 5.1.1)
+
+    /// Permanently delete every row this device owns across all user tables
+    /// (letters, history, family contacts, profile/settings). Scoped by
+    /// `device_id` so RLS only ever touches this user's data. Best-effort per
+    /// table: a failure on one table still attempts the others, and the final
+    /// error (if any) is rethrown so the caller can surface it.
+    func deleteAllUserData() async throws {
+        guard isEnabled else { return }
+        let scope = "device_id=eq.\(encoded(DeviceIdentity.id()))"
+        var lastError: Error?
+        for table in ["documents", "history_actions", "family_members", "settings"] {
+            do {
+                try await delete(table: table, query: scope)
+            } catch {
+                lastError = error
+            }
+        }
+        if let lastError { throw lastError }
+    }
+
     // MARK: - Usage (server-authoritative free-tier scans)
 
     /// Atomically consume one free-tier scan server-side. Returns the remaining

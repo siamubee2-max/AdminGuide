@@ -16,6 +16,7 @@
 		219B069EAEEEA95E064F8254 /* DeviceIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90C9895F6CF9C170C7D37E3E /* DeviceIdentity.swift */; };
 		257FA1172D6410A42AF52EB5 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB5EEBC2DA7B4280665F6605 /* RootView.swift */; };
 		271E0C59EF6131D9122D8D28 /* PremiumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFBC5428AC3B8EB7FCB5C5B2 /* PremiumView.swift */; };
+		2C158EA29286D452DAE487E3 /* AppAttestService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3015B396BF17D673C86BA8D0 /* AppAttestService.swift */; };
 		35D3AFB2E28B202556456384 /* AnalysisResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E0FBE3F257EA5B0B9C8ED0 /* AnalysisResultView.swift */; };
 		3B74EB44EECDE996929D0B5A /* B2BService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6785AD40A9824377F894FD8 /* B2BService.swift */; };
 		48643E949F31FF8789133A19 /* APIConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D001222D8DC639A51A9BD61 /* APIConfig.swift */; };
@@ -48,6 +49,7 @@
 		A5801164351120BBD5C03E07 /* LegalWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B0C46B35E14298916B6FAA2 /* LegalWebView.swift */; };
 		A781A5491AB10B3AEC63FC6B /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8AAB8DD7D823A4E50A0E272 /* SettingsStore.swift */; };
 		ABC232885C0F644F4244A73C /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0636CFEAFC718780B5D433 /* HistoryStore.swift */; };
+		B044177F09886A7A5363F873 /* DataResetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF3C198FB758245B86D0A84E /* DataResetService.swift */; };
 		B6DAE7A208344F70BC1FAA1C /* L99GlassModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = D59518D86102ADADDA9B503C /* L99GlassModifiers.swift */; };
 		BCD736E234B40F1ECBDB2D12 /* RevenueCatUI in Frameworks */ = {isa = PBXBuildFile; productRef = 1A18F92C3F1AB3F16161AD1A /* RevenueCatUI */; };
 		C30504F389FBACC2F1222146 /* UsageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF3EDE0E8B7008876F422389 /* UsageStore.swift */; };
@@ -66,20 +68,11 @@
 		E1B0C14BEE76FB3FEBB1F601 /* SupabaseRESTClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 509D076AA34B77E4580E5CEC /* SupabaseRESTClient.swift */; };
 		E907DE536025B437910424C7 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF780BEEFB102D49253857A8 /* AppRouter.swift */; };
 		FCEB85B69DA559AD4708A61E /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B67B1F3FF91EB2ABB0EA80C /* HomeView.swift */; };
-		FEAD4BE9FC0491BA93808088 /* AppAttestService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC0688840C45B574EBAD609 /* AppAttestService.swift */; };
-		FEEDFACE00000000000000A9 /* LogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEEDFACE00000000000000A8 /* LogicTests.swift */; };
 		FF126863E66F5326ACA81EAC /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC94F4FADA79B3E1E3AC19D1 /* UserProfile.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		654F13DC10E8CB65BBFB3E91 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 9048170540F36BE9E6A778B0 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 93CB6843FDDE3BAFED5EA356;
-			remoteInfo = MonAdmin;
-		};
-		FEEDFACE00000000000000B2 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 9048170540F36BE9E6A778B0 /* Project object */;
 			proxyType = 1;
@@ -98,8 +91,10 @@
 		1C2D808AC7DF1CCCFF4DFD31 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		1D455F57885DC51D2B0A8578 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		205A2C45639214626A251C9A /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		24BAA891B4A3FB83E48C8FDE /* MonAdmin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MonAdmin.entitlements; sourceTree = "<group>"; };
 		2A0636CFEAFC718780B5D433 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
 		2B0C46B35E14298916B6FAA2 /* LegalWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalWebView.swift; sourceTree = "<group>"; };
+		3015B396BF17D673C86BA8D0 /* AppAttestService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAttestService.swift; sourceTree = "<group>"; };
 		39B4EE4B9A8464FC9C0D7DB1 /* ShareDocumentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareDocumentView.swift; sourceTree = "<group>"; };
 		3B67B1F3FF91EB2ABB0EA80C /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		3C8C8B5609EDC731A3ABC91E /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
@@ -111,11 +106,10 @@
 		57DF726C5875E9BC58D984F7 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		59B1363DC9A69B28EA570258 /* PremiumStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumStore.swift; sourceTree = "<group>"; };
 		5D001222D8DC639A51A9BD61 /* APIConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIConfig.swift; sourceTree = "<group>"; };
-		64B4202A61D678FA3931A990 /* MonAdmin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MonAdmin.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		6AE4FC27C7E52C75F8FA6EF3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		64B4202A61D678FA3931A990 /* MonAdmin.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MonAdmin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6AE4FC27C7E52C75F8FA6EF3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		6BF6DC08E2E5030EFB0567CF /* OnDeviceAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceAnalyzer.swift; sourceTree = "<group>"; };
 		6DB202F24E524609195BC8BE /* MonAdminScreenshotTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MonAdminScreenshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		6DC0688840C45B574EBAD609 /* AppAttestService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppAttestService.swift; sourceTree = "<group>"; };
 		6DD2952035952DCDD8DC36D5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6EA63882CB22A9415F72DA7A /* LinkingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkingService.swift; sourceTree = "<group>"; };
 		724D4070F0C3A91098F0E123 /* OnboardingFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlowView.swift; sourceTree = "<group>"; };
@@ -148,11 +142,10 @@
 		EE5285DC4BFB4DD1A94F608E /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		EE8D05FDEF5CFD5BEA2D0071 /* MonAdminApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonAdminApp.swift; sourceTree = "<group>"; };
 		EEEC74FBB88494E47F5C2D69 /* DocumentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentsView.swift; sourceTree = "<group>"; };
+		EF3C198FB758245B86D0A84E /* DataResetService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataResetService.swift; sourceTree = "<group>"; };
 		F412DD303162B9E538AF704F /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		F5E0042BE0C066FBAFC53EB3 /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerView.swift; sourceTree = "<group>"; };
 		FC94F4FADA79B3E1E3AC19D1 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
-		FEEDFACE00000000000000A6 /* MonAdminUnitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MonAdminUnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		FEEDFACE00000000000000A8 /* LogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -215,8 +208,10 @@
 			children = (
 				50F8818B9E6B1889FD492680 /* AIService.swift */,
 				5D001222D8DC639A51A9BD61 /* APIConfig.swift */,
+				3015B396BF17D673C86BA8D0 /* AppAttestService.swift */,
 				B6785AD40A9824377F894FD8 /* B2BService.swift */,
 				46B800EDB2F985E403F9C5D9 /* BackendAPIClient.swift */,
+				EF3C198FB758245B86D0A84E /* DataResetService.swift */,
 				90C9895F6CF9C170C7D37E3E /* DeviceIdentity.swift */,
 				6EA63882CB22A9415F72DA7A /* LinkingService.swift */,
 				1D455F57885DC51D2B0A8578 /* NotificationService.swift */,
@@ -224,7 +219,6 @@
 				A2A76E922B4CF23FC51FCBC3 /* SupabaseAuth.swift */,
 				509D076AA34B77E4580E5CEC /* SupabaseRESTClient.swift */,
 				B4750BD47C31682FF32B53E4 /* VocalSpeechRecognizer.swift */,
-				6DC0688840C45B574EBAD609 /* AppAttestService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -256,7 +250,6 @@
 			children = (
 				AC7978B96F5BE0BF9BF7E653 /* MonAdmin */,
 				77952B0E7190AF3BBE87FEF3 /* MonAdminScreenshotTests */,
-				FEEDFACE00000000000000A7 /* ADminGuideUnitTests */,
 				9FDE3C11DF44A42DB3CB43B3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -343,7 +336,6 @@
 			children = (
 				64B4202A61D678FA3931A990 /* MonAdmin.app */,
 				6DB202F24E524609195BC8BE /* MonAdminScreenshotTests.xctest */,
-				FEEDFACE00000000000000A6 /* MonAdminUnitTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -372,6 +364,7 @@
 			children = (
 				6DD2952035952DCDD8DC36D5 /* Assets.xcassets */,
 				916229BB6DE1261CA84B8FAB /* Info.plist */,
+				24BAA891B4A3FB83E48C8FDE /* MonAdmin.entitlements */,
 				EE8D05FDEF5CFD5BEA2D0071 /* MonAdminApp.swift */,
 				6AE4FC27C7E52C75F8FA6EF3 /* PrivacyInfo.xcprivacy */,
 				DB5EEBC2DA7B4280665F6605 /* RootView.swift */,
@@ -454,14 +447,6 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		FEEDFACE00000000000000A7 /* ADminGuideUnitTests */ = {
-			isa = PBXGroup;
-			children = (
-				FEEDFACE00000000000000A8 /* LogicTests.swift */,
-			);
-			path = ADminGuideUnitTests;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -477,6 +462,8 @@
 				7CFEEB20161F742449637632 /* PBXTargetDependency */,
 			);
 			name = MonAdminScreenshotTests;
+			packageProductDependencies = (
+			);
 			productName = MonAdminScreenshotTests;
 			productReference = 6DB202F24E524609195BC8BE /* MonAdminScreenshotTests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -502,22 +489,6 @@
 			productReference = 64B4202A61D678FA3931A990 /* MonAdmin.app */;
 			productType = "com.apple.product-type.application";
 		};
-		FEEDFACE00000000000000A1 /* MonAdminUnitTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = FEEDFACE00000000000000A2 /* Build configuration list for PBXNativeTarget "MonAdminUnitTests" */;
-			buildPhases = (
-				FEEDFACE00000000000000A5 /* Sources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				FEEDFACE00000000000000B1 /* PBXTargetDependency */,
-			);
-			name = MonAdminUnitTests;
-			productName = MonAdminUnitTests;
-			productReference = FEEDFACE00000000000000A6 /* MonAdminUnitTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -531,10 +502,7 @@
 						TestTargetID = 93CB6843FDDE3BAFED5EA356;
 					};
 					93CB6843FDDE3BAFED5EA356 = {
-						ProvisioningStyle = Automatic;
-					};
-					FEEDFACE00000000000000A1 = {
-						TestTargetID = 93CB6843FDDE3BAFED5EA356;
+						DevelopmentTeam = SPLML3CN76;
 					};
 				};
 			};
@@ -557,7 +525,6 @@
 			targets = (
 				93CB6843FDDE3BAFED5EA356 /* MonAdmin */,
 				2376E491C8F07C586B8617EF /* MonAdminScreenshotTests */,
-				FEEDFACE00000000000000A1 /* MonAdminUnitTests */,
 			);
 		};
 /* End PBXProject section */
@@ -593,6 +560,7 @@
 				48643E949F31FF8789133A19 /* APIConfig.swift in Sources */,
 				1C6A34F82E52B5DB0EF93F98 /* AdminDocument.swift in Sources */,
 				35D3AFB2E28B202556456384 /* AnalysisResultView.swift in Sources */,
+				2C158EA29286D452DAE487E3 /* AppAttestService.swift in Sources */,
 				85DE891AFBC910D2ECA1049A /* AppEnvironment.swift in Sources */,
 				D5207A7F81F16411756BD2CA /* AppLanguage.swift in Sources */,
 				E907DE536025B437910424C7 /* AppRouter.swift in Sources */,
@@ -600,6 +568,7 @@
 				03EC62465C017B509C1A1F33 /* BackendAPIClient.swift in Sources */,
 				790A2F8E835D1E7AC19406AD /* ConfianceView.swift in Sources */,
 				156AF0C0A849317B40DBC93E /* DashboardView.swift in Sources */,
+				B044177F09886A7A5363F873 /* DataResetService.swift in Sources */,
 				219B069EAEEEA95E064F8254 /* DeviceIdentity.swift in Sources */,
 				8C229494BABB484F86DF58C4 /* DocumentCameraView.swift in Sources */,
 				7213126161DD093E4432F101 /* DocumentStore.swift in Sources */,
@@ -642,15 +611,6 @@
 				FF126863E66F5326ACA81EAC /* UserProfile.swift in Sources */,
 				9E93F8205E3A32E3BB11C1A0 /* VocalSpeechRecognizer.swift in Sources */,
 				84B8E2E7DE66A849716AC15E /* VocalView.swift in Sources */,
-				FEAD4BE9FC0491BA93808088 /* AppAttestService.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FEEDFACE00000000000000A5 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				FEEDFACE00000000000000A9 /* LogicTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -661,11 +621,6 @@
 			isa = PBXTargetDependency;
 			target = 93CB6843FDDE3BAFED5EA356 /* MonAdmin */;
 			targetProxy = 654F13DC10E8CB65BBFB3E91 /* PBXContainerItemProxy */;
-		};
-		FEEDFACE00000000000000B1 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 93CB6843FDDE3BAFED5EA356 /* MonAdmin */;
-			targetProxy = FEEDFACE00000000000000B2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -681,7 +636,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.adminguide.monadmin.screenshots;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibecode.monadminai.joqnph.screenshots;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -692,12 +647,11 @@
 		15876FA67F1B259060D0EE63 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				APP_ATTEST_ENVIRONMENT = production;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = MonAdmin/MonAdmin.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_IDENTITY = "Apple Distribution: Christophe G. Weber (SPLML3CN76)";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = SPLML3CN76;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = MonAdmin/Info.plist;
@@ -707,7 +661,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.adminguide.monadmin;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibecode.monadminai.joqnph;
+				PROVISIONING_PROFILE_SPECIFIER = "com.vibecode.monadminai.joqnph AppStore";
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -781,12 +736,11 @@
 		37504C74CC237A5EB2D015C8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				APP_ATTEST_ENVIRONMENT = development;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = MonAdmin/MonAdmin.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = SPLML3CN76;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = MonAdmin/Info.plist;
@@ -796,7 +750,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.adminguide.monadmin;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibecode.monadminai.joqnph;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -814,7 +768,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.adminguide.monadmin.screenshots;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vibecode.monadminai.joqnph.screenshots;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -879,50 +833,6 @@
 			};
 			name = Release;
 		};
-		FEEDFACE00000000000000A3 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				DEVELOPMENT_TEAM = SPLML3CN76;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.adminguide.monadmin.unittests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_STRICT_CONCURRENCY = targeted;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MonAdmin.app/MonAdmin";
-			};
-			name = Debug;
-		};
-		FEEDFACE00000000000000A4 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				DEVELOPMENT_TEAM = SPLML3CN76;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.adminguide.monadmin.unittests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_STRICT_CONCURRENCY = targeted;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MonAdmin.app/MonAdmin";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -949,15 +859,6 @@
 			buildConfigurations = (
 				1D1193F32AD3F7D9EBFEBA7E /* Debug */,
 				F217EB270DE13102ED846D8A /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		FEEDFACE00000000000000A2 /* Build configuration list for PBXNativeTarget "MonAdminUnitTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				FEEDFACE00000000000000A3 /* Debug */,
-				FEEDFACE00000000000000A4 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

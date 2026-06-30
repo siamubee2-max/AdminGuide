@@ -21,7 +21,7 @@ platform :ios do
     )
 
     deliver(
-      app_identifier: "com.adminguide.monadmin",
+      app_identifier: "com.vibecode.monadminai.joqnph",
       metadata_path: "../ios/AppStoreConnect/metadata",
       screenshots_path: "../ios/AppStoreConnect/screenshots",
       skip_binary_upload: true,        # listing only — no IPA / signing needed
@@ -30,6 +30,28 @@ platform :ios do
       run_precheck_before_submit: false,
       force: false,                    # show the HTML preview to confirm (set true for CI)
       overwrite_screenshots: true,
+      languages: ["fr-FR", "en-US"]
+    )
+  end
+
+  desc "Upload ONLY the text metadata (ASO/SEO) — no screenshots, no binary, no submit"
+  lane :upload_metadata_only do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+      in_house: false
+    )
+
+    deliver(
+      app_identifier: "com.vibecode.monadminai.joqnph",
+      metadata_path: "../ios/AppStoreConnect/metadata",
+      skip_screenshots: true,
+      skip_binary_upload: true,
+      submit_for_review: false,
+      automatic_release: false,
+      run_precheck_before_submit: false,
+      force: true,
       languages: ["fr-FR", "en-US"]
     )
   end
