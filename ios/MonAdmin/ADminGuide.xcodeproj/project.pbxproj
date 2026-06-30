@@ -651,7 +651,7 @@
 				CODE_SIGN_ENTITLEMENTS = MonAdmin/MonAdmin.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution: Christophe G. Weber (SPLML3CN76)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = SPLML3CN76;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = MonAdmin/Info.plist;
@@ -740,7 +740,7 @@
 				CODE_SIGN_ENTITLEMENTS = MonAdmin/MonAdmin.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = SPLML3CN76;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = MonAdmin/Info.plist;
