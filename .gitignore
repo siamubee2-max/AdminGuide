@@ -33,3 +33,7 @@ ios/MonAdmin/build/
 
 # Generated project (xcodegen emits MonAdmin.xcodeproj; ADminGuide.xcodeproj is the tracked one)
 ios/MonAdmin/MonAdmin.xcodeproj/
+
+# Go
+go/bin/
+*.out
