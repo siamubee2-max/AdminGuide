@@ -125,6 +125,14 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(L10n.t("zzz.nonexistent.key", language: .fr), "zzz.nonexistent.key")
     }
 
+    func testEnglishTranslationsExistForDashboardAndFamilyKeys() {
+        XCTAssertEqual(L10n.t("home.dashboard_sub", language: .en), "An overview of your documents")
+        XCTAssertEqual(L10n.t("notif.reminder_title", language: .en), "Due date reminder")
+        XCTAssertEqual(L10n.t("family.share_title", language: .en), "Share with family")
+        XCTAssertEqual(L10n.t("family.no_members", language: .en), "No members")
+        XCTAssertEqual(L10n.t("family.add_first", language: .en), "Add members from the Family screen.")
+    }
+
     // MARK: Helpers
 
     private static func sampleDocument() -> AdminDocument {
