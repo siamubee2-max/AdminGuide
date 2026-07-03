@@ -15,8 +15,17 @@ PERMISSIONS
 
 ACHATS INTÉGRÉS
 • RevenueCat — entitlements « premium » (Essentiel) et « family » (Famille).
-• Écran Premium accessible depuis l’accueil ou lors du dépassement des limites gratuites.
-• Restauration des achats disponible.
+• Chemin direct et systématique pour localiser les achats intégrés :
+  1. Écran d'accueil → icône engrenage (en haut à droite) → « Réglages ».
+  2. Dans Réglages, section « AdminGuide Premium » (juste sous le profil) →
+     bouton étoile « Passer à Premium ».
+  3. L'écran Premium liste les offres RevenueCat (Essentiel / Famille) avec
+     boutons d'achat et « Restaurer les achats ».
+• Chemins additionnels (contextuels, non requis pour la vérification) : action
+  rapide « Famille » sur l'accueil, ou tuile « scans restants » du tableau de
+  bord, lorsque le quota gratuit (2 scans/mois) est atteint.
+• Restauration des achats disponible depuis l'écran Premium.
+
 
 CONTENU GÉNÉRÉ PAR L’IA
 • Les explications sont produites par modèles tiers (Claude / OpenAI / Gemini selon configuration serveur).

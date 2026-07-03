@@ -32,6 +32,13 @@ struct SettingsView: View {
                 Toggle(L10n.t("settings.high_contrast", language: settings.language), isOn: $settings.contrasteEleve)
                 Toggle(L10n.t("settings.notifications", language: settings.language), isOn: $settings.notificationsActives)
             }
+            Section(L10n.t("premium.title", language: settings.language)) {
+                Button {
+                    environment.router.present(.premium)
+                } label: {
+                    Label(L10n.t("settings.premium", language: settings.language), systemImage: "star.fill")
+                }
+            }
             Section(L10n.t("settings.about", language: settings.language)) {
                 Button(L10n.t("settings.faq", language: settings.language)) { environment.router.present(.faq) }
                 Button(L10n.t("settings.privacy", language: settings.language)) { environment.router.present(.confidentialite) }

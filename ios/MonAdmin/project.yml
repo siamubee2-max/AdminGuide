@@ -38,7 +38,11 @@ targets:
         MARKETING_VERSION: "1.0.0"
         # Must exceed every build already uploaded to listing 6758868069
         # (highest existing = 10, the RN binary). Native binary starts at 11.
-        CURRENT_PROJECT_VERSION: "14"
+        # Build 15: fixes Guideline 2.1(b) rejection — adds a permanent,
+        # always-visible "Passer a Premium" entry point in Settings so App
+        # Review can locate the In-App Purchases without needing to hit a
+        # usage limit first.
+        CURRENT_PROJECT_VERSION: "15"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_PREVIEWS: YES
         SWIFT_STRICT_CONCURRENCY: targeted
