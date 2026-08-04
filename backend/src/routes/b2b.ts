@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import { getSupabase } from "../lib/supabase";
 
 const b2bRouter = new Hono();
@@ -102,28 +103,19 @@ b2bRouter.post("/contact", async (c) => {
       return c.json({ error: "Payload too large" }, 413);
     }
 
-    const body = await c.req.json();
-    const { structure, name, email, phone, residents, message } = body;
-
-    if (!structure || !name || !email) {
-      return c.json({ error: "structure, name, and email are required" }, 400);
+    const contactSchema = z.object({
+      structure: z.string().min(1).max(200),
+      name: z.string().min(1).max(200),
+      email: z.string().max(320).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email format"),
+      phone: z.string().max(40).optional(),
+      residents: z.string().max(40).optional(),
+      message: z.string().max(5000).optional(),
+    });
+    const parsed = contactSchema.safeParse(await c.req.json());
+    if (!parsed.success) {
+      return c.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, 400);
     }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return c.json({ error: "Invalid email format" }, 400);
-    }
-
-    // Bound each field to prevent storage abuse and oversized stored content.
-    const limits: Record<string, number> = {
-      structure: 200, name: 200, email: 320, phone: 40, residents: 40, message: 5000,
-    };
-    for (const [field, value] of Object.entries({ structure, name, email, phone, residents, message })) {
-      const max = limits[field];
-      if (max !== undefined && typeof value === "string" && value.length > max) {
-        return c.json({ error: `Field '${field}' exceeds ${max} characters` }, 400);
-      }
-    }
+    const { structure, name, email, phone, residents, message } = parsed.data;
 
     const id = `lead_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
@@ -268,7 +260,7 @@ b2bRouter.get("/pricing", async (c) => {
     customPricing: {
       available: true,
       minResidents: 150,
-      contactEmail: "pro@monadmin.fr",
+      contactEmail: "contact@inferencevision.store",
     },
   });
 });

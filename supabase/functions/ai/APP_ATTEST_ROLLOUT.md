@@ -60,3 +60,19 @@ step and is gated on observing a real device pass verification.
 ## Rollback
 Set `APP_ATTEST_ENFORCE` back to unset (or `false`) and redeploy — instantly
 returns to monitor mode without an app update.
+
+## Quota de scans côté serveur (`ENFORCE_SCAN_QUOTA`)
+
+Même logique de déploiement progressif que l'App Attest ci-dessus :
+
+1. **Monitor (défaut)** : la fonction appelle `consume_scan()` avec le JWT
+   utilisateur transmis par l'app (`Authorization: Bearer …`) et journalise le
+   verdict (`ok` / `exhausted` / `no-auth` / `error`) sans jamais bloquer.
+2. Vérifier dans les logs que les clients à jour envoient bien leur JWT
+   (verdict `ok`), et que la migration `20260804_premium_scan_bypass.sql` est
+   appliquée (les abonnés doivent obtenir `ok` via le bypass premium).
+3. `supabase secrets set ENFORCE_SCAN_QUOTA=true` : `exhausted` → 429,
+   absence de JWT → 401. Un incident RPC (`error`) ne bloque jamais.
+
+Prérequis : alimenter `premium_entitlements` (webhook RevenueCat à déployer)
+avant l'enforcement, sinon les abonnés retomberaient sur le quota gratuit.
