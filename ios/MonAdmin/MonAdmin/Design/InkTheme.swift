@@ -7,6 +7,13 @@ import SwiftUI
 /// or "tech-pastel" connotation; reads trustworthy across every market.
 /// Reuses `Color(hex:)` defined in `L99Theme.swift`.
 enum InkTheme {
+    /// Mirrors Settings → "Contraste élevé". Written from the main actor only
+    /// (SettingsStore.didSet); the static color funcs below read it so every
+    /// call site picks up the stronger palette without threading a parameter
+    /// through all views. Views are rebuilt on toggle via `.id(...)` in
+    /// `RootView`, because changing this flag alone does not invalidate SwiftUI.
+    nonisolated(unsafe) static var highContrast = false
+
     enum Colors {
         static let ink = Color(hex: 0x18181B)
         static let accent = Color(hex: 0x2D5BFF)
@@ -27,15 +34,35 @@ enum InkTheme {
         }
 
         static func secondary(_ scheme: ColorScheme) -> Color {
-            scheme == .dark ? Color(hex: 0xA1A1AA) : Color(hex: 0x71717A)
+            if highContrast {
+                return scheme == .dark ? Color(hex: 0xD4D4D8) : Color(hex: 0x3F3F46)
+            }
+            return scheme == .dark ? Color(hex: 0xA1A1AA) : Color(hex: 0x71717A)
         }
 
         static func hairline(_ scheme: ColorScheme) -> Color {
-            scheme == .dark ? Color(hex: 0x2A2A2E) : Color(hex: 0xEAEAE8)
+            if highContrast {
+                return scheme == .dark ? Color(hex: 0x52525B) : Color(hex: 0xA1A1AA)
+            }
+            return scheme == .dark ? Color(hex: 0x2A2A2E) : Color(hex: 0xEAEAE8)
         }
 
         static func tile(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? Color(hex: 0x26262A) : Color(hex: 0xF4F4F5)
+        }
+
+        // Semantic status colors (urgency badges, errors, amounts). Lighter
+        // variants in dark mode keep them readable on near-black paper.
+        static func success(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color(hex: 0x34D399) : Color(hex: 0x059669)
+        }
+
+        static func warning(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color(hex: 0xFBBF24) : Color(hex: 0xD97706)
+        }
+
+        static func danger(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color(hex: 0xF87171) : Color(hex: 0xDC2626)
         }
     }
 
@@ -82,6 +109,20 @@ extension View {
     }
 }
 
+/// Charter press feedback (< 150 ms): scale 0.98 with a slight dim. The scale
+/// is skipped when the user enables Reduce Motion — the opacity change (a
+/// crossfade, allowed under reduced motion) still signals the press.
+struct InkPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 /// Primary call-to-action. Filled with ink (inverts in dark mode) — the
 /// premium "black button" gesture. Never confusable with an input field.
 struct InkPrimaryButton: View {
@@ -103,14 +144,15 @@ struct InkPrimaryButton: View {
                     Image(systemName: trailingSystemImage).appFont(18, weight: .semibold)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 60)
+            // ≥ 72 pt: senior-friendly primary CTA height (design charter).
+            .frame(maxWidth: .infinity, minHeight: 72)
             .foregroundStyle(InkTheme.Colors.paper(scheme))
             .background(
                 InkTheme.Colors.foreground(scheme),
                 in: RoundedRectangle(cornerRadius: InkTheme.Radius.button, style: .continuous)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(InkPressStyle())
         .opacity(enabled ? 1 : 0.35)
         .disabled(!enabled)
     }

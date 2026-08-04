@@ -4,8 +4,10 @@ struct LinkingService {
     struct GenerateResponse: Decodable {
         let success: Bool
         let code: String?
-        let expiresAt: String?
-        let expiresIn: Int?
+        /// Epoch milliseconds (the server sends `Date.now() + 24h`).
+        let expiresAt: Double?
+        /// Human-readable duration, e.g. "24 heures".
+        let expiresIn: String?
     }
 
     struct ValidateResponse: Decodable {

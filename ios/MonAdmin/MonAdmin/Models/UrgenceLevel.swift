@@ -30,9 +30,9 @@ enum UrgenceLevel: String, Codable, CaseIterable, Sendable {
 
     func color(_ scheme: ColorScheme) -> Color {
         switch self {
-        case .vert: L99Theme.Colors.accent
-        case .orange: Color(hex: 0xD97706)
-        case .rouge: L99Theme.Colors.destructive
+        case .vert: InkTheme.Colors.success(scheme)
+        case .orange: InkTheme.Colors.warning(scheme)
+        case .rouge: InkTheme.Colors.danger(scheme)
         }
     }
 }

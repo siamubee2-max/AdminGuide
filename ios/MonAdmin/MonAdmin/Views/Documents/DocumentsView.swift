@@ -147,7 +147,7 @@ struct DocumentDetailView: View {
             Text(L10n.t("doc.delete_irreversible", language: environment.settings.language))
         }
         .onAppear {
-            environment.history.log(.view, title: "Document consulté", description: document.titre, document: document)
+            environment.history.log(.view, title: L10n.t("history.doc_viewed", language: environment.settings.language), description: document.titre, document: document)
         }
         .onDisappear { synthesizer.stop() }
     }
@@ -291,8 +291,8 @@ struct DocumentDetailView: View {
             try await NotificationService.shared.scheduleReminder(for: document, daysBeforeDeadline: days)
             environment.history.log(
                 .reminderSet,
-                title: "Rappel programmé",
-                description: "\(days) jour\(days > 1 ? "s" : "") avant \(document.titre)",
+                title: L10n.t("history.reminder_set", language: environment.settings.language),
+                description: L10n.plural("history.reminder_desc", count: days, language: environment.settings.language, document.titre),
                 document: document
             )
         } catch {

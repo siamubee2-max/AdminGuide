@@ -9,8 +9,31 @@
 <meta property="og:description" content="Photographiez une lettre, comprenez-la en quelques secondes, sachez quoi faire. IA sur votre iPhone, 6 langues, mode vocal." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://inferencevision.store" />
+<meta property="og:image" content="https://inferencevision.store/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="fr_FR" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AdminGuide — Vos courriers administratifs, enfin clairs" />
+<meta name="twitter:description" content="Photographiez une lettre, comprenez-la en quelques secondes, sachez quoi faire. IA sur votre iPhone, 6 langues, mode vocal." />
+<meta name="twitter:image" content="https://inferencevision.store/og-image.png" />
 <link rel="canonical" href="https://inferencevision.store" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AdminGuide",
+  "operatingSystem": "iOS",
+  "applicationCategory": "UtilitiesApplication",
+  "description": "Photographiez vos lettres administratives et comprenez en quelques secondes ce qu'elles signifient. Pensé pour les seniors.",
+  "inLanguage": "fr",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "author": { "@type": "Person", "name": "Christophe G. Weber" },
+  "url": "https://inferencevision.store"
+}
+</script>
 <style>
 :root {
   --ink: #18181b;
@@ -32,6 +55,11 @@
 }
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .btn:hover, .phone-wrap, .phone-wrap:hover { transform: none; }
+}
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background: var(--paper);
@@ -203,11 +231,13 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
 .foot-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
 .foot-links { display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
 .foot-links a:hover { color: var(--ink); }
-.foot-copy { font-size: 13px; color: var(--muted2); }
+.foot-copy { font-size: 14px; color: var(--muted); }
 
 /* ───── RESPONSIVE ───── */
 @media (max-width: 820px) {
-  .nav-links { display: none; }
+  .nav { flex-wrap: wrap; height: auto; padding: 10px 24px; row-gap: 8px; }
+  .nav-links { order: 3; width: 100%; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .nav-links a { white-space: nowrap; }
   .trust-band { padding: 36px 22px; }
   .b2b-band { padding: 36px 22px; }
   .b2b-inner { grid-template-columns: 1fr; gap: 36px; }
@@ -229,7 +259,7 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
   <div class="wrap nav">
     <div class="brand">
       <span class="logo-box">
-        <svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none" stroke="#fafaf9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none" stroke="#fafaf9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="5" width="18" height="14" rx="2"/>
           <path d="m3 7 9 6 9-6"/>
         </svg>
@@ -254,7 +284,7 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
     <div class="badge-row">
       <span class="pill">Application iOS · 6 langues</span>
       <span class="badge-ai">
-        <svg class="i" style="width:14px;height:14px;color:var(--green)" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <svg aria-hidden="true" class="i" style="width:14px;height:14px;color:var(--green)" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         Analyse sur votre iPhone
       </span>
     </div>
@@ -262,13 +292,13 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
     <p class="sub">Photographiez une lettre — impôts, CAF, assurance, banque, retraite — et comprenez en quelques secondes ce qu'elle signifie et quoi faire.</p>
     <div class="cta">
       <a href="#telecharger" class="btn">
-        <svg class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M12 18.5 6.5 13M12 18.5l5.5-5.5M12 18.5V5"/><rect x="3" y="18" width="18" height="3" rx="1.5"/></svg>
+        <svg aria-hidden="true" class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M12 18.5 6.5 13M12 18.5l5.5-5.5M12 18.5V5"/><rect x="3" y="18" width="18" height="3" rx="1.5"/></svg>
         Bientôt sur l'App Store
       </a>
       <a href="#comment" class="btn ghost">Comment ça marche →</a>
     </div>
     <p class="reassure">
-      <svg class="i" style="width:15px;height:15px;color:var(--accent);" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      <svg aria-hidden="true" class="i" style="width:15px;height:15px;color:var(--accent);" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
       Données chiffrées · Isolation par compte · Jamais revendues
     </p>
 
@@ -280,7 +310,7 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
             <div class="scr-name">Marie</div>
             <div class="scr-card dark">
               <span class="scr-ic glass">
-                <svg class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                <svg aria-hidden="true" class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>
               </span>
               <div>
                 <div class="scr-t">Scanner un courrier</div>
@@ -289,7 +319,7 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
             </div>
             <div class="scr-card">
               <span class="scr-ic tint">
-                <svg class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                <svg aria-hidden="true" class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
               </span>
               <div style="flex:1;">
                 <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -301,7 +331,7 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
             </div>
             <div class="scr-card">
               <span class="scr-ic green">
-                <svg class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+                <svg aria-hidden="true" class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
               </span>
               <div style="flex:1;">
                 <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -325,46 +355,46 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
     <h2 class="h2">Tout pour ne plus jamais être perdu devant un courrier.</h2>
     <div class="grid-3">
       <div class="feature">
-        <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
+        <span class="fic"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
         <h3>Scan instantané</h3>
         <p>Une photo de votre lettre suffit. Impôts, énergie, banque, mutuelle, retraite, CPAM — tout est reconnu automatiquement.</p>
       </div>
       <div class="feature">
-        <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <span class="fic"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
         <h3>Explication en mots simples</h3>
         <p>Plus de jargon administratif. AdminGuide résume l'essentiel en deux ou trois phrases claires, sans termes techniques.</p>
       </div>
       <div class="feature">
-        <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <span class="fic"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
         <h3>L'action à faire</h3>
         <p>Payer, répondre, attendre, contester ? On vous dit exactement quoi faire, étape par étape, sans ambiguïté.</p>
       </div>
       <div class="feature">
-        <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>
+        <span class="fic"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>
         <h3>Mode vocal</h3>
         <p>Écoutez l'explication à voix haute. Dites « Scanner » ou « Lis mon dernier document » et Siri obéit.</p>
         <span class="tag">
-          <svg class="i" style="width:12px;height:12px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          <svg aria-hidden="true" class="i" style="width:12px;height:12px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
           Siri &amp; Raccourcis
         </span>
       </div>
       <div class="feature">
-        <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <span class="fic"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
         <h3>Rappels d'échéance</h3>
         <p>Une date limite détectée ? AdminGuide vous prévient à temps. Widget sur l'écran verrouillé pour toujours voir l'urgence.</p>
         <span class="tag">
-          <svg class="i" style="width:12px;height:12px;" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <svg aria-hidden="true" class="i" style="width:12px;height:12px;" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
           Widget iOS
         </span>
       </div>
       <div class="feature">
-        <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="fic"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
         <h3>Partage famille</h3>
         <p>Un proche peut vous aider à distance. Partagez un courrier en un geste, avec un message personnalisé.</p>
       </div>
       <div class="feature" style="border-color:var(--accent);background:var(--accent-tint);">
         <span class="fic" style="background:var(--accent);color:#fff;">
-          <svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </span>
         <h3>Analyse sur votre iPhone</h3>
         <p>Sur iPhone récent, l'analyse se fait entièrement sur votre appareil. Vos courriers ne transitent par aucun serveur.</p>
@@ -373,12 +403,12 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
         </span>
       </div>
       <div class="feature">
-        <span class="fic"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <span class="fic"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
         <h3>Rédiger une réponse</h3>
         <p>AdminGuide génère un courrier de réponse adapté à votre situation : contestation, demande de délai, accusé de réception.</p>
       </div>
       <div class="feature">
-        <span class="fic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        <span class="fic"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
         <h3>6 langues</h3>
         <p>Français, anglais, espagnol, allemand, italien, portugais. L'app s'adapte à la langue de l'utilisateur.</p>
       </div>
@@ -424,7 +454,7 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
   <div class="wrap">
     <div class="eyebrow"><span class="pill">Tarifs</span></div>
     <h2 class="h2">Commencez gratuitement, évoluez à votre rythme.</h2>
-    <p class="lead">Tous les plans incluent un essai gratuit complet. Aucune carte requise pour commencer.</p>
+    <p class="lead">Commencez gratuitement, sans carte bancaire. Passez à une formule supérieure quand vous en avez besoin.</p>
     <div class="pricing-grid">
 
       <!-- FREE -->
@@ -437,12 +467,12 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
         <p class="plan-desc">Découvrez AdminGuide sans engagement.</p>
         <hr class="plan-divider" />
         <ul class="plan-features">
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> 5 analyses par mois</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Explication et action</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Archivage des documents</li>
-          <li class="muted-text"><svg class="x i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> Mode vocal</li>
-          <li class="muted-text"><svg class="x i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> Rappels &amp; widget</li>
-          <li class="muted-text"><svg class="x i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> Partage famille</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> 2 analyses par mois</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Explication et action</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Archivage des documents</li>
+          <li class="muted-text"><svg aria-hidden="true" class="x i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> Mode vocal</li>
+          <li class="muted-text"><svg aria-hidden="true" class="x i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> Rappels &amp; widget</li>
+          <li class="muted-text"><svg aria-hidden="true" class="x i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> Partage famille</li>
         </ul>
         <div class="plan-cta">
           <a href="#telecharger" class="btn plan-btn outline">Commencer gratuitement</a>
@@ -460,15 +490,15 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
         <p class="plan-desc">Pour les seniors qui gèrent leurs courriers en autonomie.</p>
         <hr class="plan-divider" />
         <ul class="plan-features">
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Analyses illimitées</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Mode vocal &amp; Siri</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Rappels &amp; widget</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Rédaction de réponses</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Analyse sur iPhone</li>
-          <li class="muted-text"><svg class="x i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> Partage famille</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Analyses illimitées</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Mode vocal &amp; Siri</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Rappels &amp; widget</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Rédaction de réponses</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Analyse sur iPhone</li>
+          <li class="muted-text"><svg aria-hidden="true" class="x i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> Partage famille</li>
         </ul>
         <div class="plan-cta">
-          <a href="#telecharger" class="btn plan-btn dark">Essayer 7 jours gratuits</a>
+          <a href="#telecharger" class="btn plan-btn dark">Choisir Essentiel</a>
         </div>
       </div>
 
@@ -482,15 +512,14 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
         <p class="plan-desc">Pour les aidants qui accompagnent un ou plusieurs proches.</p>
         <hr class="plan-divider" />
         <ul class="plan-features">
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Tout du plan Essentiel</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Partage avec 5 membres</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Gestion à distance</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Notifications d'urgence</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Tableau de bord aidant</li>
-          <li><svg class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Messagerie intégrée</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Tout du plan Essentiel</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Partage avec 5 proches</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Message joint à chaque partage</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Rôles aidant &amp; proche</li>
+          <li><svg aria-hidden="true" class="chk i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Suivi des courriers partagés</li>
         </ul>
         <div class="plan-cta">
-          <a href="#telecharger" class="btn plan-btn fill">Essayer 7 jours gratuits</a>
+          <a href="#telecharger" class="btn plan-btn fill">Choisir Famille</a>
         </div>
       </div>
 
@@ -506,42 +535,42 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
       <h2 class="h2">Vos courriers sont des données sensibles. On les traite comme telles.</h2>
       <div class="trust-grid">
         <div class="trust-item">
-          <span class="ti-icon"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <span class="ti-icon"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
           <div>
             <div class="ti-title">Connexion chiffrée</div>
-            <div class="ti-desc">Toutes les données transitent en HTTPS avec chiffrement de bout en bout.</div>
+            <div class="ti-desc">Toutes les données transitent en HTTPS, chiffrées de votre iPhone jusqu’à nos serveurs.</div>
           </div>
         </div>
         <div class="trust-item">
-          <span class="ti-icon"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="ti-icon"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
           <div>
             <div class="ti-title">Analyse sur votre iPhone</div>
             <div class="ti-desc">Sur iPhone compatible, vos courriers sont analysés localement sans quitter votre appareil.</div>
           </div>
         </div>
         <div class="trust-item">
-          <span class="ti-icon"><svg class="i" viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 12h.01"/><path d="M15 12h.01"/></svg></span>
+          <span class="ti-icon"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 12h.01"/><path d="M15 12h.01"/></svg></span>
           <div>
             <div class="ti-title">Données isolées par compte</div>
             <div class="ti-desc">Vous seul accédez à vos documents. Aucun autre utilisateur ne peut voir vos courriers.</div>
           </div>
         </div>
         <div class="trust-item">
-          <span class="ti-icon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></span>
+          <span class="ti-icon"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></span>
           <div>
             <div class="ti-title">Jamais revendu</div>
             <div class="ti-desc">Vos courriers ne sont jamais vendus, partagés ou utilisés à des fins publicitaires.</div>
           </div>
         </div>
         <div class="trust-item">
-          <span class="ti-icon"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg></span>
+          <span class="ti-icon"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg></span>
           <div>
             <div class="ti-title">Conçu pour les seniors</div>
             <div class="ti-desc">Grand texte, fort contraste, voix claire. L'accessibilité est une priorité de conception.</div>
           </div>
         </div>
         <div class="trust-item">
-          <span class="ti-icon"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span>
+          <span class="ti-icon"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span>
           <div>
             <div class="ti-title">Politique transparente</div>
             <div class="ti-desc">Nos conditions d'utilisation et politique de confidentialité sont rédigées en français clair.</div>
@@ -602,7 +631,7 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
     <p class="lead">AdminGuide arrive bientôt sur l'App Store. Inscrivez-vous pour être parmi les premiers informés du lancement.</p>
     <div class="cta" style="margin-top: 36px; justify-content: center;">
       <a href="mailto:contact@inferencevision.store?subject=AdminGuide%20-%20Me%20pr%C3%A9venir%20du%20lancement" class="btn">
-        <svg class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <svg aria-hidden="true" class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
         Me prévenir du lancement
       </a>
       <a href="mailto:contact@inferencevision.store?subject=AdminGuide%20Pro%20-%20Demande%20de%20d%C3%A9mo" class="btn ghost">Contact pro</a>
@@ -617,7 +646,7 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
   <div class="wrap foot">
     <div class="foot-brand">
       <span class="logo-box" style="width:32px;height:32px;border-radius:8px;">
-        <svg style="width:17px;height:17px;" viewBox="0 0 24 24" fill="none" stroke="#fafaf9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" style="width:17px;height:17px;" viewBox="0 0 24 24" fill="none" stroke="#fafaf9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="5" width="18" height="14" rx="2"/>
           <path d="m3 7 9 6 9-6"/>
         </svg>
@@ -627,6 +656,7 @@ footer { border-top: 1px solid var(--hairline); padding: 52px 0; }
     <div class="foot-links">
       <a href="confidentialite.html">Confidentialité</a>
       <a href="cgu.html">CGU</a>
+      <a href="support.html">Support</a>
       <a href="mailto:contact@inferencevision.store">Contact</a>
     </div>
     <div class="foot-copy">© 2026 AdminGuide · Christophe G. Weber</div>

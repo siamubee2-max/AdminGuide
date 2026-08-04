@@ -31,7 +31,7 @@ final class DocumentStore {
     func add(_ document: AdminDocument, history: HistoryStore) {
         documents.insert(document, at: 0)
         saveCached()
-        history.log(.scan, title: "Document scanné", description: document.titre, document: document)
+        history.log(.scan, title: L10n.t("history.doc_scanned"), description: document.titre, document: document)
         Task {
             do {
                 try await SupabaseRESTClient.shared.upsertDocument(document)

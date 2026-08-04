@@ -24,6 +24,18 @@ const APP_API_KEY = Deno.env.get("APP_API_KEY");
 // without a valid assertion is locked out.
 const APP_ATTEST_ENFORCE = (Deno.env.get("APP_ATTEST_ENFORCE") ?? "").toLowerCase() === "true";
 
+// Server-side free-scan quota. The DB function consume_scan() is the
+// authority (2 scans/month, premium bypass via premium_entitlements), but it
+// used to be called only by the honest client — a patched client with the
+// shared APP_API_KEY had unlimited billable analyses. When this flag is on,
+// /analyze consumes the quota HERE using the caller's Supabase JWT.
+// Default OFF (monitor mode): outcomes are logged, requests proceed. Flip to
+// "true" once clients are observed sending their JWT (same rollout pattern
+// as App Attest above).
+const ENFORCE_SCAN_QUOTA = (Deno.env.get("ENFORCE_SCAN_QUOTA") ?? "").toLowerCase() === "true";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
+
 // CORS: native iOS clients send no Origin and are unaffected. Browsers are
 // restricted to an explicit allowlist (comma-separated ALLOWED_ORIGINS env var).
 // No wildcard — this endpoint bills paid AI providers and must not be invocable
@@ -235,6 +247,46 @@ Respond in JSON with this structure:
 }`;
 }
 
+// ─── Scan quota ─────────────────────────────────────────────────────────────
+
+/**
+ * Consume one free scan for the authenticated user via the DB's
+ * consume_scan() (SECURITY DEFINER — limit and premium bypass live in SQL).
+ *
+ * Returns:
+ *  - "ok"        quota consumed (or premium bypass)
+ *  - "exhausted" monthly limit reached, nothing consumed
+ *  - "no-auth"   request carried no usable user JWT
+ *  - "error"     RPC failed (never blocks the request, even in enforce mode)
+ */
+async function consumeScanQuota(authHeader: string | null): Promise<"ok" | "exhausted" | "no-auth" | "error"> {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return "error";
+  const jwt = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
+  // The gateway key is not a user: ignore anon/service keys passed verbatim.
+  if (!jwt || jwt === SUPABASE_ANON_KEY) return "no-auth";
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consume_scan`, {
+      method: "POST",
+      signal: AbortSignal.timeout(10_000),
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${jwt}`,
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+    });
+    if (!res.ok) {
+      console.warn("[Quota] consume_scan RPC failed:", res.status, await res.text());
+      return res.status === 401 || res.status === 403 ? "no-auth" : "error";
+    }
+    const remaining = Number(await res.text());
+    return remaining === -1 ? "exhausted" : "ok";
+  } catch (e) {
+    console.error("[Quota] consume_scan error:", e);
+    return "error";
+  }
+}
+
 // ─── Handlers ───────────────────────────────────────────────────────────────
 
 async function handleAnalyze(body: any): Promise<Response> {
@@ -299,7 +351,7 @@ Write an appropriate response letter.`;
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-20250514",
+        model: "claude-sonnet-5",
         max_tokens: 1024,
         system: getSystemPromptReponse(language),
         messages: [{ role: "user", content: prompt }],
@@ -406,7 +458,7 @@ async function analyzeWithClaude(
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: "claude-sonnet-4-20250514",
+      model: "claude-sonnet-5",
       max_tokens: 4096,
       messages: [
         {
@@ -547,9 +599,23 @@ Deno.serve(async (req) => {
   try {
     let res: Response;
     switch (op) {
-      case "analyze":
+      case "analyze": {
+        // Consume-before-analyze mirrors the client's existing behavior.
+        // "error" never blocks (fail open on infrastructure trouble, not on
+        // quota); "exhausted"/"no-auth" block only once enforcement is on.
+        const quota = await consumeScanQuota(req.headers.get("Authorization"));
+        if (quota !== "ok") console.warn(`[Quota] analyze verdict: ${quota} (enforce: ${ENFORCE_SCAN_QUOTA})`);
+        if (ENFORCE_SCAN_QUOTA && quota === "exhausted") {
+          res = json({ error: "Quota mensuel de scans gratuits atteint", code: "quota_exhausted" }, 429);
+          break;
+        }
+        if (ENFORCE_SCAN_QUOTA && quota === "no-auth") {
+          res = json({ error: "Authentification utilisateur requise", code: "auth_required" }, 401);
+          break;
+        }
         res = await handleAnalyze(body);
         break;
+      }
       case "generate-response":
         res = await handleGenerateResponse(body);
         break;

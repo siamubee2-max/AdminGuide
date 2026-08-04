@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import { getSupabase } from "../lib/supabase";
 
 const newsletterRouter = new Hono();
@@ -81,17 +82,16 @@ newsletterRouter.post("/subscribe", async (c) => {
       return c.json({ error: "Payload too large" }, 413);
     }
 
-    const body = await c.req.json();
-    const { email, name, source } = body;
-
-    // Use the same email validation as the B2B route (was a weak `.includes("@")`).
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (typeof email !== "string" || email.length > 320 || !emailRegex.test(email)) {
+    const subscribeSchema = z.object({
+      email: z.string().max(320).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email"),
+      name: z.string().max(200).optional(),
+      source: z.string().max(100).optional(),
+    });
+    const parsed = subscribeSchema.safeParse(await c.req.json());
+    if (!parsed.success) {
       return c.json({ error: "Invalid email" }, 400);
     }
-    if (typeof name === "string" && name.length > 200) {
-      return c.json({ error: "Field 'name' exceeds 200 characters" }, 400);
-    }
+    const { email, name, source } = parsed.data;
 
     const normalizedEmail = email.toLowerCase().trim();
 
@@ -102,14 +102,12 @@ newsletterRouter.post("/subscribe", async (c) => {
         existing.resubscribed_at = new Date().toISOString();
         await upsertSubscriber(existing);
         console.log(`[Newsletter] Re-subscribed: ${existing.id}`);
-        return c.json({
-          success: true,
-          message: "Bon retour ! Vous êtes à nouveau inscrit.",
-        });
       }
+      // Same response as a new signup: the reply must not reveal whether an
+      // address was already registered (email enumeration).
       return c.json({
         success: true,
-        message: "Vous êtes déjà inscrit à notre newsletter.",
+        message: "Merci ! Votre inscription est confirmée.",
       });
     }
 
@@ -130,8 +128,7 @@ newsletterRouter.post("/subscribe", async (c) => {
 
     return c.json({
       success: true,
-      message: "Bienvenue ! Vous recevrez nos conseils chaque semaine.",
-      subscriber: { id: subscriber.id, email: subscriber.email },
+      message: "Merci ! Votre inscription est confirmée.",
     });
   } catch (error) {
     console.error("[Newsletter] Subscribe error:", error);
@@ -144,28 +141,25 @@ newsletterRouter.post("/subscribe", async (c) => {
  */
 newsletterRouter.post("/unsubscribe", async (c) => {
   try {
-    const body = await c.req.json();
-    const { email } = body;
-
-    if (!email) {
+    const unsubscribeSchema = z.object({ email: z.string().max(320).min(3) });
+    const parsed = unsubscribeSchema.safeParse(await c.req.json());
+    if (!parsed.success) {
       return c.json({ error: "Email required" }, 400);
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = parsed.data.email.toLowerCase().trim();
     const subscriber = await getSubscriberByEmail(normalizedEmail);
 
-    if (!subscriber) {
-      return c.json({ error: "Subscriber not found" }, 404);
+    if (subscriber) {
+      subscriber.unsubscribed_at = new Date().toISOString();
+      await upsertSubscriber(subscriber);
+      console.log(`[Newsletter] Unsubscribed: ${subscriber.id}`);
     }
 
-    subscriber.unsubscribed_at = new Date().toISOString();
-    await upsertSubscriber(subscriber);
-
-    console.log(`[Newsletter] Unsubscribed: ${normalizedEmail}`);
-
+    // Same response whether the address was registered or not (no enumeration).
     return c.json({
       success: true,
-      message: "Vous avez été désinscrit avec succès.",
+      message: "Si cette adresse était inscrite, elle est désormais désinscrite.",
     });
   } catch (error) {
     console.error("[Newsletter] Unsubscribe error:", error);

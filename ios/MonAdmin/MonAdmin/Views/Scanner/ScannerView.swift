@@ -30,7 +30,7 @@ struct ScannerView: View {
                     }
                     if let errorMessage {
                         Text(errorMessage)
-                            .foregroundStyle(Color(hex: 0xDC2626))
+                            .foregroundStyle(InkTheme.Colors.danger(colorScheme))
                             .multilineTextAlignment(.center)
                     }
                     captureActions
@@ -110,7 +110,7 @@ struct ScannerView: View {
             let result = try await AIService.shared.analyze(image: capturedImage, language: lang)
             environment.router.present(.analysis(result, imagePath: savedImagePath))
         } catch {
-            errorMessage = "Impossible d'analyser le document."
+            errorMessage = L10n.t("scanner.error", language: lang)
         }
     }
 
