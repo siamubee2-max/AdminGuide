@@ -1,0 +1,93 @@
+name: CI
+
+# Le dépôt n'avait aucune vérification automatique sur les pull requests :
+# le seul workflow existant ne se déclenchait que sur `main` pour un dossier
+# `mobile/` supprimé depuis. Ces jobs tournent donc sur chaque PR.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        working-directory: backend
+        run: bun install --frozen-lockfile
+      - name: Typecheck
+        working-directory: backend
+        run: bun run typecheck
+
+  edge-function:
+    name: Fonction Edge — deno check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typecheck
+        working-directory: supabase/functions/ai
+        run: deno check index.ts appAttest.ts
+      - name: Tests App Attest
+        working-directory: supabase/functions/ai
+        run: deno test appAttest_test.ts
+
+  consistency:
+    name: Traductions & pages web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parité des traductions et du contenu éditorial
+        run: python3 scripts/check-l10n-parity.py
+      - name: Pages statiques web/
+        run: python3 scripts/check-web.py
+
+  ios:
+    name: iOS — build & tests unitaires
+    runs-on: macos-latest
+    # Consultatif tant qu'un premier passage au vert n'a pas été observé :
+    # ce job n'a jamais pu tourner (aucune CI n'existait) et l'environnement
+    # Xcode des runners peut demander des ajustements (version d'SDK, nom de
+    # simulateur). Retirer cette ligne dès le premier succès pour qu'il
+    # devienne bloquant.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+      - name: Générer le projet
+        working-directory: ios/MonAdmin
+        run: |
+          cp Config.xcconfig.example Config.xcconfig
+          xcodegen generate
+      - name: Build & tests unitaires (simulateur)
+        working-directory: ios/MonAdmin
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project ADminGuide.xcodeproj \
+            -scheme MonAdmin \
+            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            -only-testing:MonAdminUnitTests \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcpretty || xcodebuild test \
+            -project ADminGuide.xcodeproj \
+            -scheme MonAdmin \
+            -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16' \
+            -only-testing:MonAdminUnitTests \
+            CODE_SIGNING_ALLOWED=NO

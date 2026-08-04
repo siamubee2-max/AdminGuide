@@ -69,7 +69,25 @@ targets:
         REVENUECAT_API_KEY: $(REVENUECAT_API_KEY)
     scheme:
       testTargets:
+        - MonAdminUnitTests
         - MonAdminScreenshotTests
+
+  # Logic tests (L10n parity, voice commands, Supabase client…). This target
+  # exists in the committed .xcodeproj but was missing here, so a plain
+  # `xcodegen generate` used to DELETE it along with every test it runs.
+  MonAdminUnitTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ADminGuideUnitTests
+    dependencies:
+      - target: MonAdmin
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.adminguide.monadmin.unittests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_STRICT_CONCURRENCY: targeted
 
   MonAdminScreenshotTests:
     type: bundle.ui-testing
