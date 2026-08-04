@@ -410,4 +410,31 @@ final class SupabaseRESTClientTests: XCTestCase {
         let docs = try await c.fetchDocuments()
         XCTAssertNil(docs, "Supabase non configuré → nil (fallback local)")
     }
+
+    // MARK: EditorialContent
+
+    func testEditorialArticlesParityAcrossLanguages() {
+        let reference = EditorialContent.articles(.fr)
+        XCTAssertFalse(reference.isEmpty, "le catalogue FR ne doit pas être vide")
+        for language in AppLanguage.allCases {
+            let articles = EditorialContent.articles(language)
+            XCTAssertEqual(articles.map(\.id), reference.map(\.id),
+                           "\(language) doit proposer les mêmes articles, dans le même ordre")
+            for (article, ref) in zip(articles, reference) {
+                XCTAssertEqual(article.blocks.count, ref.blocks.count,
+                               "\(language)/\(article.id) doit avoir le même nombre de sections que le FR")
+                XCTAssertFalse(article.title.isEmpty)
+                XCTAssertFalse(article.summary.isEmpty)
+                for block in article.blocks {
+                    XCTAssertFalse(block.heading.isEmpty)
+                    XCTAssertFalse(block.body.isEmpty)
+                }
+            }
+        }
+    }
+
+    func testEditorialArticleLookup() {
+        XCTAssertNotNil(EditorialContent.article(id: "arnaques", language: .en))
+        XCTAssertNil(EditorialContent.article(id: "inexistant", language: .fr))
+    }
 }

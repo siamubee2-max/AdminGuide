@@ -12,7 +12,7 @@ final class AppEnvironment {
     let router = AppRouter()
 
     var colorScheme: ColorScheme? {
-        settings.modeSombre ? .dark : .light
+        settings.apparence.colorScheme
     }
 
     func bootstrap() async {

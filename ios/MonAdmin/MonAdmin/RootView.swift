@@ -5,12 +5,19 @@ struct RootView: View {
 
     var body: some View {
         Group {
+            // InkTheme reads the high-contrast flag statically, so force a tree
+            // rebuild when it flips — identity change is what re-resolves colors.
+            // Kept on the inner views (not the whole chain) so `.task` below
+            // doesn't restart and re-run bootstrap on toggle.
             if environment.settings.onboardingComplete {
                 MainTabView()
+                    .id(environment.settings.contrasteEleve)
             } else {
                 OnboardingFlowView()
+                    .id(environment.settings.contrasteEleve)
             }
         }
+        .appFontScale(environment.settings.fontSize)
         .task {
             await environment.bootstrap()
             // Apply any intent fired before launch (cold start from Siri/Shortcuts).
@@ -57,6 +64,9 @@ private struct SheetHost: View {
                     }
                 }
         }
+        // Sheets are separate presentation trees: re-apply the app-wide
+        // accessibility text floor alongside the color scheme.
+        .appFontScale(environment.settings.fontSize)
         .preferredColorScheme(environment.colorScheme)
     }
 
@@ -89,12 +99,8 @@ private struct SheetHost: View {
             ProB2BView()
         case .confiance:
             ConfianceView()
-        case .franceConnect:
-            FranceConnectView()
         case .communaute:
             CommunauteView()
-        case .article(let id):
-            ArticleView(articleID: id)
         }
     }
 }

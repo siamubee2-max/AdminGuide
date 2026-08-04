@@ -1,4 +1,8 @@
-# Captures d’écran App Store — charte L99
+# Captures d’écran App Store — charte Ink (ex-L99)
+
+> **Mise à jour 2026-08** : l'app livrée utilise le design system **Ink**
+> (voir `ios/design-system/MASTER.md`). Les captures doivent montrer l'app
+> réelle — palette Ink ci-dessous, pas l'ancienne charte cyan L99.
 
 ## Tailles obligatoires (iPhone)
 
@@ -20,12 +24,13 @@ iPad 13" (2064 × 2752) si `TARGETED_DEVICE_FAMILY` inclut iPad — **oui** dans
 
 Option 6 : **Réglages** — taille texte / contraste (accessibilité).
 
-## Style visuel L99
+## Style visuel Ink
 
-- Fond : `#ECFEFF` (clair) ou capture en mode sombre `#0F172A`.
-- Accent primaire : `#0891B2`, succès `#059669`.
+- Fond : `#FAFAF9` (papier clair) ou capture en mode sombre `#0E0E10`.
+- Encre : `#18181B` ; accent : `#2D5BFF` ; urgences vert `#059669` /
+  orange `#D97706` / rouge `#DC2626`.
 - Typo : titres SF Rounded Bold, corps ≥ 16 pt visible sur capture.
-- Montrer **Liquid Glass** sur une carte (pas toute la liste en verre).
+- Cartes blanches à bordure hairline, CTA plein encre (« bouton noir »).
 - Pas de texte marketing incrusté par Apple — utiliser sous-titres App Store à la place.
 - Langue des captures : **fr-FR** en priorité ; jeu **en-US** optionnel.
 
@@ -51,4 +56,4 @@ Maquettes iPad : `preview/ipad/*.html` (grille large L99).
 
 - **1024×1024** PNG, pas de transparence, pas de coins arrondis (Apple arrondit).
 - Placer dans `ios/MonAdmin/MonAdmin/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png`.
-- Motif suggéré : pictogramme courrier + bouclier, palette L99 cyan/vert.
+- Motif suggéré : pictogramme courrier + bouclier, palette Ink (encre #18181B, accent #2D5BFF).

@@ -22,6 +22,13 @@ enum BackendAPIClient {
         if let appKey {
             request.setValue(appKey, forHTTPHeaderField: "X-App-Key")
         }
+        // Pass the Supabase user JWT when a session exists so the AI Edge
+        // Function can enforce the free-scan quota server-side for this user.
+        // Best-effort: without it the server stays in monitor mode.
+        if APIConfig.isSupabaseEnabled,
+           let token = try? await SupabaseAuth.shared.validAccessToken() {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
         let bodyData = try JSONEncoder().encode(body)
         request.httpBody = bodyData
 

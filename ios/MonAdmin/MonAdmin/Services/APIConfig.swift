@@ -7,6 +7,17 @@ enum APIConfig {
         return url
     }
 
+    /// Base for the AI endpoints (`ai/*`), served by the Supabase Edge
+    /// Function (`…/functions/v1`). Distinct from `backendBaseURL` — the Bun
+    /// backend serves `api/linking` / `api/b2b` under a different path scheme,
+    /// so a single base URL can never satisfy both. Falls back to
+    /// `backendBaseURL` for older single-host configurations.
+    static var aiBaseURL: URL? {
+        let raw = Bundle.main.object(forInfoDictionaryKey: "AI_API_BASE_URL") as? String
+        if let raw, !raw.isEmpty, let url = URL(string: raw) { return url }
+        return backendBaseURL
+    }
+
     static var appAPIKey: String? {
         let key = Bundle.main.object(forInfoDictionaryKey: "APP_API_KEY") as? String
         guard let key, !key.isEmpty else { return nil }

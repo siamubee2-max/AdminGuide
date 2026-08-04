@@ -2,6 +2,11 @@
 
 SUPABASE_URL = https://YOUR_PROJECT.supabase.co
 SUPABASE_ANON_KEY = your-anon-key
+// Backend Bun (linking, B2B) — racine du serveur, ex. https://your-backend.example.com
 ADMIN_API_BASE_URL = https://your-backend.example.com
+// Fonction Edge Supabase pour l'IA (analyze, TTS/STT, App Attest).
+// Ex. https://YOUR_PROJECT.supabase.co/functions/v1
+// Si vide, l'app retombe sur ADMIN_API_BASE_URL.
+AI_API_BASE_URL = https://YOUR_PROJECT.supabase.co/functions/v1
 APP_API_KEY = your-app-api-key
 REVENUECAT_API_KEY = your-revenuecat-public-sdk-key

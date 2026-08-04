@@ -34,23 +34,10 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
 CREATE INDEX IF NOT EXISTS idx_newsletter_email ON newsletter_subscribers(email);
 CREATE INDEX IF NOT EXISTS idx_newsletter_created ON newsletter_subscribers(created_at DESC);
 
--- AI Analysis Cache table (optional, for caching expensive AI calls)
-CREATE TABLE IF NOT EXISTS ai_analysis_cache (
-  id TEXT PRIMARY KEY,
-  image_hash TEXT NOT NULL,
-  analysis_type TEXT NOT NULL,
-  result JSONB NOT NULL,
-  model_used TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  expires_at TIMESTAMPTZ
-);
-
-CREATE INDEX IF NOT EXISTS idx_ai_cache_hash ON ai_analysis_cache(image_hash);
-
 -- Enable Row Level Security (RLS) on all tables
+-- (ai_analysis_cache was removed: never used by any code path)
 ALTER TABLE b2b_leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
-ALTER TABLE ai_analysis_cache ENABLE ROW LEVEL SECURITY;
 
 -- Service role can access all data (backend uses service_role key)
 CREATE POLICY "Service role full access on b2b_leads"
@@ -61,6 +48,3 @@ CREATE POLICY "Service role full access on newsletter_subscribers"
   ON newsletter_subscribers FOR ALL
   USING (auth.role() = 'service_role');
 
-CREATE POLICY "Service role full access on ai_analysis_cache"
-  ON ai_analysis_cache FOR ALL
-  USING (auth.role() = 'service_role');

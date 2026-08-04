@@ -9,6 +9,7 @@ struct AnalysisResultView: View {
     let imagePath: String?
 
     @State private var generatedResponse: AIService.GeneratedResponse?
+    @State private var generationFailed = false
     @State private var isGenerating = false
     @State private var showTemplates = false
     @State private var savedDocument: AdminDocument?
@@ -72,10 +73,10 @@ struct AnalysisResultView: View {
     private var metaSection: some View {
         HStack(spacing: InkTheme.Spacing.md) {
             if let montant = result.montant {
-                metaChip(montant, "eurosign.circle.fill", Color(hex: 0xD97706))
+                metaChip(montant, "eurosign.circle.fill", InkTheme.Colors.warning(colorScheme))
             }
             if let date = result.dateLimite {
-                metaChip(date, "calendar.badge.exclamationmark", Color(hex: 0xDC2626))
+                metaChip(date, "calendar.badge.exclamationmark", InkTheme.Colors.danger(colorScheme))
             }
         }
     }
@@ -123,6 +124,12 @@ struct AnalysisResultView: View {
 
     private var secondaryActions: some View {
         VStack(spacing: InkTheme.Spacing.sm) {
+            if generationFailed {
+                Text(L10n.t("result.generate_error", language: environment.settings.language))
+                    .appFont(15)
+                    .foregroundStyle(InkTheme.Colors.danger(colorScheme))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             Button {
                 Task { await generateReply() }
             } label: {
@@ -150,11 +157,16 @@ struct AnalysisResultView: View {
 
     private func generateReply() async {
         isGenerating = true
+        generationFailed = false
         defer { isGenerating = false }
-        generatedResponse = try? await AIService.shared.generateResponse(
-            document: tempDocument,
-            user: environment.settings.profile,
-            language: environment.settings.language
-        )
+        do {
+            generatedResponse = try await AIService.shared.generateResponse(
+                document: tempDocument,
+                user: environment.settings.profile,
+                language: environment.settings.language
+            )
+        } catch {
+            generationFailed = true
+        }
     }
 }

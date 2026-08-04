@@ -17,7 +17,7 @@ struct VocalView: View {
                 .appFont(28, weight: .bold)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
 
-            Text(response.isEmpty ? "Appuyez sur le micro et parlez." : response)
+            Text(response.isEmpty ? L10n.t("voice.tap_hint", language: environment.settings.language) : response)
                 .multilineTextAlignment(.center)
                 .appFont(20)
                 .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
@@ -36,7 +36,7 @@ struct VocalView: View {
             } label: {
                 Image(systemName: isListening ? "stop.circle.fill" : "mic.circle.fill")
                     .appFont(80)
-                    .foregroundStyle(isListening ? Color(hex: 0xDC2626) : InkTheme.Colors.accent)
+                    .foregroundStyle(isListening ? InkTheme.Colors.danger(colorScheme) : InkTheme.Colors.accent)
             }
             .frame(minWidth: 88, minHeight: 88)
             .accessibilityLabel(isListening ? L10n.t("voice.stop", language: environment.settings.language) : L10n.t("voice.speak", language: environment.settings.language))
@@ -103,7 +103,7 @@ struct VocalView: View {
             language: environment.settings.language
         )
         response = result.response
-        environment.history.log(.voiceQuery, title: "Commande vocale", description: trimmed)
+        environment.history.log(.voiceQuery, title: L10n.t("history.voice_command", language: environment.settings.language), description: trimmed)
         switch result.navigation {
         case .openScanner:
             environment.router.selectedTab = .scanner
