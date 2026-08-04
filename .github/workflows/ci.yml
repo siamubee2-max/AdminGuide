@@ -40,9 +40,15 @@ jobs:
       - name: Typecheck
         working-directory: supabase/functions/ai
         run: deno check index.ts appAttest.ts
+      # appAttest.ts lit sa configuration au chargement du module : le test a
+      # besoin d'un accès en lecture à ces variables (absentes ici, donc les
+      # valeurs par défaut s'appliquent). Permission scopée à ces cinq noms.
       - name: Tests App Attest
         working-directory: supabase/functions/ai
-        run: deno test appAttest_test.ts
+        run: >-
+          deno test
+          --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,APP_TEAM_ID,APP_BUNDLE_ID,APPLE_APP_ATTEST_ROOT_CA_PEM
+          appAttest_test.ts
 
   consistency:
     name: Traductions & pages web
