@@ -254,6 +254,9 @@ enum L10n {
         "appearance.light": "Clair",
         "appearance.dark": "Sombre",
         "family.share_hint": "Touchez pour partager avec cette personne",
+        "home.guides": "Conseils & guides",
+        "settings.guides": "Conseils & guides",
+        "community.subtitle": "Des repères simples pour vos démarches administratives.",
     ]
 
     private static let en: [String: String] = [
@@ -474,6 +477,9 @@ enum L10n {
         "home.dashboard_sub": "Overview of your letters",
         "notif.reminder_title": "Deadline reminder",
         "family.share_hint": "Tap to share with this person",
+        "home.guides": "Tips & guides",
+        "settings.guides": "Tips & guides",
+        "community.subtitle": "Simple guidance for your French paperwork.",
     ]
 
     private static let es: [String: String] = [
@@ -694,6 +700,9 @@ enum L10n {
         "voice.read_last": "Voy a leerle su última carta.",
         "voice.unknown": "No le he entendido bien. Pruebe: escanear, o leer mi última carta.",
         "family.share_hint": "Toque para compartir con esta persona",
+        "home.guides": "Consejos y guías",
+        "settings.guides": "Consejos y guías",
+        "community.subtitle": "Referencias sencillas para sus trámites administrativos.",
     ]
 
     private static let de: [String: String] = [
@@ -914,6 +923,9 @@ enum L10n {
         "home.dashboard_sub": "Überblick über Ihre Briefe",
         "notif.reminder_title": "Fristerinnerung",
         "family.share_hint": "Tippen, um mit dieser Person zu teilen",
+        "home.guides": "Tipps & Ratgeber",
+        "settings.guides": "Tipps & Ratgeber",
+        "community.subtitle": "Einfache Orientierung für Ihre Behördengänge.",
     ]
 
     private static let it: [String: String] = [
@@ -1134,6 +1146,9 @@ enum L10n {
         "home.dashboard_sub": "Panoramica delle tue lettere",
         "notif.reminder_title": "Promemoria di scadenza",
         "family.share_hint": "Tocca per condividere con questa persona",
+        "home.guides": "Consigli e guide",
+        "settings.guides": "Consigli e guide",
+        "community.subtitle": "Punti di riferimento semplici per le tue pratiche.",
     ]
 
     private static let pt: [String: String] = [
@@ -1354,5 +1369,8 @@ enum L10n {
         "home.dashboard_sub": "Visão geral das suas cartas",
         "notif.reminder_title": "Lembrete de prazo",
         "family.share_hint": "Toque para partilhar com esta pessoa",
+        "home.guides": "Conselhos e guias",
+        "settings.guides": "Conselhos e guias",
+        "community.subtitle": "Orientações simples para as suas burocracias.",
     ]
 }

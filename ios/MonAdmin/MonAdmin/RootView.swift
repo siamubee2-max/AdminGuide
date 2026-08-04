@@ -99,6 +99,8 @@ private struct SheetHost: View {
             ProB2BView()
         case .confiance:
             ConfianceView()
+        case .communaute:
+            CommunauteView()
         }
     }
 }

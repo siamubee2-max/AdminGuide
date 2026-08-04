@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0330717E00A1C0DE0000002 /* CommunauteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330717E00A1C0DE0000001 /* CommunauteView.swift */; };
+		ED170812AC1E00A1C0000002 /* EditorialArticle.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED170812AC1E00A1C0000001 /* EditorialArticle.swift */; };
 		ACCE55B111DE51611A000002 /* AccessibilityModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCE55B111DE51611A000001 /* AccessibilityModifiers.swift */; };
 		03EC62465C017B509C1A1F33 /* BackendAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B800EDB2F985E403F9C5D9 /* BackendAPIClient.swift */; };
 		044FEBDFF78FB5C36DB3F9DC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6AE4FC27C7E52C75F8FA6EF3 /* PrivacyInfo.xcprivacy */; };
@@ -88,6 +90,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C0330717E00A1C0DE0000001 /* CommunauteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunauteView.swift; sourceTree = "<group>"; };
+		ED170812AC1E00A1C0000001 /* EditorialArticle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorialArticle.swift; sourceTree = "<group>"; };
 		ACCE55B111DE51611A000001 /* AccessibilityModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityModifiers.swift; sourceTree = "<group>"; };
 		0039FE53ED1E40080DFD19DB /* L99Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L99Theme.swift; sourceTree = "<group>"; };
 		0329F37BFAE8C9AA80E155E0 /* UrgenceLevel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UrgenceLevel.swift; sourceTree = "<group>"; };
@@ -262,6 +266,7 @@
 		437E3D6A8D38562768D82ADC /* Misc */ = {
 			isa = PBXGroup;
 			children = (
+				C0330717E00A1C0DE0000001 /* CommunauteView.swift */,
 				9F32E2CB606FB7B9B65ED840 /* ConfianceView.swift */,
 			);
 			path = Misc;
@@ -438,6 +443,7 @@
 				0EA943BE499333B3844070A2 /* FamilyMember.swift */,
 				E75976D1047CB23A62624AC0 /* HistoryAction.swift */,
 				0329F37BFAE8C9AA80E155E0 /* UrgenceLevel.swift */,
+				ED170812AC1E00A1C0000001 /* EditorialArticle.swift */,
 				FC94F4FADA79B3E1E3AC19D1 /* UserProfile.swift */,
 			);
 			path = Models;
@@ -587,6 +593,7 @@
 				E907DE536025B437910424C7 /* AppRouter.swift in Sources */,
 				3B74EB44EECDE996929D0B5A /* B2BService.swift in Sources */,
 				03EC62465C017B509C1A1F33 /* BackendAPIClient.swift in Sources */,
+				C0330717E00A1C0DE0000002 /* CommunauteView.swift in Sources */,
 				790A2F8E835D1E7AC19406AD /* ConfianceView.swift in Sources */,
 				156AF0C0A849317B40DBC93E /* DashboardView.swift in Sources */,
 				219B069EAEEEA95E064F8254 /* DeviceIdentity.swift in Sources */,
@@ -627,6 +634,7 @@
 				70E0261D2AE2C6F8E2C43E4E /* UrgenceBadge.swift in Sources */,
 				4AE701CAF541F3A29A4ADC5B /* UrgenceLevel.swift in Sources */,
 				C30504F389FBACC2F1222146 /* UsageStore.swift in Sources */,
+				ED170812AC1E00A1C0000002 /* EditorialArticle.swift in Sources */,
 				FF126863E66F5326ACA81EAC /* UserProfile.swift in Sources */,
 				9E93F8205E3A32E3BB11C1A0 /* VocalSpeechRecognizer.swift in Sources */,
 				84B8E2E7DE66A849716AC15E /* VocalView.swift in Sources */,

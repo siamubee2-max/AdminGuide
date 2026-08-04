@@ -37,6 +37,7 @@ struct SettingsView: View {
                 Button(L10n.t("settings.privacy", language: settings.language)) { environment.router.present(.confidentialite) }
                 Button(L10n.t("settings.cgu", language: settings.language)) { environment.router.present(.cgu) }
                 Button(L10n.t("settings.trust_security", language: settings.language)) { environment.router.present(.confiance) }
+                Button(L10n.t("settings.guides", language: settings.language)) { environment.router.present(.communaute) }
                 Button(L10n.t("settings.pro_offer", language: settings.language)) { environment.router.present(.proB2B) }
             }
             Section {

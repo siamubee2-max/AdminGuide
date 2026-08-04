@@ -152,6 +152,9 @@ struct HomeView: View {
                     environment.router.present(.premium)
                 }
             }
+            quickRow(symbol: "book.fill", title: L10n.t("home.guides", language: lang)) {
+                environment.router.present(.communaute)
+            }
             quickRow(symbol: "clock.fill", title: L10n.t("home.history", language: lang)) {
                 environment.router.present(.history)
             }
