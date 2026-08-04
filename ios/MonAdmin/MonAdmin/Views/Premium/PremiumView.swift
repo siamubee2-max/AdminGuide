@@ -107,10 +107,17 @@ struct PremiumView: View {
                 featureRow(L10n.t("premium.feature_voice", language: environment.settings.language), "speaker.wave.2.fill")
                 featureRow(L10n.t("premium.feature_family", language: environment.settings.language), "person.2.fill")
 
+                Text(L10n.t("premium.unavailable", language: environment.settings.language))
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(InkTheme.Colors.tertiaryText)
+                #if DEBUG
+                // Dev-only setup hint; end users only see the message above.
                 Text("Configurez RevenueCat (REVENUECAT_API_KEY `appl_…` + une Offering avec Paywall) pour activer l'écran d'achat.")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(InkTheme.Colors.tertiaryText)
+                #endif
             }
             .padding(InkTheme.Spacing.lg)
             .frame(maxWidth: .infinity)

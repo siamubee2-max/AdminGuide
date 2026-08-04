@@ -1,29 +1,37 @@
 import SwiftUI
 
 struct ConfianceView: View {
+    @Environment(AppEnvironment.self) private var environment
+
+    private var lang: AppLanguage { environment.settings.language }
+
     var body: some View {
         List {
-            Label("Chiffrement des données en transit (HTTPS)", systemImage: "lock.shield.fill")
-            Label("Hébergement Supabase (UE possible)", systemImage: "server.rack")
-            Label("Pas de revente de vos courriers", systemImage: "hand.raised.fill")
-            Label("Analyse IA via serveur sécurisé", systemImage: "cpu")
+            Label(L10n.t("trust.https", language: lang), systemImage: "lock.shield.fill")
+            Label(L10n.t("trust.hosting", language: lang), systemImage: "server.rack")
+            Label(L10n.t("trust.no_resale", language: lang), systemImage: "hand.raised.fill")
+            Label(L10n.t("trust.ai_server", language: lang), systemImage: "cpu")
         }
-        .navigationTitle("Confiance")
+        .navigationTitle(L10n.t("trust.title", language: lang))
     }
 }
 
 struct FranceConnectView: View {
+    @Environment(AppEnvironment.self) private var environment
+
     var body: some View {
         ContentUnavailableView(
             "FranceConnect",
             systemImage: "flag.fill",
-            description: Text("Connexion aux services publics — intégration à venir.")
+            description: Text(L10n.t("fc.coming", language: environment.settings.language))
         )
         .navigationTitle("FranceConnect")
     }
 }
 
 struct ProB2BView: View {
+    @Environment(AppEnvironment.self) private var environment
+
     @State private var structure = ""
     @State private var name = ""
     @State private var email = ""
@@ -32,28 +40,30 @@ struct ProB2BView: View {
     @State private var message = ""
     @State private var feedback: String?
 
+    private var lang: AppLanguage { environment.settings.language }
+
     var body: some View {
         Form {
-            Section("Votre structure") {
-                TextField("Nom de la structure", text: $structure)
-                TextField("Contact", text: $name)
-                TextField("Email", text: $email)
+            Section(L10n.t("b2b.section_structure", language: lang)) {
+                TextField(L10n.t("b2b.structure_name", language: lang), text: $structure)
+                TextField(L10n.t("b2b.contact", language: lang), text: $name)
+                TextField(L10n.t("b2b.email", language: lang), text: $email)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
-                TextField("Téléphone (optionnel)", text: $phone)
+                TextField(L10n.t("b2b.phone", language: lang), text: $phone)
                     .keyboardType(.phonePad)
-                TextField("Nombre de résidents (optionnel)", text: $residents)
+                TextField(L10n.t("b2b.residents", language: lang), text: $residents)
                     .keyboardType(.numberPad)
             }
-            Section("Message") {
-                TextField("Votre besoin", text: $message, axis: .vertical)
+            Section(L10n.t("b2b.section_message", language: lang)) {
+                TextField(L10n.t("b2b.your_need", language: lang), text: $message, axis: .vertical)
                     .lineLimit(4...8)
             }
             if let feedback {
                 Section { Text(feedback) }
             }
             Section {
-                Button("Envoyer") {
+                Button(L10n.t("b2b.send", language: lang)) {
                     Task {
                         do {
                             feedback = try await B2BService.submitContact(
@@ -67,17 +77,20 @@ struct ProB2BView: View {
                                 )
                             )
                         } catch {
-                            feedback = "Envoi impossible. Vérifiez ADMIN_API_BASE_URL."
+                            feedback = L10n.t("b2b.error", language: lang)
                         }
                     }
                 }
             }
         }
-        .navigationTitle("Offre Pro")
+        .navigationTitle(L10n.t("b2b.title", language: lang))
     }
 }
 
 struct CommunauteView: View {
+    @Environment(AppEnvironment.self) private var environment
+
+    // Editorial content — French-only for now, pending real localized articles.
     private let articles: [(id: String, title: String, summary: String)] = [
         ("1", "Comprendre un avis d'imposition", "Les éléments essentiels à vérifier."),
         ("2", "Réagir à une facture d'énergie", "Dates, montants et droits."),
@@ -92,7 +105,7 @@ struct CommunauteView: View {
                 }
             }
         }
-        .navigationTitle("Communauté")
+        .navigationTitle(L10n.t("community.title", language: environment.settings.language))
         .navigationDestination(for: String.self) { id in
             ArticleView(articleID: id)
         }
@@ -100,13 +113,14 @@ struct CommunauteView: View {
 }
 
 struct ArticleView: View {
+    @Environment(AppEnvironment.self) private var environment
     let articleID: String
 
     var body: some View {
         ScrollView {
-            Text("Article \(articleID) — contenu éditorial à venir.")
+            Text("\(L10n.t("community.article", language: environment.settings.language)) \(articleID) — \(L10n.t("community.coming", language: environment.settings.language))")
                 .padding()
         }
-        .navigationTitle("Article")
+        .navigationTitle(L10n.t("community.article", language: environment.settings.language))
     }
 }

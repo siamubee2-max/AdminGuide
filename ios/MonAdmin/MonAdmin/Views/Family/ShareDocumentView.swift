@@ -21,11 +21,11 @@ struct ShareDocumentView: View {
                     formContent
                 }
             }
-            .navigationTitle("Partager avec la famille")
+            .navigationTitle(L10n.t("family.share_title", language: environment.settings.language))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Annuler") { dismiss() }
+                    Button(L10n.t("common.cancel", language: environment.settings.language)) { dismiss() }
                 }
             }
             .task { await environment.family.load() }
@@ -34,12 +34,12 @@ struct ShareDocumentView: View {
 
     private var emptyState: some View {
         ContentUnavailableView(
-            "Aucun membre",
+            L10n.t("family.no_members", language: environment.settings.language),
             systemImage: "person.2",
-            description: Text("Ajoutez des membres depuis l'écran Famille pour pouvoir partager des documents.")
+            description: Text(L10n.t("family.add_first", language: environment.settings.language))
         )
         .overlay(alignment: .bottom) {
-            Button("Gérer la famille") {
+            Button(L10n.t("family.manage", language: environment.settings.language)) {
                 dismiss()
                 environment.router.present(.family)
             }
@@ -50,31 +50,31 @@ struct ShareDocumentView: View {
 
     private var formContent: some View {
         List {
-            Section("Membres") {
+            Section(L10n.t("family.members_section", language: environment.settings.language)) {
                 ForEach(environment.family.members) { member in
                     memberRow(member)
                 }
             }
 
-            Section("Message (optionnel)") {
-                TextField("Ex : Voici le document important…", text: $message, axis: .vertical)
+            Section(L10n.t("family.message_section", language: environment.settings.language)) {
+                TextField(L10n.t("family.message_placeholder", language: environment.settings.language), text: $message, axis: .vertical)
                     .lineLimit(3...5)
                     .appFont(17)
             }
 
             if let existing = environment.family.getShares(for: document.id) {
-                Section("Déjà partagé avec") {
+                Section(L10n.t("family.already_shared", language: environment.settings.language)) {
                     let names = existing.sharedWith
                         .compactMap { id in environment.family.members.first { $0.id == id }?.prenom }
                         .joined(separator: ", ")
-                    Label(names.isEmpty ? "inconnu" : names, systemImage: "checkmark.circle.fill")
+                    Label(names.isEmpty ? L10n.t("family.unknown", language: environment.settings.language) : names, systemImage: "checkmark.circle.fill")
                         .foregroundStyle(InkTheme.Colors.accent)
                 }
             }
 
             Section {
                 if shareComplete {
-                    Label("Document partagé avec succès", systemImage: "checkmark.circle.fill")
+                    Label(L10n.t("family.share_success", language: environment.settings.language), systemImage: "checkmark.circle.fill")
                         .foregroundStyle(InkTheme.Colors.accent)
                 } else {
                     Button {
@@ -84,7 +84,7 @@ struct ShareDocumentView: View {
                             ProgressView()
                                 .frame(maxWidth: .infinity)
                         } else {
-                            Label("Partager (\(selectedIDs.count) membre\(selectedIDs.count > 1 ? "s" : ""))",
+                            Label(L10n.plural("family.share_button", count: selectedIDs.count, language: environment.settings.language),
                                   systemImage: "square.and.arrow.up.fill")
                                 .frame(maxWidth: .infinity)
                         }
@@ -124,11 +124,11 @@ struct ShareDocumentView: View {
         // Expose selection state to VoiceOver / Switch Control instead of
         // relying on the checkmark icon + color alone.
         .accessibilityLabel("\(member.prenom), \(member.role.localizedLabel(environment.settings.language))")
-        .accessibilityValue(selectedIDs.contains(member.id) ? "Sélectionné" : "Non sélectionné")
+        .accessibilityValue(selectedIDs.contains(member.id) ? L10n.t("common.selected", language: environment.settings.language) : L10n.t("common.not_selected", language: environment.settings.language))
         .accessibilityAddTraits(
             selectedIDs.contains(member.id) ? [.isButton, .isSelected] : .isButton
         )
-        .accessibilityHint("Touchez pour partager avec cette personne")
+        .accessibilityHint(L10n.t("family.share_hint", language: environment.settings.language))
     }
 
     private func doShare() async {
@@ -142,7 +142,7 @@ struct ShareDocumentView: View {
         )
         environment.history.log(
             .share,
-            title: "Document partagé",
+            title: L10n.t("history.doc_shared", language: environment.settings.language),
             description: document.titre,
             document: document
         )

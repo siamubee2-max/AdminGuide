@@ -23,7 +23,7 @@ struct ResponseTemplatesView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
-                    Text("Choisissez un modèle adapté à votre situation")
+                    Text(L10n.t("templates.choose", language: environment.settings.language))
                         .appFont(17)
                         .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
 
@@ -37,11 +37,11 @@ struct ResponseTemplatesView: View {
                 .padding(InkTheme.Spacing.lg)
             }
             .background(InkTheme.Colors.paper(colorScheme).ignoresSafeArea())
-            .navigationTitle("Modèles de réponse")
+            .navigationTitle(L10n.t("result.templates", language: environment.settings.language))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Fermer") { dismiss() }
+                    Button(L10n.t("common.close", language: environment.settings.language)) { dismiss() }
                 }
             }
             .sheet(item: $selected) { template in
@@ -94,13 +94,13 @@ struct ResponseTemplatesView: View {
                         }
                     }
 
-                    infoSection("OBJET", template.subject)
-                    infoSection("CONTENU", template.body)
+                    infoSection(L10n.t("templates.subject", language: environment.settings.language), template.subject)
+                    infoSection(L10n.t("templates.content", language: environment.settings.language), template.body)
 
                     HStack(spacing: 8) {
                         Image(systemName: "lightbulb.fill")
                             .foregroundStyle(InkTheme.Colors.accent)
-                        Text("Personnalisez les parties entre crochets [ ] avant d'envoyer.")
+                        Text(L10n.t("templates.customize", language: environment.settings.language))
                             .appFont(15)
                             .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     }
@@ -109,11 +109,11 @@ struct ResponseTemplatesView: View {
                     .background(InkTheme.Colors.accentTint, in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
 
                     InkPrimaryButton(
-                        title: copied ? "Copié !" : "Copier la réponse",
+                        title: copied ? L10n.t("templates.copied", language: environment.settings.language) : L10n.t("templates.copy", language: environment.settings.language),
                         leadingSystemImage: copied ? "checkmark.circle.fill" : "doc.on.doc.fill",
                         trailingSystemImage: nil
                     ) {
-                        UIPasteboard.general.string = "Objet : \(template.subject)\n\n\(template.body)"
+                        UIPasteboard.general.string = "\(L10n.t("templates.subject", language: environment.settings.language)) : \(template.subject)\n\n\(template.body)"
                         copied = true
                         Task {
                             try? await Task.sleep(for: .seconds(2))
@@ -128,7 +128,7 @@ struct ResponseTemplatesView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Retour") { selected = nil }
+                    Button(L10n.t("common.back", language: environment.settings.language)) { selected = nil }
                 }
             }
         }

@@ -24,7 +24,11 @@ struct SettingsView: View {
                         Text(size.localizedLabel(settings.language)).tag(size)
                     }
                 }
-                Toggle(L10n.t("settings.dark_mode", language: settings.language), isOn: $settings.modeSombre)
+                Picker(L10n.t("settings.appearance", language: settings.language), selection: $settings.apparence) {
+                    ForEach(AppearanceSetting.allCases, id: \.self) { mode in
+                        Text(mode.localizedLabel(settings.language)).tag(mode)
+                    }
+                }
                 Toggle(L10n.t("settings.high_contrast", language: settings.language), isOn: $settings.contrasteEleve)
                 Toggle(L10n.t("settings.notifications", language: settings.language), isOn: $settings.notificationsActives)
             }

@@ -9,8 +9,13 @@ final class SettingsStore {
     }
     var profile: UserProfile = .default
     var fontSize: FontSizeSetting = .normal
+    var apparence: AppearanceSetting = .system
+    /// Legacy dark-mode boolean, kept only so old persisted snapshots migrate
+    /// and older snapshot consumers keep a coherent value. `apparence` rules.
     var modeSombre = false
-    var contrasteEleve = false
+    var contrasteEleve = false {
+        didSet { InkTheme.highContrast = contrasteEleve }
+    }
     var onboardingComplete = false
     var notificationsActives = true
     var vitesseVocale = "normal"
@@ -55,11 +60,12 @@ final class SettingsStore {
             language: language,
             profile: profile,
             fontSize: fontSize,
-            modeSombre: modeSombre,
+            modeSombre: apparence == .sombre,
             contrasteEleve: contrasteEleve,
             onboardingComplete: onboardingComplete,
             notificationsActives: notificationsActives,
-            vitesseVocale: vitesseVocale
+            vitesseVocale: vitesseVocale,
+            apparence: apparence
         )
     }
 
@@ -68,6 +74,7 @@ final class SettingsStore {
         profile = s.profile
         fontSize = s.fontSize
         modeSombre = s.modeSombre
+        apparence = s.apparence ?? (s.modeSombre ? .sombre : .system)
         contrasteEleve = s.contrasteEleve
         onboardingComplete = s.onboardingComplete
         notificationsActives = s.notificationsActives

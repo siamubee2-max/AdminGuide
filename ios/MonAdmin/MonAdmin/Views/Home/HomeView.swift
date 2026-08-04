@@ -61,7 +61,7 @@ struct HomeView: View {
                     .background(InkTheme.Colors.accentTint, in: RoundedRectangle(cornerRadius: InkTheme.Radius.card, style: .continuous))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Mon profil")
+            .accessibilityLabel(L10n.t("home.profile", language: lang))
         }
         .padding(.top, InkTheme.Spacing.md)
     }
@@ -73,20 +73,20 @@ struct HomeView: View {
             HStack(spacing: InkTheme.Spacing.md) {
                 Image(systemName: urgent > 0 ? "exclamationmark.triangle.fill" : "tray.full.fill")
                     .appFont(22)
-                    .foregroundStyle(urgent > 0 ? Color(hex: 0xD97706) : InkTheme.Colors.accent)
+                    .foregroundStyle(urgent > 0 ? InkTheme.Colors.warning(colorScheme) : InkTheme.Colors.accent)
                     .frame(width: 46, height: 46)
                     .background(
-                        (urgent > 0 ? Color(hex: 0xD97706).opacity(0.12) : InkTheme.Colors.accentTint),
+                        (urgent > 0 ? InkTheme.Colors.warning(colorScheme).opacity(0.12) : InkTheme.Colors.accentTint),
                         in: RoundedRectangle(cornerRadius: InkTheme.Radius.tile, style: .continuous)
                     )
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(pending) courrier\(pending > 1 ? "s" : "")")
+                    Text(L10n.plural("home.mail_count", count: pending, language: lang))
                         .appFont(17, weight: .semibold)
                         .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                     if urgent > 0 {
-                        Text("\(urgent) urgent\(urgent > 1 ? "s" : "")")
+                        Text(L10n.plural("home.urgent_count", count: urgent, language: lang))
                             .appFont(14)
-                            .foregroundStyle(Color(hex: 0xDC2626))
+                            .foregroundStyle(InkTheme.Colors.danger(colorScheme))
                     }
                 }
                 Spacer()

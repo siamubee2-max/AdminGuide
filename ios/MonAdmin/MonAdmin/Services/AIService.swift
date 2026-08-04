@@ -228,28 +228,26 @@ struct AIService {
     }
 
     private func mockAnalysis(language: AppLanguage) -> AnalysisResult {
-        let fr = AnalysisResult(
-            type: "Facture",
+        AnalysisResult(
+            type: L10n.t("mock.type", language: language),
             organisme: "Engie",
-            titre: "Facture de régularisation",
+            titre: L10n.t("mock.titre", language: language),
             categorie: .energie,
             urgence: .orange,
-            urgenceLabel: "Cette semaine",
+            urgenceLabel: UrgenceLevel.orange.localizedLabel(language),
             montant: "89,50 €",
             dateLimite: "25 juin 2026",
-            explication: "C'est votre facture d'électricité. Vous devez régler 89,50 €.",
-            action: "Payer avant la date limite",
+            explication: L10n.t("mock.explication", language: language),
+            action: L10n.t("mock.action", language: language),
             contenuBrut: nil
         )
-        if language == .fr { return fr }
-        return fr
     }
 
     private func fallbackResponse(document: AdminDocument, user: UserProfile, language: AppLanguage) -> GeneratedResponse {
         GeneratedResponse(
-            objet: "Réponse — \(document.titre)",
-            corps: "Madame, Monsieur,\n\nJe fais suite à votre courrier concernant \(document.titre).\n\n\(document.action)\n",
-            signature: "Cordialement,\n\(user.prenom) \(user.nom)"
+            objet: L10n.tf("fallback.subject", language: language, document.titre),
+            corps: "\(L10n.t("fallback.greeting", language: language))\n\n\(L10n.tf("fallback.body", language: language, document.titre))\n\n\(document.action)\n",
+            signature: "\(L10n.t("fallback.signoff", language: language))\n\(user.prenom) \(user.nom)"
         )
     }
 
@@ -377,16 +375,53 @@ struct VoiceCommandResult: Sendable {
 }
 
 enum VoiceCommandProcessor {
+    /// Intent keywords per language. Matching is `contains` over the lowercased
+    /// transcription, so word stems ("escanea", "escanear" → "escane") work.
+    private struct Keywords {
+        let scan: [String]
+        let read: [String]
+        let readTarget: [String]
+        let help: [String]
+    }
+
+    private static let keywords: [AppLanguage: Keywords] = [
+        .fr: Keywords(scan: ["scanner", "scanne", "photo"],
+                      read: ["lis", "lire", "lecture"],
+                      readTarget: ["dernier", "récent"],
+                      help: ["aide"]),
+        .en: Keywords(scan: ["scan", "photo", "picture"],
+                      read: ["read"],
+                      readTarget: ["last", "latest", "recent"],
+                      help: ["help"]),
+        .es: Keywords(scan: ["escane", "escáner", "foto"],
+                      read: ["lee", "leer", "léeme"],
+                      readTarget: ["último", "ultima", "última", "reciente"],
+                      help: ["ayuda"]),
+        .de: Keywords(scan: ["scan", "foto"],
+                      read: ["lies", "lesen", "vorlesen"],
+                      readTarget: ["letzte", "neueste"],
+                      help: ["hilfe"]),
+        .it: Keywords(scan: ["scansion", "scanner", "foto"],
+                      read: ["leggi", "leggere"],
+                      readTarget: ["ultimo", "ultima", "recente"],
+                      help: ["aiuto"]),
+        .pt: Keywords(scan: ["escane", "digitaliz", "foto"],
+                      read: ["leia", "ler", "lê"],
+                      readTarget: ["último", "ultima", "última", "recente"],
+                      help: ["ajuda"]),
+    ]
+
     static func process(transcription: String, documentsCount: Int, language: AppLanguage) -> VoiceCommandResult {
         let text = transcription.lowercased()
-        if text.contains("scanner") || text.contains("photo") {
+        let kw = keywords[language] ?? keywords[.fr]!
+        if kw.scan.contains(where: text.contains) {
             return VoiceCommandResult(
                 intention: "scanner",
                 response: L10n.t("voice.go_scanner", language: language),
                 navigation: .openScanner
             )
         }
-        if text.contains("lis") && (text.contains("dernier") || text.contains("récent")),
+        if kw.read.contains(where: text.contains), kw.readTarget.contains(where: text.contains),
            documentsCount > 0 {
             return VoiceCommandResult(
                 intention: "read",
@@ -394,7 +429,7 @@ enum VoiceCommandProcessor {
                 navigation: .openLastDocument
             )
         }
-        if text.contains("aide") || text.contains("help") {
+        if kw.help.contains(where: text.contains) || text.contains("help") {
             return VoiceCommandResult(
                 intention: "help",
                 response: L10n.t("voice.help", language: language),
