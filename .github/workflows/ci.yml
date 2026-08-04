@@ -66,12 +66,6 @@ jobs:
   ios:
     name: iOS — build & tests unitaires
     runs-on: macos-latest
-    # Consultatif tant qu'un premier passage au vert n'a pas été observé :
-    # ce job n'a jamais pu tourner (aucune CI n'existait) et l'environnement
-    # Xcode des runners peut demander des ajustements (version d'SDK, nom de
-    # simulateur). Retirer cette ligne dès le premier succès pour qu'il
-    # devienne bloquant.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - name: Installer XcodeGen
