@@ -109,6 +109,20 @@ extension View {
     }
 }
 
+/// Charter press feedback (< 150 ms): scale 0.98 with a slight dim. The scale
+/// is skipped when the user enables Reduce Motion — the opacity change (a
+/// crossfade, allowed under reduced motion) still signals the press.
+struct InkPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 /// Primary call-to-action. Filled with ink (inverts in dark mode) — the
 /// premium "black button" gesture. Never confusable with an input field.
 struct InkPrimaryButton: View {
@@ -138,7 +152,7 @@ struct InkPrimaryButton: View {
                 in: RoundedRectangle(cornerRadius: InkTheme.Radius.button, style: .continuous)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(InkPressStyle())
         .opacity(enabled ? 1 : 0.35)
         .disabled(!enabled)
     }

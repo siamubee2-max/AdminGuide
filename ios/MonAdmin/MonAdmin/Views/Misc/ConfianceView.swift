@@ -16,18 +16,6 @@ struct ConfianceView: View {
     }
 }
 
-struct FranceConnectView: View {
-    @Environment(AppEnvironment.self) private var environment
-
-    var body: some View {
-        ContentUnavailableView(
-            "FranceConnect",
-            systemImage: "flag.fill",
-            description: Text(L10n.t("fc.coming", language: environment.settings.language))
-        )
-        .navigationTitle("FranceConnect")
-    }
-}
 
 struct ProB2BView: View {
     @Environment(AppEnvironment.self) private var environment
@@ -84,43 +72,5 @@ struct ProB2BView: View {
             }
         }
         .navigationTitle(L10n.t("b2b.title", language: lang))
-    }
-}
-
-struct CommunauteView: View {
-    @Environment(AppEnvironment.self) private var environment
-
-    // Editorial content — French-only for now, pending real localized articles.
-    private let articles: [(id: String, title: String, summary: String)] = [
-        ("1", "Comprendre un avis d'imposition", "Les éléments essentiels à vérifier."),
-        ("2", "Réagir à une facture d'énergie", "Dates, montants et droits."),
-    ]
-
-    var body: some View {
-        List(articles, id: \.id) { article in
-            NavigationLink(value: article.id) {
-                VStack(alignment: .leading) {
-                    Text(article.title).font(.headline)
-                    Text(article.summary).font(.subheadline).foregroundStyle(.secondary)
-                }
-            }
-        }
-        .navigationTitle(L10n.t("community.title", language: environment.settings.language))
-        .navigationDestination(for: String.self) { id in
-            ArticleView(articleID: id)
-        }
-    }
-}
-
-struct ArticleView: View {
-    @Environment(AppEnvironment.self) private var environment
-    let articleID: String
-
-    var body: some View {
-        ScrollView {
-            Text("\(L10n.t("community.article", language: environment.settings.language)) \(articleID) — \(L10n.t("community.coming", language: environment.settings.language))")
-                .padding()
-        }
-        .navigationTitle(L10n.t("community.article", language: environment.settings.language))
     }
 }

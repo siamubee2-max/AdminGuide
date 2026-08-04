@@ -99,12 +99,6 @@ private struct SheetHost: View {
             ProB2BView()
         case .confiance:
             ConfianceView()
-        case .franceConnect:
-            FranceConnectView()
-        case .communaute:
-            CommunauteView()
-        case .article(let id):
-            ArticleView(articleID: id)
         }
     }
 }

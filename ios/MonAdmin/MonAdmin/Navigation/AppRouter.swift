@@ -14,9 +14,6 @@ enum AppSheet: Identifiable, Hashable {
     case faq
     case proB2B
     case confiance
-    case franceConnect
-    case communaute
-    case article(String)
 
     var id: String {
         switch self {
@@ -33,9 +30,6 @@ enum AppSheet: Identifiable, Hashable {
         case .faq: "faq"
         case .proB2B: "b2b"
         case .confiance: "trust"
-        case .franceConnect: "fc"
-        case .communaute: "community"
-        case .article(let id): "article-\(id)"
         }
     }
 }
