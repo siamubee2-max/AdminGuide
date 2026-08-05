@@ -2,7 +2,7 @@
 /**
  * AdminGuide — Edge Function smoke-test + optional secret provisioning
  *
- * Usage (depuis la racine du dépôt, après `npm install playwright`) :
+ * Usage (depuis la racine du dépôt, après `npm install && npx playwright install chromium`) :
  *
  *   # Tester seulement (secrets déjà configurés) :
  *   APP_API_KEY=ma_valeur node scripts/test-edge-function.mjs
@@ -13,6 +13,13 @@
  *   ANTHROPIC_API_KEY=sk-ant-... \
  *   OPENAI_API_KEY=sk-... \
  *   node scripts/test-edge-function.mjs
+ *
+ * Comportement fail-closed :
+ *   Quand APP_API_KEY n'est pas configuré côté Supabase, TOUTES les requêtes
+ *   retournent 503 — même avec un mauvais X-App-Key. La fonction ne peut pas
+ *   vérifier la clé si elle ne la connaît pas. C'est voulu (fail-closed).
+ *   Après `supabase secrets set APP_API_KEY=...`, les tests distincts 401/400
+ *   deviennent observables.
  *
  * Ouvre un rapport HTML dans Chromium à la fin.
  * Quitte avec code 1 si un test échoue.
@@ -68,8 +75,8 @@ async function provisionSecrets() {
     throw new Error(`Management API ${res.status}: ${body}`);
   }
 
-  console.log("✅  Secrets configurés — attente 3s pour propagation...");
-  await new Promise((r) => setTimeout(r, 3000));
+  console.log("✅  Secrets configurés — attente 5s pour propagation...");
+  await new Promise((r) => setTimeout(r, 5000));
   return toSet.map(([k]) => k);
 }
 
@@ -79,7 +86,8 @@ function buildTests() {
   return [
     {
       name: "Fail-closed (sans clé)",
-      description: "Sans X-App-Key → 503 si APP_API_KEY absent côté serveur, 401 sinon",
+      description:
+        "Sans X-App-Key → 503 si APP_API_KEY absent côté serveur (fail-closed), 401 sinon",
       expectedStatus: [401, 503],
       async run(req) {
         return req.post(`${FUNCTION_BASE}/analyze`, {
@@ -91,8 +99,11 @@ function buildTests() {
     },
     {
       name: "Mauvaise clé",
-      description: "X-App-Key incorrect → 401",
-      expectedStatus: [401],
+      description:
+        "X-App-Key incorrect → 401 quand APP_API_KEY est configuré, 503 sinon (fail-closed)",
+      // Quand APP_API_KEY n'est pas configuré côté serveur, la fonction ne peut
+      // pas comparer la clé fournie et retourne 503 pour toute requête.
+      expectedStatus: [401, 503],
       async run(req) {
         return req.post(`${FUNCTION_BASE}/analyze`, {
           headers: {
@@ -177,6 +188,7 @@ function buildReport(results, provisioned) {
   const pass = results.filter((r) => r.ok).length;
   const fail = results.filter((r) => !r.ok).length;
   const allGreen = fail === 0;
+  const inFailClosed = results.some((r) => r.actualStatus === 503);
 
   const rows = results
     .map(
@@ -197,6 +209,10 @@ function buildReport(results, provisioned) {
     ? `<p class="note warn">⚠️  Provisionnement demandé mais aucune valeur fournie.</p>`
     : `<p class="note">ℹ️  Secrets non provisionnés (SUPABASE_ACCESS_TOKEN absent).</p>`;
 
+  const failClosedNote = inFailClosed
+    ? `<p class="note warn">⚠️  <strong>Mode fail-closed détecté</strong> : APP_API_KEY n'est pas encore configuré côté Supabase. Configurez-le via <code>supabase secrets set APP_API_KEY=... --project-ref ${PROJECT_REF}</code> puis relancez avec APP_API_KEY en env local pour voir tous les tests.</p>`
+    : "";
+
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -208,6 +224,7 @@ function buildReport(results, provisioned) {
   .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 14px; margin-left: 8px; }
   .green { background: #d1fae5; color: #065f46; }
   .red   { background: #fee2e2; color: #991b1b; }
+  .amber { background: #fef3c7; color: #92400e; }
   .note  { font-size: 13px; color: #555; margin: 12px 0; }
   .note.warn { color: #b45309; }
   table  { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-top: 16px; }
@@ -225,9 +242,11 @@ function buildReport(results, provisioned) {
 <body>
 <h1>AdminGuide — Rapport de test Edge Function
   <span class="badge ${allGreen ? "green" : "red"}">${allGreen ? "TOUS VERTS" : `${fail} ÉCHEC(S)`}</span>
+  ${inFailClosed ? "<span class=\"badge amber\">FAIL-CLOSED</span>" : ""}
 </h1>
 <p style="color:#6b7280;font-size:13px">Endpoint : <code>${FUNCTION_BASE}</code> — ${new Date().toLocaleString("fr-FR")}</p>
 ${secretNote}
+${failClosedNote}
 <table>
   <thead><tr><th></th><th>Cas de test</th><th>Attendu</th><th>Obtenu</th><th>Corps</th></tr></thead>
   <tbody>${rows}</tbody>
@@ -287,12 +306,25 @@ function escHtml(s) {
     if (!ok) console.log(`       Corps : ${body?.slice(0, 120)}`);
   }
 
+  const inFailClosed = results.some((r) => r.actualStatus === 503);
+  if (inFailClosed) {
+    console.log(
+      "\n⚠️  Mode fail-closed : APP_API_KEY absent côté Supabase."
+    );
+    console.log(
+      "   → supabase secrets set APP_API_KEY=... --project-ref xoabtsjflcbmurmmaezx"
+    );
+    console.log(
+      "   Puis relancez avec APP_API_KEY=... en env local pour tous les tests.\n"
+    );
+  }
+
   // Rapport HTML
   const reportDir = join(process.cwd(), "scripts", ".report");
   mkdirSync(reportDir, { recursive: true });
   const reportPath = join(reportDir, "edge-function-test.html");
   writeFileSync(reportPath, buildReport(results, provisioned));
-  console.log(`\n📄  Rapport : ${reportPath}`);
+  console.log(`📄  Rapport : ${reportPath}`);
 
   // Ouvrir dans Chromium visible
   const viewBrowser = await chromium.launch({ headless: false });
