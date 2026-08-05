@@ -36,7 +36,7 @@ command -v supabase >/dev/null 2>&1 || {
   exit 1
 }
 
-echo "🔗  Lien vers le projet $PROJECT_REF…"
+echo "🔗  Lien vers le projet ${PROJECT_REF}…"
 supabase link --project-ref "$PROJECT_REF" --workdir "$SCRIPT_DIR/.."
 
 echo
