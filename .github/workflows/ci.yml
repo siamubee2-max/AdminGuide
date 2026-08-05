@@ -37,10 +37,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      # deno 2.9+ exige deno install avant deno check pour les imports npm:
-      - name: Install npm deps (deno)
-        working-directory: supabase/functions/ai
-        run: deno install --allow-scripts=npm:@peculiar/x509
+      # deno.json dans supabase/functions/ai/ configure nodeModulesDir:auto
+      # pour que les npm: specifiers soient résolus sans deno install explicite.
       - name: Typecheck
         working-directory: supabase/functions/ai
         run: deno check index.ts appAttest.ts
