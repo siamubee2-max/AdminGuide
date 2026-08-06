@@ -1,0 +1,1290 @@
+<title>Projection OODA - Portefeuille siamubee2-max</title>
+<style>
+  :root {
+    --bg: #FAFAF5;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F3F1EB;
+    --text: #1A1F2B;
+    --text-secondary: #5A6272;
+    --text-muted: #8C91A0;
+    --accent: #1E5078;
+    --gold: #9A7415;
+    --green: #2A7A4E;
+    --red: #A13D37;
+    --teal: #1B7A7A;
+    --border: #E0DDD5;
+    --border-light: #EDEAE3;
+    --bar-bg: #EDEAE3;
+    --observe-accent: #1E5078;
+    --orient-accent: #9A7415;
+    --decide-accent: #2A7A4E;
+    --act-accent: #1B7A7A;
+    --shadow: 0 1px 3px rgba(26,31,43,0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F1923;
+      --bg-card: #182635;
+      --bg-subtle: #1A2D3E;
+      --text: #E4E1D9;
+      --text-secondary: #9AA2B0;
+      --text-muted: #6B7385;
+      --accent: #5A9FD4;
+      --gold: #D4A94E;
+      --green: #4EAF7A;
+      --red: #D46B63;
+      --teal: #3EB5B5;
+      --border: #253545;
+      --border-light: #1E3040;
+      --bar-bg: #1E3040;
+      --observe-accent: #5A9FD4;
+      --orient-accent: #D4A94E;
+      --decide-accent: #4EAF7A;
+      --act-accent: #3EB5B5;
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1923;
+    --bg-card: #182635;
+    --bg-subtle: #1A2D3E;
+    --text: #E4E1D9;
+    --text-secondary: #9AA2B0;
+    --text-muted: #6B7385;
+    --accent: #5A9FD4;
+    --gold: #D4A94E;
+    --green: #4EAF7A;
+    --red: #D46B63;
+    --teal: #3EB5B5;
+    --border: #253545;
+    --border-light: #1E3040;
+    --bar-bg: #1E3040;
+    --observe-accent: #5A9FD4;
+    --orient-accent: #D4A94E;
+    --decide-accent: #4EAF7A;
+    --act-accent: #3EB5B5;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  :root[data-theme="light"] {
+    --bg: #FAFAF5;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F3F1EB;
+    --text: #1A1F2B;
+    --text-secondary: #5A6272;
+    --text-muted: #8C91A0;
+    --accent: #1E5078;
+    --gold: #9A7415;
+    --green: #2A7A4E;
+    --red: #A13D37;
+    --teal: #1B7A7A;
+    --border: #E0DDD5;
+    --border-light: #EDEAE3;
+    --bar-bg: #EDEAE3;
+    --observe-accent: #1E5078;
+    --orient-accent: #9A7415;
+    --decide-accent: #2A7A4E;
+    --act-accent: #1B7A7A;
+    --shadow: 0 1px 3px rgba(26,31,43,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+  }
+
+  /* ── Masthead ── */
+  .masthead {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .masthead-eyebrow {
+    font-family: Georgia, "Times New Roman", serif;
+    font-variant: small-caps;
+    letter-spacing: 0.2em;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+  .masthead h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--text);
+    text-wrap: balance;
+    margin-bottom: 0.5rem;
+  }
+  .masthead-sub {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  /* ── OODA Loop mini ── */
+  .ooda-loop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin: 1.75rem auto 0;
+    flex-wrap: wrap;
+  }
+  .ooda-node {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 5.5rem;
+    height: 2.2rem;
+    border-radius: 1.1rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-variant: small-caps;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: #fff;
+  }
+  .ooda-node.observe { background: var(--observe-accent); }
+  .ooda-node.orient { background: var(--orient-accent); }
+  .ooda-node.decide { background: var(--decide-accent); }
+  .ooda-node.act { background: var(--act-accent); }
+  .ooda-arrow {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  /* ── KPI Strip ── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  @media (max-width: 640px) {
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.1rem 1rem;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+  }
+  .kpi-value {
+    font-family: "SF Mono", "Cascadia Code", "Fira Code", Menlo, monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .kpi-value.accent { color: var(--accent); }
+  .kpi-value.gold { color: var(--gold); }
+  .kpi-value.green { color: var(--green); }
+  .kpi-value.teal { color: var(--teal); }
+  .kpi-note {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+
+  /* ── Sections ── */
+  .section {
+    margin-bottom: 3rem;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-phase {
+    font-family: Georgia, "Times New Roman", serif;
+    font-variant: small-caps;
+    letter-spacing: 0.15em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .section-phase.observe { background: var(--observe-accent); }
+  .section-phase.orient { background: var(--orient-accent); }
+  .section-phase.decide { background: var(--decide-accent); }
+  .section-phase.act { background: var(--act-accent); }
+  .section-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  /* ── Portfolio Grid ── */
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .portfolio-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.9rem 1rem;
+    box-shadow: var(--shadow);
+    border-left: 3px solid var(--border);
+  }
+  .portfolio-card.flagship { border-left-color: var(--gold); }
+  .portfolio-card.active { border-left-color: var(--accent); }
+  .portfolio-card.secondary { border-left-color: var(--text-muted); }
+  .portfolio-card.dormant { border-left-color: var(--border); opacity: 0.7; }
+
+  .portfolio-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+  }
+  .portfolio-card-name {
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  .portfolio-card-repos {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+  }
+  .portfolio-card-desc {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.4rem;
+  }
+  .portfolio-card-status {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .status-ready { color: var(--green); }
+  .status-active { color: var(--accent); }
+  .status-early { color: var(--gold); }
+  .status-dormant { color: var(--text-muted); }
+  .status-fragmented { color: var(--red); }
+
+  /* ── Observations list ── */
+  .obs-list {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .obs-list li {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    padding-left: 1.25rem;
+    position: relative;
+    line-height: 1.5;
+  }
+  .obs-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ── Market / SWOT ── */
+  .orient-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 640px) {
+    .orient-grid { grid-template-columns: 1fr; }
+  }
+  .orient-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  .orient-block h4 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.82rem;
+    font-variant: small-caps;
+    letter-spacing: 0.1em;
+    color: var(--orient-accent);
+    margin-bottom: 0.65rem;
+  }
+  .orient-block ul {
+    list-style: none;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .orient-block li {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    padding-left: 0.9rem;
+    position: relative;
+    line-height: 1.45;
+  }
+  .orient-block li::before {
+    content: ">";
+    position: absolute;
+    left: 0;
+    color: var(--orient-accent);
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.75rem;
+  }
+  .market-figures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 480px) {
+    .market-figures { grid-template-columns: 1fr; }
+  }
+  .market-fig {
+    text-align: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .market-fig-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+  .market-fig-value {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--orient-accent);
+    line-height: 1.2;
+  }
+  .market-fig-note {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+  }
+
+  /* ── Priority Matrix ── */
+  .priority-matrix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 480px) {
+    .priority-matrix { grid-template-columns: 1fr; }
+  }
+  .priority-cell {
+    padding: 1rem 1.1rem;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-light);
+    border-right: 1px solid var(--border-light);
+  }
+  .priority-cell:nth-child(2n) { border-right: none; }
+  .priority-cell:nth-last-child(-n+2) { border-bottom: none; }
+  @media (max-width: 480px) {
+    .priority-cell { border-right: none !important; }
+    .priority-cell:last-child { border-bottom: none; }
+  }
+  .priority-cell h4 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.78rem;
+    font-variant: small-caps;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+  }
+  .priority-cell.focus h4 { color: var(--gold); }
+  .priority-cell.cultivate h4 { color: var(--green); }
+  .priority-cell.watch h4 { color: var(--accent); }
+  .priority-cell.archive h4 { color: var(--text-muted); }
+  .priority-cell ul {
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .priority-cell li {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  .priority-cell li strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ── Financial Table ── */
+  .table-wrap {
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    background: var(--bg-card);
+    min-width: 700px;
+  }
+  th {
+    font-family: Georgia, "Times New Roman", serif;
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: right;
+    padding: 0.65rem 0.75rem;
+    border-bottom: 2px solid var(--border);
+    background: var(--bg-subtle);
+    white-space: nowrap;
+  }
+  th:first-child { text-align: left; }
+  td {
+    font-family: "SF Mono", "Cascadia Code", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    text-align: right;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--border-light);
+    white-space: nowrap;
+  }
+  td:first-child {
+    text-align: left;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.total-row td {
+    border-top: 2px solid var(--border);
+    font-weight: 700;
+    color: var(--text);
+    background: var(--bg-subtle);
+  }
+  .positive { color: var(--green); }
+  .negative { color: var(--red); }
+
+  /* Revenue bar in table */
+  .mrr-bar-cell {
+    padding-right: 0.5rem;
+  }
+  .mrr-bar-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+  .mrr-bar {
+    height: 10px;
+    border-radius: 2px;
+    min-width: 2px;
+    flex-shrink: 0;
+  }
+  .mrr-bar.b2c { background: var(--accent); }
+  .mrr-bar.b2b { background: var(--gold); }
+
+  /* ── Scenarios ── */
+  .scenarios {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 640px) {
+    .scenarios { grid-template-columns: 1fr; }
+  }
+  .scenario {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1.1rem;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .scenario.base {
+    border-color: var(--green);
+    border-width: 2px;
+  }
+  .scenario-label {
+    font-family: Georgia, "Times New Roman", serif;
+    font-variant: small-caps;
+    letter-spacing: 0.1em;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .scenario-revenue {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.15rem;
+  }
+  .scenario-revenue.pessimistic { color: var(--red); }
+  .scenario-revenue.base { color: var(--green); }
+  .scenario-revenue.optimistic { color: var(--gold); }
+  .scenario-detail {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .scenario-detail span {
+    display: block;
+  }
+
+  /* ── Cost breakdown ── */
+  .cost-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 640px) {
+    .cost-grid { grid-template-columns: 1fr; }
+  }
+  .cost-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  .cost-block h4 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-variant: small-caps;
+    letter-spacing: 0.1em;
+    font-size: 0.78rem;
+    color: var(--act-accent);
+    margin-bottom: 0.6rem;
+  }
+  .cost-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.25rem 0;
+    font-size: 0.82rem;
+    border-bottom: 1px dotted var(--border-light);
+  }
+  .cost-line:last-child { border-bottom: none; }
+  .cost-line-label { color: var(--text-secondary); }
+  .cost-line-value {
+    font-family: "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    color: var(--text);
+  }
+  .cost-line.total-line {
+    border-top: 1.5px solid var(--border);
+    border-bottom: none;
+    margin-top: 0.25rem;
+    padding-top: 0.45rem;
+    font-weight: 600;
+  }
+
+  /* ── Roadmap ── */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 640px) {
+    .roadmap { grid-template-columns: repeat(2, 1fr); }
+  }
+  .roadmap-quarter {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.9rem 1rem;
+    box-shadow: var(--shadow);
+  }
+  .roadmap-quarter h4 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-variant: small-caps;
+    letter-spacing: 0.1em;
+    font-size: 0.72rem;
+    color: var(--act-accent);
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .roadmap-quarter ul {
+    list-style: none;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .roadmap-quarter li {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    padding-left: 0.7rem;
+    position: relative;
+    line-height: 1.4;
+  }
+  .roadmap-quarter li::before {
+    content: "-";
+    position: absolute;
+    left: 0;
+    color: var(--act-accent);
+    font-weight: 700;
+  }
+
+  /* ── Footer ── */
+  .doc-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* ── Subsection titles ── */
+  .sub-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 0.85rem;
+    margin-top: 1.5rem;
+  }
+  .sub-title:first-child { margin-top: 0; }
+
+  .callout {
+    background: var(--bg-subtle);
+    border-left: 3px solid var(--gold);
+    padding: 0.85rem 1rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    border-radius: 0 4px 4px 0;
+    margin: 1.25rem 0;
+    line-height: 1.55;
+  }
+  .callout strong { color: var(--text); }
+
+  .inline-mono {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.85em;
+  }
+</style>
+
+<div class="page">
+
+  <!-- ── MASTHEAD ── -->
+  <header class="masthead">
+    <div class="masthead-eyebrow">Analyse strategique &middot; Aout 2026</div>
+    <h1>Projection de Rentabilite sur un An</h1>
+    <div class="masthead-sub">Portefeuille siamubee2-max &mdash; Cadre OODA</div>
+    <div class="ooda-loop">
+      <span class="ooda-node observe">Observer</span>
+      <span class="ooda-arrow">&rarr;</span>
+      <span class="ooda-node orient">Orienter</span>
+      <span class="ooda-arrow">&rarr;</span>
+      <span class="ooda-node decide">Decider</span>
+      <span class="ooda-arrow">&rarr;</span>
+      <span class="ooda-node act">Agir</span>
+    </div>
+  </header>
+
+  <!-- ── KPI STRIP ── -->
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">Repositories</div>
+      <div class="kpi-value accent">45</div>
+      <div class="kpi-note">8 lignes produit identifiees</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Revenu projete Y1</div>
+      <div class="kpi-value gold">12 000 &euro;</div>
+      <div class="kpi-note">Scenario de base</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">MRR cible M12</div>
+      <div class="kpi-value green">2 119 &euro;</div>
+      <div class="kpi-note">B2C + B2B combines</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Point d&rsquo;equilibre</div>
+      <div class="kpi-value teal">Mois 3</div>
+      <div class="kpi-note">Revenus > Couts</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- ── OBSERVE ── -->
+  <!-- ══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-phase observe">Observe</span>
+      <span class="section-title">Cartographie du portefeuille</span>
+    </div>
+
+    <div class="portfolio-grid">
+      <div class="portfolio-card flagship">
+        <div class="portfolio-card-header">
+          <span class="portfolio-card-name">AdminGuide</span>
+          <span class="portfolio-card-repos">2 repos</span>
+        </div>
+        <div class="portfolio-card-desc">Assistant admin IA pour seniors. Analyse de courrier par camera, explication en langage simple, niveaux d'urgence. iOS natif + Supabase + Claude AI.</div>
+        <div class="portfolio-card-status status-ready">Pret au lancement &bull; Double monetisation B2C + B2B</div>
+      </div>
+      <div class="portfolio-card active">
+        <div class="portfolio-card-header">
+          <span class="portfolio-card-name">AppelMalin</span>
+          <span class="portfolio-card-repos">3 repos</span>
+        </div>
+        <div class="portfolio-card-desc">Application d'appels intelligents. Derniere activite le 3 aout 2026.</div>
+        <div class="portfolio-card-status status-active">Developpement actif</div>
+      </div>
+      <div class="portfolio-card active">
+        <div class="portfolio-card-header">
+          <span class="portfolio-card-name">NutriSnap AI</span>
+          <span class="portfolio-card-repos">2 repos</span>
+        </div>
+        <div class="portfolio-card-desc">Scanner nutrition propulse par IA. App + site vitrine.</div>
+        <div class="portfolio-card-status status-active">Developpement actif</div>
+      </div>
+      <div class="portfolio-card active">
+        <div class="portfolio-card-header">
+          <span class="portfolio-card-name">Pub</span>
+          <span class="portfolio-card-repos">1 repo</span>
+        </div>
+        <div class="portfolio-card-desc">Outil publicitaire / gestion de campagnes.</div>
+        <div class="portfolio-card-status status-early">Phase initiale</div>
+      </div>
+      <div class="portfolio-card secondary">
+        <div class="portfolio-card-header">
+          <span class="portfolio-card-name">SafeCycle</span>
+          <span class="portfolio-card-repos">3 repos</span>
+        </div>
+        <div class="portfolio-card-desc">Securite cycliste. iOS + Android + certificats. Multi-plateforme.</div>
+        <div class="portfolio-card-status status-active">Developpement actif</div>
+      </div>
+      <div class="portfolio-card secondary">
+        <div class="portfolio-card-header">
+          <span class="portfolio-card-name">RestEasy</span>
+          <span class="portfolio-card-repos">1 repo</span>
+        </div>
+        <div class="portfolio-card-desc">Application repos / sommeil.</div>
+        <div class="portfolio-card-status status-early">Phase initiale</div>
+      </div>
+      <div class="portfolio-card dormant">
+        <div class="portfolio-card-header">
+          <span class="portfolio-card-name">Ecosysteme Pet</span>
+          <span class="portfolio-card-repos">9 repos</span>
+        </div>
+        <div class="portfolio-card-desc">Barkly, Doglife360, LesCrocsMalins, Purrly. Portefeuille animalier fragmente sur 9 repos sans produit unifie.</div>
+        <div class="portfolio-card-status status-fragmented">Fragmente &bull; Aucun produit final</div>
+      </div>
+      <div class="portfolio-card dormant">
+        <div class="portfolio-card-header">
+          <span class="portfolio-card-name">L'Ecrin Virtuel</span>
+          <span class="portfolio-card-repos">9 repos</span>
+        </div>
+        <div class="portfolio-card-desc">Ecrin a bijoux virtuel. 9 repos avec iterations multiples (Swift, Replit, Base44). Derniere activite significative en juin.</div>
+        <div class="portfolio-card-status status-dormant">Dormant &bull; Cout irrecuperable</div>
+      </div>
+      <div class="portfolio-card dormant">
+        <div class="portfolio-card-header">
+          <span class="portfolio-card-name">Outils & Divers</span>
+          <span class="portfolio-card-repos">15 repos</span>
+        </div>
+        <div class="portfolio-card-desc">methodo, adcampaign, autovid-saas, STLIMG, sites-vitrines-demo, christophe-weber, sanora-legal, coloring-book, pixel-perfect-match&hellip;</div>
+        <div class="portfolio-card-status status-dormant">Support / Experimentations</div>
+      </div>
+    </div>
+
+    <ul class="obs-list">
+      <li><strong>45 repositories</strong> pour un developpeur solo &mdash; fragmentation severe des efforts</li>
+      <li><strong>AdminGuide est le seul produit pret au lancement</strong> avec double monetisation (B2C abonnements + B2B EHPAD), stack technique mature et documentation ASO complete</li>
+      <li><strong>18 repos</strong> (40%) sont consacres a deux projets sans produit final : L'Ecrin Virtuel (9) et l'ecosysteme Pet (9)</li>
+      <li><strong>Aucun revenu actuel</strong> &mdash; tout le portefeuille est en pre-lancement</li>
+      <li><strong>Securite a traiter</strong> : 9 cles API exposees dans l'historique Git (checklist de revocation documentee)</li>
+      <li><strong>Pricing AdminGuide</strong> : Essentiel 9,99 &euro;/mois ou 59,99 &euro;/an, Famille 14,99 &euro;/mois ou 99,99 &euro;/an, B2B Starter 79 &euro; &rarr; Enterprise 299 &euro;/mois</li>
+    </ul>
+  </section>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- ── ORIENT ── -->
+  <!-- ══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-phase orient">Orient</span>
+      <span class="section-title">Analyse Marche &amp; Positionnement</span>
+    </div>
+
+    <div class="sub-title">Dimensionnement du marche AdminGuide</div>
+    <div class="market-figures">
+      <div class="market-fig">
+        <div class="market-fig-label">TAM (France)</div>
+        <div class="market-fig-value">15 M</div>
+        <div class="market-fig-note">Personnes de +60 ans</div>
+      </div>
+      <div class="market-fig">
+        <div class="market-fig-label">SAM (Cible directe)</div>
+        <div class="market-fig-value">5 M</div>
+        <div class="market-fig-note">Seniors equipes smartphone</div>
+      </div>
+      <div class="market-fig">
+        <div class="market-fig-label">SOM (Objectif Y1)</div>
+        <div class="market-fig-value">5 500</div>
+        <div class="market-fig-note">Telechargements 0,01% SAM</div>
+      </div>
+    </div>
+
+    <div class="orient-grid">
+      <div class="orient-block">
+        <h4>Forces</h4>
+        <ul>
+          <li>IA de pointe (Claude Sonnet 5 + fallback OpenAI)</li>
+          <li>Double canal de revenus B2C + B2B EHPAD</li>
+          <li>Accessibilite native (VoiceOver, Dynamic Type, Siri)</li>
+          <li>Creneau seniors peu concurrence en France</li>
+          <li>ASO avance, i18n 6 langues preparee</li>
+          <li>Architecture securisee (App Attest, proxy serveur)</li>
+        </ul>
+      </div>
+      <div class="orient-block">
+        <h4>Faiblesses</h4>
+        <ul>
+          <li>Developpeur solo &rarr; bande passante limitee</li>
+          <li>Attention dispersee sur 45 repos</li>
+          <li>Pas de revenus actuels ni de validation marche</li>
+          <li>B2B necessite un cycle de vente complexe</li>
+          <li>9 cles API a revoquer avant lancement</li>
+          <li>Pricing encore indecis (ecart doc ASO vs config)</li>
+        </ul>
+      </div>
+      <div class="orient-block">
+        <h4>Opportunites</h4>
+        <ul>
+          <li>7 500 EHPAD en France &mdash; marche B2B vierge</li>
+          <li>Saison fiscale (mars-juin) = pic de demande naturel</li>
+          <li>Aidants familiaux = vecteur d'acquisition viral</li>
+          <li>Programme Small Business Apple (15% commission)</li>
+          <li>Subventions tech pour seniors (Silver Economy)</li>
+        </ul>
+      </div>
+      <div class="orient-block">
+        <h4>Menaces</h4>
+        <ul>
+          <li>Concurrents : SOS Papier, MyAdmin IA, SwiftScan AI</li>
+          <li>Apple et Google pourraient integrer l'analyse de courrier</li>
+          <li>Couts API IA proportionnels a l'usage (pas fixes)</li>
+          <li>RGPD &mdash; traitement de documents sensibles</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Constat strategique :</strong> AdminGuide est votre seul actif monetisable a court terme. Le canal B2B EHPAD est un avantage concurrentiel unique &mdash; aucun concurrent identifie ne le propose. La fragmentation du portefeuille (45 repos, 8 lignes produit) est le risque principal : chaque heure passee sur un projet secondaire est une heure volee au flagship.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- ── DECIDE ── -->
+  <!-- ══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-phase decide">Decide</span>
+      <span class="section-title">Matrice de Priorite</span>
+    </div>
+
+    <div class="priority-matrix">
+      <div class="priority-cell focus">
+        <h4>Focus &mdash; All-in</h4>
+        <ul>
+          <li><strong>AdminGuide</strong> &mdash; 100% des efforts Q1-Q2. Lancer l'app, signer les premiers EHPAD, atteindre le MRR de base.</li>
+        </ul>
+      </div>
+      <div class="priority-cell cultivate">
+        <h4>Cultiver &mdash; Pari secondaire</h4>
+        <ul>
+          <li><strong>NutriSnap AI</strong> &mdash; Lancement Q3 si AdminGuide valide. Marche porteur (health-tech + IA).</li>
+          <li><strong>AppelMalin</strong> &mdash; Evaluer traction. Potentiel de synergie avec AdminGuide (cible seniors).</li>
+        </ul>
+      </div>
+      <div class="priority-cell watch">
+        <h4>Observer &mdash; En veille</h4>
+        <ul>
+          <li><strong>SafeCycle</strong> &mdash; Produit viable mais marche different. Reprendre si capacite disponible.</li>
+          <li><strong>Pub</strong> &mdash; Evaluer la pertinence strategique.</li>
+          <li><strong>RestEasy</strong> &mdash; Trop tot pour juger.</li>
+        </ul>
+      </div>
+      <div class="priority-cell archive">
+        <h4>Archiver &mdash; Ne plus investir</h4>
+        <ul>
+          <li><strong>L'Ecrin Virtuel</strong> &mdash; 9 repos, cout irrecuperable. Archiver.</li>
+          <li><strong>Ecosysteme Pet</strong> &mdash; 9 repos, pas de produit. Archiver.</li>
+          <li><strong>15 repos outils/divers</strong> &mdash; Conserver en l'etat, zero maintenance.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Regle des 80/20 :</strong> Concentrer 80% du temps de developpement sur AdminGuide. Les 20% restants sur la preparation de NutriSnap AI (Q3+). Tout le reste est gele jusqu'a ce qu'AdminGuide genere un MRR stable de 2&nbsp;000&nbsp;&euro;+.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- ── ACT ── -->
+  <!-- ══════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-phase act">Act</span>
+      <span class="section-title">Projections Financieres &amp; Plan d'Execution</span>
+    </div>
+
+    <div class="sub-title">Projection mensuelle &mdash; Scenario de base</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mois</th>
+            <th>DL Cumul</th>
+            <th>Abon. B2C</th>
+            <th>MRR B2C</th>
+            <th>Clients B2B</th>
+            <th>MRR B2B</th>
+            <th>MRR Total</th>
+            <th>Couts</th>
+            <th>Resultat</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>M1 &middot; Sept</td>
+            <td>400</td>
+            <td>12</td>
+            <td>90 &euro;</td>
+            <td>0</td>
+            <td>0 &euro;</td>
+            <td>90 &euro;</td>
+            <td>230 &euro;</td>
+            <td class="negative">-140 &euro;</td>
+          </tr>
+          <tr>
+            <td>M2 &middot; Oct</td>
+            <td>700</td>
+            <td>20</td>
+            <td>150 &euro;</td>
+            <td>0</td>
+            <td>0 &euro;</td>
+            <td>150 &euro;</td>
+            <td>230 &euro;</td>
+            <td class="negative">-80 &euro;</td>
+          </tr>
+          <tr>
+            <td>M3 &middot; Nov</td>
+            <td>1 050</td>
+            <td>30</td>
+            <td>225 &euro;</td>
+            <td>1</td>
+            <td>79 &euro;</td>
+            <td>304 &euro;</td>
+            <td>250 &euro;</td>
+            <td class="positive">+54 &euro;</td>
+          </tr>
+          <tr>
+            <td>M4 &middot; Dec</td>
+            <td>1 450</td>
+            <td>40</td>
+            <td>300 &euro;</td>
+            <td>2</td>
+            <td>228 &euro;</td>
+            <td>528 &euro;</td>
+            <td>270 &euro;</td>
+            <td class="positive">+258 &euro;</td>
+          </tr>
+          <tr>
+            <td>M5 &middot; Jan</td>
+            <td>1 900</td>
+            <td>51</td>
+            <td>383 &euro;</td>
+            <td>2</td>
+            <td>228 &euro;</td>
+            <td>611 &euro;</td>
+            <td>290 &euro;</td>
+            <td class="positive">+321 &euro;</td>
+          </tr>
+          <tr>
+            <td>M6 &middot; Fev</td>
+            <td>2 400</td>
+            <td>62</td>
+            <td>465 &euro;</td>
+            <td>3</td>
+            <td>307 &euro;</td>
+            <td>772 &euro;</td>
+            <td>320 &euro;</td>
+            <td class="positive">+452 &euro;</td>
+          </tr>
+          <tr>
+            <td>M7 &middot; Mars</td>
+            <td>2 900</td>
+            <td>73</td>
+            <td>548 &euro;</td>
+            <td>4</td>
+            <td>456 &euro;</td>
+            <td>1 004 &euro;</td>
+            <td>350 &euro;</td>
+            <td class="positive">+654 &euro;</td>
+          </tr>
+          <tr>
+            <td>M8 &middot; Avr</td>
+            <td>3 500</td>
+            <td>85</td>
+            <td>638 &euro;</td>
+            <td>5</td>
+            <td>535 &euro;</td>
+            <td>1 173 &euro;</td>
+            <td>380 &euro;</td>
+            <td class="positive">+793 &euro;</td>
+          </tr>
+          <tr>
+            <td>M9 &middot; Mai</td>
+            <td>4 200</td>
+            <td>100</td>
+            <td>750 &euro;</td>
+            <td>6</td>
+            <td>834 &euro;</td>
+            <td>1 584 &euro;</td>
+            <td>420 &euro;</td>
+            <td class="positive">+1 164 &euro;</td>
+          </tr>
+          <tr>
+            <td>M10 &middot; Juin</td>
+            <td>4 700</td>
+            <td>108</td>
+            <td>810 &euro;</td>
+            <td>7</td>
+            <td>983 &euro;</td>
+            <td>1 793 &euro;</td>
+            <td>450 &euro;</td>
+            <td class="positive">+1 343 &euro;</td>
+          </tr>
+          <tr>
+            <td>M11 &middot; Juil</td>
+            <td>5 150</td>
+            <td>114</td>
+            <td>855 &euro;</td>
+            <td>7</td>
+            <td>983 &euro;</td>
+            <td>1 838 &euro;</td>
+            <td>470 &euro;</td>
+            <td class="positive">+1 368 &euro;</td>
+          </tr>
+          <tr>
+            <td>M12 &middot; Aout</td>
+            <td>5 650</td>
+            <td>121</td>
+            <td>908 &euro;</td>
+            <td>9</td>
+            <td>1 211 &euro;</td>
+            <td>2 119 &euro;</td>
+            <td>500 &euro;</td>
+            <td class="positive">+1 619 &euro;</td>
+          </tr>
+          <tr class="total-row">
+            <td>Total Y1</td>
+            <td></td>
+            <td></td>
+            <td>6 122 &euro;</td>
+            <td></td>
+            <td>5 844 &euro;</td>
+            <td>11 966 &euro;</td>
+            <td>4 160 &euro;</td>
+            <td class="positive">+7 806 &euro;</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Hypotheses du modele :</strong> ARPU B2C ~7,50 &euro;/mois (mix annuel/mensuel), conversion freemium 3%, churn mensuel 7%, commission Apple 15% (Small Business Program). B2B : cycle de vente 2-3 mois, mix Starter/Pro/Enterprise. Le resultat net ci-dessus est avant commission Apple sur le B2C (~918 &euro; Y1).
+    </div>
+
+    <div class="sub-title">Trois scenarios de revenus annuels</div>
+    <div class="scenarios">
+      <div class="scenario">
+        <div class="scenario-label">Pessimiste (P25)</div>
+        <div class="scenario-revenue pessimistic">6 000 &euro;</div>
+        <div class="scenario-detail">
+          <span>MRR M12 : 1 100 &euro;</span>
+          <span>2 500 DL &bull; 50 abonnes</span>
+          <span>3 contrats B2B</span>
+          <span>Net apres couts : +2 500 &euro;</span>
+        </div>
+      </div>
+      <div class="scenario base">
+        <div class="scenario-label">Base (P50)</div>
+        <div class="scenario-revenue base">12 000 &euro;</div>
+        <div class="scenario-detail">
+          <span>MRR M12 : 2 119 &euro;</span>
+          <span>5 650 DL &bull; 121 abonnes</span>
+          <span>9 contrats B2B</span>
+          <span>Net apres couts : +7 800 &euro;</span>
+        </div>
+      </div>
+      <div class="scenario">
+        <div class="scenario-label">Optimiste (P75)</div>
+        <div class="scenario-revenue optimistic">28 000 &euro;</div>
+        <div class="scenario-detail">
+          <span>MRR M12 : 4 800 &euro;</span>
+          <span>12 000 DL &bull; 280 abonnes</span>
+          <span>15 contrats B2B</span>
+          <span>Net apres couts : +22 500 &euro;</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-title">Structure de couts mensuelle</div>
+    <div class="cost-grid">
+      <div class="cost-block">
+        <h4>Couts fixes</h4>
+        <div class="cost-line">
+          <span class="cost-line-label">Apple Developer Program</span>
+          <span class="cost-line-value">8 &euro;/mois</span>
+        </div>
+        <div class="cost-line">
+          <span class="cost-line-label">Domaine adminguide.app</span>
+          <span class="cost-line-value">2 &euro;/mois</span>
+        </div>
+        <div class="cost-line">
+          <span class="cost-line-label">Supabase Pro</span>
+          <span class="cost-line-value">25 &euro;/mois</span>
+        </div>
+        <div class="cost-line">
+          <span class="cost-line-label">Hebergement backend (Hono)</span>
+          <span class="cost-line-value">10 &euro;/mois</span>
+        </div>
+        <div class="cost-line total-line">
+          <span class="cost-line-label">Total fixes</span>
+          <span class="cost-line-value">45 &euro;/mois</span>
+        </div>
+      </div>
+      <div class="cost-block">
+        <h4>Couts variables (estimes a M12)</h4>
+        <div class="cost-line">
+          <span class="cost-line-label">API Anthropic Claude</span>
+          <span class="cost-line-value">120 &euro;/mois</span>
+        </div>
+        <div class="cost-line">
+          <span class="cost-line-label">API OpenAI (vision + TTS + STT)</span>
+          <span class="cost-line-value">80 &euro;/mois</span>
+        </div>
+        <div class="cost-line">
+          <span class="cost-line-label">Commission Apple (15% B2C)</span>
+          <span class="cost-line-value">136 &euro;/mois</span>
+        </div>
+        <div class="cost-line">
+          <span class="cost-line-label">Marketing / ASA</span>
+          <span class="cost-line-value">200 &euro;/mois</span>
+        </div>
+        <div class="cost-line total-line">
+          <span class="cost-line-label">Total variables (M12)</span>
+          <span class="cost-line-value">~536 &euro;/mois</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-title">Feuille de route trimestrielle</div>
+    <div class="roadmap">
+      <div class="roadmap-quarter">
+        <h4>Q1 &middot; Sept &ndash; Nov</h4>
+        <ul>
+          <li>Revoquer les 9 cles API exposees</li>
+          <li>Activer App Attest en mode enforce</li>
+          <li>Soumettre AdminGuide v1.0 sur l'App Store</li>
+          <li>Lancer la landing page + newsletter</li>
+          <li>Demarrer la prospection B2B EHPAD (10 contacts)</li>
+          <li>Archiver les repos L'Ecrin + Pet</li>
+        </ul>
+      </div>
+      <div class="roadmap-quarter">
+        <h4>Q2 &middot; Dec &ndash; Fev</h4>
+        <ul>
+          <li>Iterer sur les retours utilisateurs</li>
+          <li>Signer les 2 premiers contrats B2B</li>
+          <li>Activer les Custom Product Pages (CPP)</li>
+          <li>Lancer les In-App Events (saison fiscale)</li>
+          <li>Tester les Apple Search Ads</li>
+          <li>Evaluer AppelMalin pour synergie seniors</li>
+        </ul>
+      </div>
+      <div class="roadmap-quarter">
+        <h4>Q3 &middot; Mars &ndash; Mai</h4>
+        <ul>
+          <li>Pic saisonnier declarations fiscales</li>
+          <li>Pousser les partenariats EHPAD (objectif 6)</li>
+          <li>Lancer NutriSnap AI en mode minimal</li>
+          <li>Explorer les subventions Silver Economy</li>
+          <li>Internationaliser (DE, IT prioritaires)</li>
+        </ul>
+      </div>
+      <div class="roadmap-quarter">
+        <h4>Q4 &middot; Juin &ndash; Aout</h4>
+        <ul>
+          <li>Objectif 9 contrats B2B actifs</li>
+          <li>Evaluer recrutement freelance (commercial B2B)</li>
+          <li>Preparer la V2 (dashboard famille web)</li>
+          <li>Bilan OODA cycle 1 &rarr; relancer le cycle</li>
+          <li>Cible : MRR 2 000 &euro;+ stable</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Levier critique &mdash; le canal B2B :</strong> A M12, le B2B represente 57% du MRR total avec seulement 9 clients. Un seul contrat Enterprise (299 &euro;/mois) equivaut a 40 abonnes B2C. Consacrer 30% du temps commercial a la prospection EHPAD des Q1 est le levier a plus fort ROI du portefeuille. Le Salon Paris Healthcare Week (mai 2027) sera un point de contact cle.
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="doc-footer">
+    Analyse OODA generee le 6 aout 2026 &middot; Portefeuille siamubee2-max<br>
+    Hypotheses basees sur l'audit de 45 repositories et l'analyse approfondie d'AdminGuide<br>
+    Ce document constitue le cycle OODA n&deg;1 &mdash; a reiterer tous les 2 mois
+  </footer>
+
+</div>
