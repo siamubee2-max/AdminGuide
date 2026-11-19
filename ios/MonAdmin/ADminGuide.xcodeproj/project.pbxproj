@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		03EC62465C017B509C1A1F33 /* BackendAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B800EDB2F985E403F9C5D9 /* BackendAPIClient.swift */; };
 		044FEBDFF78FB5C36DB3F9DC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6AE4FC27C7E52C75F8FA6EF3 /* PrivacyInfo.xcprivacy */; };
+		08D4B1773E8D0D6119422993 /* VisualChecksUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D865766C4696CDD7846284A8 /* VisualChecksUITests.swift */; };
 		0B69B8ED81F5307F09056E2B /* AIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F8818B9E6B1889FD492680 /* AIService.swift */; };
 		156AF0C0A849317B40DBC93E /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 441450DC1D4F97EA5083C056 /* DashboardView.swift */; };
 		1C6A34F82E52B5DB0EF93F98 /* AdminDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864500ACCE4EDB7EBFA3B8F2 /* AdminDocument.swift */; };
@@ -150,6 +151,7 @@
 		C5CB17899358D65069A0E1C2 /* MonAdminUnitTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MonAdminUnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFBC5428AC3B8EB7FCB5C5B2 /* PremiumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumView.swift; sourceTree = "<group>"; };
 		D4285FABDA127BF9CE2FD4FA /* VocalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocalView.swift; sourceTree = "<group>"; };
+		D865766C4696CDD7846284A8 /* VisualChecksUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualChecksUITests.swift; sourceTree = "<group>"; };
 		D8AAB8DD7D823A4E50A0E272 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		DB5EEBC2DA7B4280665F6605 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		DEE5D8F68562C8EADE588F42 /* FamilyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyStore.swift; sourceTree = "<group>"; };
@@ -319,6 +321,7 @@
 			isa = PBXGroup;
 			children = (
 				EE5285DC4BFB4DD1A94F608E /* ScreenshotTests.swift */,
+				D865766C4696CDD7846284A8 /* VisualChecksUITests.swift */,
 			);
 			path = MonAdminScreenshotTests;
 			sourceTree = "<group>";
@@ -590,6 +593,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CCB92517E2A435609AD8A867 /* ScreenshotTests.swift in Sources */,
+				08D4B1773E8D0D6119422993 /* VisualChecksUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
