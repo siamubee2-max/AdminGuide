@@ -19,11 +19,20 @@ struct RiskBanner: View {
     var body: some View {
         if level != .aucun {
             VStack(alignment: .leading, spacing: 10) {
-                Label(L10n.t(isHigh ? "risk.high.title" : "risk.check.title", language: language),
-                      systemImage: isHigh ? "exclamationmark.shield.fill" : "shield.lefthalf.filled")
-                    .appFont(19, weight: .bold, relativeTo: .headline)
-                    .foregroundStyle(tint)
-                    .accessibilityAddTraits(.isHeader)
+                // Titre en couleur de texte principale : la teinte d'alerte seule
+                // n'atteint pas le contraste AA sur le fond du bandeau (surtout
+                // l'orange en mode clair). L'icône garde la teinte ; le sens est
+                // porté par le texte.
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: isHigh ? "exclamationmark.shield.fill" : "shield.lefthalf.filled")
+                        .foregroundStyle(tint)
+                        .accessibilityHidden(true)
+                    Text(L10n.t(isHigh ? "risk.high.title" : "risk.check.title", language: language))
+                        .appFont(19, weight: .bold, relativeTo: .headline)
+                        .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
                 Text(L10n.t(isHigh ? "risk.high.advice" : "risk.check.advice", language: language))
                     .appFont(17)
                     .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
@@ -32,9 +41,11 @@ struct RiskBanner: View {
                         .appFont(16)
                         .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
                 }
+                // Couleur principale, pas « secondaire » : le gris secondaire est
+                // sous 4,5:1 sur le fond teinté du bandeau en mode clair.
                 Text(L10n.t("risk.footer", language: language))
                     .appFont(15)
-                    .foregroundStyle(InkTheme.Colors.secondary(colorScheme))
+                    .foregroundStyle(InkTheme.Colors.foreground(colorScheme))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(InkTheme.Spacing.lg)
