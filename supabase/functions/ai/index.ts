@@ -14,6 +14,7 @@
 
 import { decodeBase64, encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { getChallenge, verifyAssertion, verifyAttestation } from "./appAttest.ts";
+import { normalizeAnalysis } from "./analysisSchema.ts";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
@@ -146,7 +147,11 @@ Réponds UNIQUEMENT en JSON valide avec cette structure exacte:
   "dateLimite": "Date limite si applicable ou null",
   "explication": "Explication simple en 2-3 phrases",
   "action": "Ce que la personne doit faire concrètement",
-  "contenuBrut": "Transcription complète et fidèle du texte visible sur le document, mot pour mot, en conservant la structure (paragraphes, sauts de ligne). Ne résume pas, recopie tout le texte."
+  "contenuBrut": "Transcription complète et fidèle du texte visible sur le document, mot pour mot, en conservant la structure (paragraphes, sauts de ligne). Ne résume pas, recopie tout le texte.",
+  "actions": ["Codes parmi: payer, envoyer, contester, appeler, conserver, prendre_rdv, fournir_justificatif, verifier_arnaque, ignorer. 1 à 3 codes, le plus utile en premier. Liste vide si aucune action."],
+  "niveauRisque": "aucun|a_verifier|eleve",
+  "signauxRisque": ["Signaux de risque factuels et courts, ex: paiement demandé par carte cadeau. Liste vide si aucun."],
+  "resumeProche": "Résumé de 2 phrases pour un proche, sans numéro de compte ni détail médical"
 }
 
 Catégories disponibles:
@@ -163,7 +168,15 @@ Catégories disponibles:
 Critères d'urgence:
 - vert: Information, rien à faire, à conserver
 - orange: Action requise cette semaine ou dans les 15 jours
-- rouge: Urgent, action immédiate requise, date limite proche (< 7 jours), huissier, mise en demeure`;
+- rouge: Urgent, action immédiate requise, date limite proche (< 7 jours), huissier, mise en demeure
+
+Lecture du document (les 6 questions):
+- Réponds à: c'est quoi, est-ce urgent, est-ce une arnaque, que faire, comment le faire, qui peut aider.
+- Pour "actions", utilise uniquement les codes listés. Ne traduis jamais les codes.
+- Ne dis jamais avec certitude qu'un document est une arnaque. Parle de "signaux de risque" et laisse la personne juger.
+- Signaux typiques: paiement demandé par carte cadeau, crypto-monnaie ou virement vers un compte inconnu, menace de sanction immédiate, demande de code ou de mot de passe. Si l'un est présent, niveauRisque "eleve".
+- Ne donne jamais de lien web, de numéro de téléphone ou d'adresse. Indique seulement le nom de l'organisme officiel, pour que la personne le retrouve elle-même.
+- Ne pousse jamais au paiement. Le paiement est toujours une décision de la personne.`;
 
 function getSystemPromptAnalyse(language: string): string {
   if (language === "fr") return SYSTEM_PROMPT_ANALYSE_FR;
@@ -195,8 +208,14 @@ Respond ONLY in valid JSON with this exact structure:
   "dateLimite": "Deadline if applicable or null",
   "explication": "Simple explanation in 2-3 sentences in ${langName}",
   "action": "What the person should do concretely in ${langName}",
-  "contenuBrut": "Complete and faithful transcription of the visible text on the document, word for word, keeping the structure."
+  "contenuBrut": "Complete and faithful transcription of the visible text on the document, word for word, keeping the structure.",
+  "actions": ["Codes among: payer, envoyer, contester, appeler, conserver, prendre_rdv, fournir_justificatif, verifier_arnaque, ignorer. 1 to 3 codes, most useful first. Empty array if no action."],
+  "niveauRisque": "aucun|a_verifier|eleve",
+  "signauxRisque": ["Short factual risk signals, e.g. payment requested by gift card. Empty array if none."],
+  "resumeProche": "Two-sentence summary for a family member, without account numbers or medical details"
 }
+
+The codes in "actions" and "niveauRisque" must stay in these exact values, whatever the language.
 
 Available categories:
 - sante: Social security, health insurance, medical reimbursements
@@ -212,7 +231,15 @@ Available categories:
 Urgency criteria:
 - vert: Information, nothing to do, keep it
 - orange: Action required this week or within 15 days
-- rouge: Urgent, immediate action required, deadline close (< 7 days), bailiff, formal notice`;
+- rouge: Urgent, immediate action required, deadline close (< 7 days), bailiff, formal notice
+
+Reading the document (the 6 questions):
+- Answer: what is it, is it urgent, is it a scam, what to do, how to do it, who can help.
+- For "actions", use only the listed codes. Never translate the codes.
+- Never state with certainty that a document is a scam. Speak of "risk signals" and let the person judge.
+- Typical signals: payment requested by gift card, cryptocurrency or transfer to an unknown account, threat of immediate penalty, request for a code or password. If one is present, niveauRisque "eleve".
+- Never give a web link, phone number or address. Only name the official body, so the person can find it themselves.
+- Never push toward payment. Paying is always the person's decision.`;
 }
 
 const SYSTEM_PROMPT_REPONSE_FR = `Tu es AdminGuide, un assistant qui aide les seniors à rédiger des réponses aux courriers administratifs.
@@ -297,10 +324,10 @@ async function handleAnalyze(body: any): Promise<Response> {
   }
 
   if (ANTHROPIC_API_KEY) {
-    const result = await analyzeWithClaude(imageBase64, language);
+    const result = normalizeAnalysis(await analyzeWithClaude(imageBase64, language));
     return json({ success: true, result });
   } else if (OPENAI_API_KEY) {
-    const result = await analyzeWithOpenAI(imageBase64, language);
+    const result = normalizeAnalysis(await analyzeWithOpenAI(imageBase64, language));
     return json({ success: true, result });
   }
   console.error("[AI] No AI API key configured");

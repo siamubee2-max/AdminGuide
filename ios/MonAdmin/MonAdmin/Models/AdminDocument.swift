@@ -15,6 +15,13 @@ struct AdminDocument: Identifiable, Codable, Sendable, Hashable {
     var imagePath: String?
     var dateAjout: String
     var contenuBrut: String?
+    /// Actions proposées, par ordre de priorité. `nil` pour les documents anciens.
+    var actions: [DocumentAction]? = nil
+    /// Signaux de risque factuels, jamais un verdict. `nil` si non évalué.
+    var riskSignals: [String]? = nil
+    var scamRisk: ScamRiskLevel? = nil
+    /// Résumé à partager avec un proche.
+    var familySummary: String? = nil
 
     init(
         id: Int64 = AdminDocument.nextLocalID(),
@@ -30,7 +37,11 @@ struct AdminDocument: Identifiable, Codable, Sendable, Hashable {
         categorie: DocumentCategory,
         imagePath: String? = nil,
         dateAjout: String = AdminDocument.todayString(),
-        contenuBrut: String? = nil
+        contenuBrut: String? = nil,
+        actions: [DocumentAction]? = nil,
+        riskSignals: [String]? = nil,
+        scamRisk: ScamRiskLevel? = nil,
+        familySummary: String? = nil
     ) {
         self.id = id
         self.type = type
@@ -46,6 +57,10 @@ struct AdminDocument: Identifiable, Codable, Sendable, Hashable {
         self.imagePath = imagePath
         self.dateAjout = dateAjout
         self.contenuBrut = contenuBrut
+        self.actions = actions
+        self.riskSignals = riskSignals
+        self.scamRisk = scamRisk
+        self.familySummary = familySummary
     }
 
     static func nextLocalID() -> Int64 {
