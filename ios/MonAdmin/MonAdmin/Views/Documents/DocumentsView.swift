@@ -236,7 +236,7 @@ struct DocumentDetailView: View {
                 .frame(maxWidth: .infinity, minHeight: 64)
             }
             .buttonStyle(.bordered)
-            .tint(InkTheme.Colors.accent)
+            .tint(InkTheme.Colors.borderedTint(InkTheme.Colors.accent, on: colorScheme))
             if document.dateLimite != nil {
                 tinyButton(symbol: "bell.fill", label: L10n.t("result.reminder", language: environment.settings.language), tint: Color(hex: 0xD97706)) {
                     showReminderMenu = true
@@ -262,7 +262,9 @@ struct DocumentDetailView: View {
             .frame(maxWidth: .infinity, minHeight: 64)
         }
         .buttonStyle(.bordered)
-        .tint(tint)
+        // `.bordered` paints the fill with ~15 % of the tint and draws the label
+        // in it: the raw tint only reaches 4,2:1 (light) / 2,9:1 (dark).
+        .tint(InkTheme.Colors.borderedTint(tint, on: colorScheme))
     }
 
     private var divider: some View { Divider().padding(.vertical, 4) }
@@ -274,7 +276,7 @@ struct DocumentDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
-            .tint(InkTheme.Colors.accent)
+            .tint(InkTheme.Colors.borderedTint(InkTheme.Colors.accent, on: colorScheme))
 
             if environment.premium.tier.isFamily {
                 Button { showFamilyShare = true } label: {
@@ -282,7 +284,7 @@ struct DocumentDetailView: View {
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.bordered)
-                .tint(InkTheme.Colors.accent)
+                .tint(InkTheme.Colors.borderedTint(InkTheme.Colors.accent, on: colorScheme))
             }
 
             Button(role: .destructive) { showDeleteAlert = true } label: {
@@ -290,7 +292,7 @@ struct DocumentDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
-            .tint(Color(hex: 0xDC2626))
+            .tint(InkTheme.Colors.borderedTint(Color(hex: 0xDC2626), on: colorScheme))
         }
     }
 

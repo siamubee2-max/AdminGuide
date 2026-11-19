@@ -14,7 +14,12 @@ struct UrgenceBadge: View {
             Text(label)
                 .appFont(14, weight: .semibold, design: .rounded)
         }
-        .foregroundStyle(level.color(colorScheme))
+        // The tint alone measures 2,7–3,8:1 on its own 13 % fill in light mode —
+        // below AA for a 14 pt label. The text is darkened (light) / lightened
+        // (dark) until it clears 4,5:1; the fill keeps the untinted color.
+        .foregroundStyle(InkTheme.Colors.readableText(onTint: level.color(colorScheme),
+                                                      fill: 0.13,
+                                                      on: colorScheme))
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(

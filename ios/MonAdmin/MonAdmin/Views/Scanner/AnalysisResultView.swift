@@ -156,7 +156,7 @@ struct AnalysisResultView: View {
                 .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
-            .tint(InkTheme.Colors.accent)
+            .tint(InkTheme.Colors.borderedTint(InkTheme.Colors.accent, on: colorScheme))
             .disabled(isGenerating)
 
             Button { showTemplates = true } label: {
@@ -164,7 +164,7 @@ struct AnalysisResultView: View {
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.bordered)
-            .tint(InkTheme.Colors.accent)
+            .tint(InkTheme.Colors.borderedTint(InkTheme.Colors.accent, on: colorScheme))
         }
     }
 

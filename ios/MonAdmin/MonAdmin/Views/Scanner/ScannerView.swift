@@ -91,7 +91,7 @@ struct ScannerView: View {
                     .frame(maxWidth: .infinity, minHeight: 56)
             }
             .buttonStyle(.bordered)
-            .tint(InkTheme.Colors.accent)
+            .tint(InkTheme.Colors.borderedTint(InkTheme.Colors.accent, on: colorScheme))
         }
     }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Ink design system — premium, international, accent-sparing.
 ///
@@ -63,6 +64,98 @@ enum InkTheme {
 
         static func danger(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? Color(hex: 0xF87171) : Color(hex: 0xDC2626)
+        }
+
+        // MARK: - WCAG AA variants
+        //
+        // The semantic colors above are tuned for icons and borders (WCAG 1.4.11,
+        // 3:1). Used as *text on their own tinted fill* they measure 2,5–4,2:1 —
+        // below the 4,5:1 required for normal text (WCAG 1.4.3). Measured on the
+        // theme's own fills: `accent` as a `.bordered` button label gives 4,2:1 in
+        // light mode and 2,9:1 in dark; the urgency badge gives 3,8:1 (red) and
+        // 2,7:1 (orange) in light mode. The helpers below darken the tint in light
+        // mode and lighten it (same hue) in dark mode until it clears AA, so the
+        // semantic color still reads as red/orange/blue rather than collapsing to
+        // neutral ink.
+
+        /// Worst surface behind a tinted fill: `accentTint` is the darkest light
+        /// surface of the app and `tile` the lightest dark one, so a tinted label
+        /// composited over them reaches its lowest contrast there. Measuring
+        /// against them keeps every other surface passing.
+        private static func worstSurface(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? tile(.dark) : accentTint
+        }
+
+        /// sRGB components (0…1). All theme colors are built with `Color(hex:)`,
+        /// which pins `.sRGB`, so this round-trips without gamut surprises.
+        private static func rgb(_ color: Color) -> [CGFloat] {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+            return [r, g, b]
+        }
+
+        private static func color(_ c: [CGFloat]) -> Color {
+            Color(.sRGB, red: c[0], green: c[1], blue: c[2], opacity: 1)
+        }
+
+        private static func composite(_ fg: [CGFloat], _ bg: [CGFloat], _ opacity: CGFloat) -> [CGFloat] {
+            fg.enumerated().map { index, value in value * opacity + bg[index] * (1 - opacity) }
+        }
+
+        /// WCAG relative luminance.
+        private static func luminance(_ c: [CGFloat]) -> CGFloat {
+            func channel(_ v: CGFloat) -> CGFloat {
+                v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * channel(c[0]) + 0.7152 * channel(c[1]) + 0.0722 * channel(c[2])
+        }
+
+        /// WCAG contrast ratio, 1…21.
+        static func contrastRatio(_ a: [CGFloat], _ b: [CGFloat]) -> CGFloat {
+            let la = luminance(a), lb = luminance(b)
+            let (hi, lo) = la >= lb ? (la, lb) : (lb, la)
+            return (hi + 0.05) / (lo + 0.05)
+        }
+
+        /// Scales `base` toward black (light mode) or toward white (dark mode),
+        /// stopping at the first step that clears `minimum`. `measure` receives a
+        /// candidate and returns its contrast. Returns `base` untouched when it
+        /// already passes, so colors that are fine today do not shift.
+        private static func adjusted(_ base: [CGFloat],
+                                     on scheme: ColorScheme,
+                                     minimum: CGFloat,
+                                     measure: ([CGFloat]) -> CGFloat) -> [CGFloat] {
+            let steps = 200
+            for step in 0...steps {
+                let t = CGFloat(step) / CGFloat(steps)
+                let candidate = scheme == .dark
+                    ? base.map { $0 + (1 - $0) * t }
+                    : base.map { $0 * (1 - t) }
+                if measure(candidate) >= minimum { return candidate }
+            }
+            return scheme == .dark ? [1, 1, 1] : [0, 0, 0]
+        }
+
+        /// Text color guaranteed to clear WCAG AA (4,5:1) on a fill that keeps the
+        /// original tint — only the text moves, the badge keeps its color.
+        /// - Parameters:
+        ///   - tint: color painted in the fill (unchanged).
+        ///   - opacity: fill opacity over the surface.
+        static func readableText(onTint tint: Color, fill opacity: CGFloat, on scheme: ColorScheme) -> Color {
+            let base = rgb(tint)
+            let backdrop = composite(base, rgb(worstSurface(scheme)), opacity)
+            return color(adjusted(base, on: scheme, minimum: 4.5) { contrastRatio($0, backdrop) })
+        }
+
+        /// Variant of `tint` for `.bordered` buttons: the system paints the fill
+        /// with ~15 % of the tint *and* draws the label in it, so both move
+        /// together and the pair must clear 4,5:1. Apply it to `.tint(...)`.
+        static func borderedTint(_ tint: Color, on scheme: ColorScheme) -> Color {
+            let base = rgb(tint)
+            let surface = rgb(worstSurface(scheme))
+            return color(adjusted(base, on: scheme, minimum: 4.5) { candidate in
+                contrastRatio(candidate, composite(candidate, surface, 0.15))
+            })
         }
     }
 
