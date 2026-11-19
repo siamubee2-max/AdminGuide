@@ -16,12 +16,20 @@ struct AIService {
         var explication: String
         var action: String
         var contenuBrut: String?
+        var actions: [DocumentAction]?
+        var scamRisk: ScamRiskLevel?
+        var riskSignals: [String]?
+        var familySummary: String?
 
         enum CodingKeys: String, CodingKey {
             case type, organisme, titre, categorie, urgence, montant, explication, action
             case urgenceLabel = "urgenceLabel"
             case dateLimite = "dateLimite"
             case contenuBrut = "contenuBrut"
+            case actions
+            case scamRisk = "niveauRisque"
+            case riskSignals = "signauxRisque"
+            case familySummary = "resumeProche"
         }
 
         init(from decoder: Decoder) throws {
@@ -39,6 +47,13 @@ struct AIService {
             explication = try c.decode(String.self, forKey: .explication)
             action = try c.decode(String.self, forKey: .action)
             contenuBrut = try? c.decode(String.self, forKey: .contenuBrut)
+            // Champs « 6 questions ». Tolérant : une valeur inconnue ou absente donne nil.
+            actions = (try? c.decode([String].self, forKey: .actions))?
+                .compactMap { DocumentAction(rawValue: $0) }
+            scamRisk = (try? c.decode(String.self, forKey: .scamRisk))
+                .flatMap { ScamRiskLevel(rawValue: $0) }
+            riskSignals = try? c.decode([String].self, forKey: .riskSignals)
+            familySummary = try? c.decode(String.self, forKey: .familySummary)
         }
 
         func encode(to encoder: Encoder) throws {
@@ -54,6 +69,10 @@ struct AIService {
             try c.encode(explication, forKey: .explication)
             try c.encode(action, forKey: .action)
             try c.encodeIfPresent(contenuBrut, forKey: .contenuBrut)
+            try c.encodeIfPresent(actions, forKey: .actions)
+            try c.encodeIfPresent(scamRisk, forKey: .scamRisk)
+            try c.encodeIfPresent(riskSignals, forKey: .riskSignals)
+            try c.encodeIfPresent(familySummary, forKey: .familySummary)
         }
     }
 

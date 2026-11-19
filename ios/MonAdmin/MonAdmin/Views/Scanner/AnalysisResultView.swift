@@ -26,7 +26,11 @@ struct AnalysisResultView: View {
             explication: result.explication,
             action: result.action,
             categorie: result.categorie,
-            contenuBrut: result.contenuBrut
+            contenuBrut: result.contenuBrut,
+            actions: result.actions,
+            riskSignals: result.riskSignals,
+            scamRisk: result.scamRisk,
+            familySummary: result.familySummary
         )
     }
 
