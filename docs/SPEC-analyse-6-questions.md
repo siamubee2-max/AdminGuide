@@ -10,10 +10,10 @@ Ce document dit ce qui est intégré au dépôt, ce qui reste à faire et les d�
 |---|---|---|---|---|
 | 1 | C'est quoi ? | `type`, `organisme`, `titre`, `categorie` | existant | Fait |
 | 2 | C'est urgent ? | `urgence`, `urgenceLabel`, `dateLimite` | existant | Fait |
-| 3 | C'est une arnaque ? | `niveauRisque`, `signauxRisque` | **nouveau** | Serveur fait ; affichage iOS à faire |
-| 4 | Je dois faire quoi ? | `actions` (taxonomie), `action` (texte) | **nouveau** + existant | Serveur et modèle iOS faits ; interface à faire |
+| 3 | C'est une arnaque ? | `niveauRisque`, `signauxRisque` | **nouveau** | Fait : serveur et bandeau iOS |
+| 4 | Je dois faire quoi ? | `actions` (taxonomie), `action` (texte) | **nouveau** + existant | Fait : serveur, modèle et liste iOS |
 | 5 | Comment ? | `action` (texte) + nom de l'organisme officiel | existant | Partiel : **pas de lien généré** (voir §3) |
-| 6 | Qui peut m'aider ? | `resumeProche` | **nouveau** | Serveur fait ; partage à brancher sur la famille |
+| 6 | Qui peut m'aider ? | `resumeProche` | **nouveau** | Fait : serveur et carte iOS ; envoi par la feuille de partage du système |
 
 Les champs nouveaux sont optionnels. Une analyse ancienne, ou une réponse du modèle incomplète, reste valide : `actions` est vide et `niveauRisque` vaut `null` (non évalué).
 
@@ -108,7 +108,9 @@ Les modifications Swift ont été relues pour l'équilibre des accolades et pare
 ## 11. Prochaines étapes
 
 1. Compiler dans Xcode et lancer `LogicTests`.
-2. Ajouter l'affichage : bandeau rouge « Signaux de risque » si `scamRisk == .eleve`, liste des actions, bouton « Résumé pour un proche ». Les libellés passent par `L10n` dans les six langues ; le contrôle `scripts/check-l10n-parity.py` doit passer.
+2. **Fait** : affichage dans l'écran de résultat et dans la fiche d'un document (`Views/Shared/AnalysisInsightViews.swift`). Bandeau de risque (icône et texte, pas seulement de la couleur), liste des actions, carte « Résumé pour un proche ». Libellés dans les six langues, parité vérifiée.
+   **Limite connue** : la table distante `documents` ne porte pas les nouveaux champs. En attendant une migration (colonnes + mapping dans `SupabaseRESTClient`), `DocumentStore.mergingLocalInsights` les reprend du cache local par titre, organisme et date d'ajout. Un document ouvert sur un autre appareil, ou après réinstallation, n'aura pas ces champs. La migration doit être appliquée avant que le client n'envoie ces colonnes : sinon les enregistrements échouent.
+   **Reste à décider** : brancher le résumé sur le partage familial existant (`FamilyStore`) plutôt que sur la feuille de partage du système.
 3. Évaluer le prompt sur 20 à 30 documents réels anonymisés, en français et en anglais, avec un relecteur humain.
 4. Créer la locale `en-US` (§4).
 5. Trancher les décisions ci-dessous.

@@ -91,6 +91,96 @@ final class LogicTests: XCTestCase {
                        "urgenceLabel absent → dérivé de l'urgence")
     }
 
+    // MARK: Champs « 6 questions »
+
+    func testAnalysisResultDecodesInsights() throws {
+        let json = """
+        {
+          "type": "Facture", "organisme": "EDF", "titre": "Facture",
+          "categorie": "energie", "urgence": "rouge",
+          "explication": "exp", "action": "act",
+          "actions": ["verifier_arnaque", "inconnu", "payer"],
+          "niveauRisque": "eleve",
+          "signauxRisque": ["Paiement par carte cadeau"],
+          "resumeProche": "Facture à vérifier."
+        }
+        """.data(using: .utf8)!
+        let result = try JSONDecoder().decode(AIService.AnalysisResult.self, from: json)
+        XCTAssertEqual(result.actions, [.verifierArnaque, .payer], "Code inconnu ignoré, ordre conservé")
+        XCTAssertEqual(result.scamRisk, .eleve)
+        XCTAssertEqual(result.riskSignals, ["Paiement par carte cadeau"])
+        XCTAssertEqual(result.familySummary, "Facture à vérifier.")
+    }
+
+    func testAnalysisResultWithoutInsightsKeepsThemNil() throws {
+        let json = """
+        {
+          "type": "Facture", "organisme": "EDF", "titre": "Facture",
+          "categorie": "energie", "urgence": "vert",
+          "explication": "exp", "action": "act"
+        }
+        """.data(using: .utf8)!
+        let result = try JSONDecoder().decode(AIService.AnalysisResult.self, from: json)
+        XCTAssertNil(result.actions)
+        XCTAssertNil(result.scamRisk, "Non évalué reste nil, jamais « aucun »")
+        XCTAssertNil(result.riskSignals)
+        XCTAssertNil(result.familySummary)
+    }
+
+    func testUnknownRiskLevelDecodesToNil() throws {
+        let json = """
+        {
+          "type": "Facture", "organisme": "EDF", "titre": "Facture",
+          "categorie": "energie", "urgence": "vert",
+          "explication": "exp", "action": "act", "niveauRisque": "critique"
+        }
+        """.data(using: .utf8)!
+        let result = try JSONDecoder().decode(AIService.AnalysisResult.self, from: json)
+        XCTAssertNil(result.scamRisk)
+    }
+
+    func testEveryDocumentActionHasFrenchLabel() {
+        for action in DocumentAction.allCases {
+            let key = "action.\(action.rawValue)"
+            XCTAssertNotEqual(L10n.t(key, language: .fr), key, "Clé de traduction manquante : \(key)")
+        }
+    }
+
+    func testMergingLocalInsightsRestoresFieldsLostByRemote() {
+        var local = Self.sampleDocument()
+        local.scamRisk = .eleve
+        local.actions = [.verifierArnaque]
+        local.riskSignals = ["Carte cadeau"]
+        local.familySummary = "Résumé"
+        var remote = Self.sampleDocument()
+        remote.id = 42  // l'id serveur remplace l'id local
+        let merged = DocumentStore.mergingLocalInsights(into: [remote], from: [local])
+        XCTAssertEqual(merged.first?.id, 42, "L'id serveur est conservé")
+        XCTAssertEqual(merged.first?.scamRisk, .eleve)
+        XCTAssertEqual(merged.first?.actions, [.verifierArnaque])
+        XCTAssertEqual(merged.first?.riskSignals, ["Carte cadeau"])
+        XCTAssertEqual(merged.first?.familySummary, "Résumé")
+    }
+
+    func testMergingLocalInsightsDoesNotOverrideRemoteValues() {
+        var local = Self.sampleDocument()
+        local.scamRisk = .eleve
+        var remote = Self.sampleDocument()
+        remote.scamRisk = .aucun
+        let merged = DocumentStore.mergingLocalInsights(into: [remote], from: [local])
+        XCTAssertEqual(merged.first?.scamRisk, .aucun, "Une valeur distante déjà présente gagne")
+    }
+
+    func testMergingLocalInsightsLeavesUnmatchedDocumentsAlone() {
+        var local = Self.sampleDocument()
+        local.scamRisk = .eleve
+        var other = Self.sampleDocument()
+        other.titre = "Autre document"
+        let merged = DocumentStore.mergingLocalInsights(into: [other], from: [local])
+        XCTAssertNil(merged.first?.scamRisk)
+        XCTAssertFalse(merged.first?.hasInsights ?? true)
+    }
+
     // MARK: UsageStore quota maths
 
     @MainActor

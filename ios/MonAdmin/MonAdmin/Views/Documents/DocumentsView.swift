@@ -111,9 +111,18 @@ struct DocumentDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                 header
+                if let level = document.scamRisk {
+                    RiskBanner(level: level, signals: document.riskSignals ?? [])
+                }
                 if document.montant != nil || document.dateLimite != nil { metaRow }
                 infoCard(L10n.t("doc.explanation", language: environment.settings.language), document.explication, "text.book.closed.fill")
                 infoCard(L10n.t("doc.recommended_action", language: environment.settings.language), document.action, "checkmark.circle.fill")
+                if let actions = document.actions, !actions.isEmpty {
+                    ActionsCard(actions: actions)
+                }
+                if let summary = document.familySummary, !summary.isEmpty {
+                    FamilySummaryCard(summary: summary)
+                }
                 if let path = document.imagePath, let img = UIImage(contentsOfFile: path) {
                     Image(uiImage: img)
                         .resizable()

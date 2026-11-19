@@ -29,6 +29,11 @@ enum DocumentAction: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// Libellé localisé via `L10n` (clés `action.<rawValue>`).
+    func localizedLabel(_ language: AppLanguage) -> String {
+        L10n.t("action.\(rawValue)", language: language)
+    }
+
     var symbolName: String {
         switch self {
         case .payer: "eurosign.circle.fill"

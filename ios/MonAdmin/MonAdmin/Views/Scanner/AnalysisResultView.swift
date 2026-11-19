@@ -38,9 +38,18 @@ struct AnalysisResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: InkTheme.Spacing.lg) {
                 headerSection
+                if let level = result.scamRisk {
+                    RiskBanner(level: level, signals: result.riskSignals ?? [])
+                }
                 if result.montant != nil || result.dateLimite != nil { metaSection }
                 section(L10n.t("result.explain", language: environment.settings.language), result.explication, "text.book.closed.fill")
                 section(L10n.t("result.action", language: environment.settings.language), result.action, "checkmark.circle.fill")
+                if let actions = result.actions, !actions.isEmpty {
+                    ActionsCard(actions: actions)
+                }
+                if let summary = result.familySummary, !summary.isEmpty {
+                    FamilySummaryCard(summary: summary)
+                }
                 if let gen = generatedResponse {
                     section(L10n.t("result.proposed", language: environment.settings.language),
                             "\(gen.objet)\n\n\(gen.corps)\n\n\(gen.signature)",

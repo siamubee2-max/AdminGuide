@@ -80,6 +80,13 @@ struct AdminDocument: Identifiable, Codable, Sendable, Hashable {
 }
 
 extension AdminDocument {
+    /// Vrai si l'analyse a fourni au moins un des champs « 6 questions ».
+    var hasInsights: Bool {
+        actions != nil || riskSignals != nil || scamRisk != nil || familySummary != nil
+    }
+}
+
+extension AdminDocument {
     /// Market-appropriate demo documents shown to a brand-new user before their
     /// first scan. Mirrors the same trio in every language — a health
     /// reimbursement, an electricity bill, a property-tax notice — but with the

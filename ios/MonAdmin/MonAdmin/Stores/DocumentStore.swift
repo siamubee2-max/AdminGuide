@@ -14,7 +14,7 @@ final class DocumentStore {
         defer { isLoading = false }
         do {
             if let remote = try await SupabaseRESTClient.shared.fetchDocuments(), !remote.isEmpty {
-                documents = remote
+                documents = Self.mergingLocalInsights(into: remote, from: documents + (loadCached() ?? []))
             } else if documents.isEmpty {
                 documents = loadCached() ?? AdminDocument.samples(for: language)
             }
@@ -57,10 +57,37 @@ final class DocumentStore {
             action: result.action,
             categorie: result.categorie,
             imagePath: imagePath,
-            contenuBrut: result.contenuBrut
+            contenuBrut: result.contenuBrut,
+            actions: result.actions,
+            riskSignals: result.riskSignals,
+            scamRisk: result.scamRisk,
+            familySummary: result.familySummary
         )
         add(doc, history: history)
         return doc
+    }
+
+    /// Les colonnes distantes ne portent pas encore les champs « 6 questions »
+    /// (actions, signaux de risque, résumé pour un proche). Au chargement, on les
+    /// reprend du cache local par correspondance sur titre, organisme et date
+    /// d'ajout, pour qu'une synchronisation ne les efface pas. À retirer quand
+    /// le schéma distant les stockera.
+    nonisolated static func mergingLocalInsights(into remote: [AdminDocument],
+                                                 from local: [AdminDocument]) -> [AdminDocument] {
+        func key(_ doc: AdminDocument) -> String { "\(doc.titre)|\(doc.organisme)|\(doc.dateAjout)" }
+        var byKey: [String: AdminDocument] = [:]
+        for doc in local where doc.hasInsights && byKey[key(doc)] == nil {
+            byKey[key(doc)] = doc
+        }
+        return remote.map { doc in
+            guard !doc.hasInsights, let source = byKey[key(doc)] else { return doc }
+            var merged = doc
+            merged.actions = source.actions
+            merged.riskSignals = source.riskSignals
+            merged.scamRisk = source.scamRisk
+            merged.familySummary = source.familySummary
+            return merged
+        }
     }
 
     func remove(id: Int64) {
@@ -98,7 +125,7 @@ final class DocumentStore {
     /// Après insert Supabase (sans id local), recharge pour récupérer les id serveur.
     private func reloadAfterRemoteSave() async {
         guard let remote = try? await SupabaseRESTClient.shared.fetchDocuments() else { return }
-        documents = remote
+        documents = Self.mergingLocalInsights(into: remote, from: documents)
         saveCached()
     }
 }
