@@ -26,6 +26,13 @@ CREATE TABLE IF NOT EXISTS documents (
   image_uri TEXT,
   date_ajout TEXT NOT NULL,
   contenu_brut TEXT,
+  -- "6 questions" insights from the analysis (all optional; see
+  -- supabase/migrations/20261119_documents_insights.sql). NULL = not
+  -- evaluated, which must never be read as "no risk".
+  actions TEXT[],
+  risk_signals TEXT[],
+  scam_risk TEXT CHECK (scam_risk IS NULL OR scam_risk IN ('aucun', 'a_verifier', 'eleve')),
+  family_summary TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );

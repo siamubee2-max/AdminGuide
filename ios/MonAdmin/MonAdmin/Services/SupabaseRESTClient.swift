@@ -249,6 +249,16 @@ private struct DocumentRow: Codable {
     let image_uri: String?
     let date_ajout: String
     let contenu_brut: String?
+    // "6 questions" insights. Optional on purpose: Swift's synthesized encoder
+    // uses encodeIfPresent for optionals, so a document without insights omits
+    // these keys and still writes cleanly against a schema that predates
+    // supabase/migrations/20261119_documents_insights.sql. A document that DOES
+    // carry them needs that migration applied first, or PostgREST rejects the
+    // unknown columns and the save fails.
+    let actions: [String]?
+    let risk_signals: [String]?
+    let scam_risk: String?
+    let family_summary: String?
 
     func toModel() -> AdminDocument {
         AdminDocument(
@@ -265,7 +275,13 @@ private struct DocumentRow: Codable {
             categorie: DocumentCategory(rawValue: categorie) ?? .tous,
             imagePath: image_uri,
             dateAjout: date_ajout,
-            contenuBrut: contenu_brut
+            contenuBrut: contenu_brut,
+            actions: actions?.compactMap(DocumentAction.init(rawValue:)),
+            riskSignals: risk_signals,
+            // An unknown level decodes to nil = "not evaluated", never to
+            // `.aucun`: silence must not be mistaken for "no risk".
+            scamRisk: scam_risk.flatMap(ScamRiskLevel.init(rawValue:)),
+            familySummary: family_summary
         )
     }
 
@@ -286,7 +302,11 @@ private struct DocumentRow: Codable {
             categorie: doc.categorie.rawValue,
             image_uri: doc.imagePath,
             date_ajout: doc.dateAjout,
-            contenu_brut: doc.contenuBrut
+            contenu_brut: doc.contenuBrut,
+            actions: doc.actions?.map(\.rawValue),
+            risk_signals: doc.riskSignals,
+            scam_risk: doc.scamRisk?.rawValue,
+            family_summary: doc.familySummary
         )
     }
 }

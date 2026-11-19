@@ -501,6 +501,115 @@ final class SupabaseRESTClientTests: XCTestCase {
         XCTAssertNil(docs, "Supabase non configuré → nil (fallback local)")
     }
 
+    // MARK: - Documents « 6 questions » (colonnes de
+    // supabase/migrations/20261119_documents_insights.sql)
+
+    /// URLProtocol transmet le corps en stream, pas en `httpBody`.
+    private func requestBody(_ req: URLRequest) -> Data? {
+        if let data = req.httpBody { return data }
+        guard let stream = req.httpBodyStream else { return nil }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        let capacity = 4096
+        let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: capacity)
+        defer { buffer.deallocate() }
+        while stream.hasBytesAvailable {
+            let read = stream.read(buffer, maxLength: capacity)
+            guard read > 0 else { break }
+            data.append(buffer, count: read)
+        }
+        return data
+    }
+
+    private func document(withInsights: Bool) -> AdminDocument {
+        AdminDocument(
+            type: "Courrier", organisme: "CPAM", titre: "Remboursement",
+            urgence: .rouge, explication: "e", action: "a", categorie: .sante,
+            actions: withInsights ? [.verifierArnaque, .ignorer] : nil,
+            riskSignals: withInsights ? ["Paiement demandé par carte cadeau"] : nil,
+            scamRisk: withInsights ? .eleve : nil,
+            familySummary: withInsights ? "Courrier suspect, je ne paie pas." : nil
+        )
+    }
+
+    func testFetchDocumentsDecodesInsightColumns() async throws {
+        StubURLProtocol.handler = { req in
+            self.ok(req, """
+            [{"id":42,"device_id":"dev","type":"Facture","organisme":"EDF","titre":"F",
+              "urgence":"rouge","urgence_label":"Urgent","urgence_icon":"x",
+              "montant":null,"date_limite":null,"explication":"e","action":"a",
+              "categorie":"energie","image_uri":null,"date_ajout":"2026-06-20","contenu_brut":null,
+              "actions":["payer","contester"],"risk_signals":["Menace sous 24 h"],
+              "scam_risk":"eleve","family_summary":"À surveiller."}]
+            """)
+        }
+        let doc = try await client().fetchDocuments()?.first
+        XCTAssertEqual(doc?.actions, [.payer, .contester])
+        XCTAssertEqual(doc?.riskSignals, ["Menace sous 24 h"])
+        XCTAssertEqual(doc?.scamRisk, .eleve)
+        XCTAssertEqual(doc?.familySummary, "À surveiller.")
+        XCTAssertTrue(doc?.hasInsights == true)
+    }
+
+    /// An unknown level must decode to nil — "not evaluated" — and never to
+    /// `.aucun`: silence must not read as "no risk".
+    func testUnknownScamRiskDecodesToNilNotAucun() async throws {
+        StubURLProtocol.handler = { req in
+            self.ok(req, """
+            [{"id":43,"device_id":"dev","type":"F","organisme":"O","titre":"T",
+              "urgence":"vert","urgence_label":"","urgence_icon":"","montant":null,
+              "date_limite":null,"explication":"e","action":"a","categorie":"tous",
+              "image_uri":null,"date_ajout":"2026-06-20","contenu_brut":null,
+              "scam_risk":"niveau_inconnu"}]
+            """)
+        }
+        let doc = try await client().fetchDocuments()?.first
+        XCTAssertNil(doc?.scamRisk, "un niveau inconnu doit rester « non évalué »")
+        XCTAssertNotEqual(doc?.scamRisk, .aucun)
+    }
+
+    func testUpsertDocumentSendsInsightColumns() async throws {
+        let box = Box()
+        StubURLProtocol.handler = { req in
+            box.n += 1
+            // The client posts an array of rows: `body: [row]`.
+            guard let data = self.requestBody(req),
+                  let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]],
+                  let row = rows.first else {
+                return self.ok(req, "[]")
+            }
+            XCTAssertEqual(rows.count, 1)
+            XCTAssertEqual(row["actions"] as? [String], ["verifier_arnaque", "ignorer"])
+            XCTAssertEqual(row["risk_signals"] as? [String], ["Paiement demandé par carte cadeau"])
+            XCTAssertEqual(row["scam_risk"] as? String, "eleve")
+            XCTAssertEqual(row["family_summary"] as? String, "Courrier suspect, je ne paie pas.")
+            return self.ok(req, "[]")
+        }
+        try await client().upsertDocument(document(withInsights: true))
+        XCTAssertEqual(box.n, 1, "l'upsert doit avoir été émis")
+    }
+
+    /// A document without insights must omit the keys entirely: that is what
+    /// keeps it writable against a schema that predates the migration.
+    func testUpsertDocumentOmitsInsightColumnsWhenAbsent() async throws {
+        let box = Box()
+        StubURLProtocol.handler = { req in
+            box.n += 1
+            guard let data = self.requestBody(req),
+                  let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]],
+                  let row = rows.first else {
+                return self.ok(req, "[]")
+            }
+            for key in ["actions", "risk_signals", "scam_risk", "family_summary"] {
+                XCTAssertNil(row[key], "\(key) doit être absent quand la valeur est nulle")
+            }
+            return self.ok(req, "[]")
+        }
+        try await client().upsertDocument(document(withInsights: false))
+        XCTAssertEqual(box.n, 1, "l'upsert doit avoir été émis")
+    }
+
     // MARK: EditorialContent
 
     func testEditorialArticlesParityAcrossLanguages() {
