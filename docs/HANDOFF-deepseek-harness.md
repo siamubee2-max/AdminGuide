@@ -131,8 +131,8 @@ Erreur de méthode à éviter : une première version du banc d'essai faisait gr
 - Dépôt : `siamubee2-max/AdminGuide`. Branche de développement imposée : `claude/us-senior-voice-assistant-q6eht5`.
 - `main` contient la PR #17 (`1ba11e3`).
 - La branche a été **recréée à partir de `main`** après la fusion de la #17 (fusion en squash). Un `--force-with-lease` ciblé sur l'ancien sommet a été nécessaire une fois ; c'était voulu, son contenu était déjà fusionné.
-- PR #18 : https://github.com/siamubee2-max/AdminGuide/pull/18, brouillon, commits `c8c1502` et `bf3250d`, sans commentaire de revue, état `clean` sur `c8c1502`.
-- Fichiers non commités au moment de l'écriture : ce document et `docs/handoff/ui_check_insights.cjs`.
+- PR #18 : https://github.com/siamubee2-max/AdminGuide/pull/18, brouillon, commits `c8c1502`, `bf3250d` et `a8fcc07` (plus un commit de correction de cette note), sans commentaire de revue, état `clean` sur `c8c1502`. La CI des commits suivants est à vérifier.
+- Ce document et `docs/handoff/ui_check_insights.cjs` sont commités depuis `a8fcc07`, sur la même branche : la PR #18 contient donc aussi ces deux fichiers de documentation. Rien n'est en attente de commit.
 
 ## 7. Ce qui reste, par ordre recommandé
 
