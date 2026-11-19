@@ -6,7 +6,12 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const L10N = '/home/user/AdminGuide/ios/MonAdmin/MonAdmin/L10n/L10n.swift';
+// Chemin relatif au dépôt : ce script vit dans docs/handoff/, les sources iOS dans ios/.
+const L10N = path.join(__dirname, '..', '..', 'ios', 'MonAdmin', 'MonAdmin', 'L10n', 'L10n.swift');
+if (!fs.existsSync(L10N)) {
+  console.error(`L10n.swift introuvable : ${L10N}`);
+  process.exit(1);
+}
 const OUT = path.join(__dirname, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
 

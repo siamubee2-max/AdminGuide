@@ -44,19 +44,20 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "2376E491C8F07C586B8617EF"
-               BuildableName = "MonAdminScreenshotTests.xctest"
-               BlueprintName = "MonAdminScreenshotTests"
+               BlueprintIdentifier = "18466D3E4119EC50C3A4FC63"
+               BuildableName = "MonAdminUnitTests.xctest"
+               BlueprintName = "MonAdminUnitTests"
                ReferencedContainer = "container:ADminGuide.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
-            skipped = "NO">
+            skipped = "NO"
+            parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FEEDFACE00000000000000A1"
-               BuildableName = "MonAdminUnitTests.xctest"
-               BlueprintName = "MonAdminUnitTests"
+               BlueprintIdentifier = "2376E491C8F07C586B8617EF"
+               BuildableName = "MonAdminScreenshotTests.xctest"
+               BlueprintName = "MonAdminScreenshotTests"
                ReferencedContainer = "container:ADminGuide.xcodeproj">
             </BuildableReference>
          </TestableReference>
