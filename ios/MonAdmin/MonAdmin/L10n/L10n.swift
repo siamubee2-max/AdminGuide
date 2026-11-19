@@ -918,7 +918,7 @@ enum L10n {
         "risk.footer": "Suchen Sie die offiziellen Kontaktdaten selbst heraus. Nutzen Sie nicht die aus dem Brief.",
         "result.actions_title": "Mögliche Schritte",
         "result.family_summary_title": "Zusammenfassung für Angehörige",
-        "result.family_summary_share": "Zusammenfassung senden",
+        "result.family_summary_share": "Teilen",
         "action.payer": "Bezahlen",
         "action.envoyer": "Senden",
         "action.contester": "Widersprechen",
