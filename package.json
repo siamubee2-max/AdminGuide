@@ -1,0 +1,11 @@
+{
+  "name": "adminguide-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:edge": "node scripts/test-edge-function.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}

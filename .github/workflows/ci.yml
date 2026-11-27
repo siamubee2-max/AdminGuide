@@ -37,6 +37,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      # deno.json dans supabase/functions/ai/ configure nodeModulesDir:auto
+      # pour que les npm: specifiers soient résolus sans deno install explicite.
       - name: Typecheck
         working-directory: supabase/functions/ai
         run: deno check index.ts appAttest.ts
