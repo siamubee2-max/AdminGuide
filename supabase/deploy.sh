@@ -44,6 +44,9 @@ echo "🔑  Secrets actuellement configurés :"
 supabase secrets list --project-ref "$PROJECT_REF"
 
 REQUIRED_SECRETS=(ANTHROPIC_API_KEY OPENAI_API_KEY APP_API_KEY SUPABASE_URL SUPABASE_ANON_KEY)
+# Optionnels — rate limiting de l'endpoint (audit 27/11/2026, finding H1).
+# Défauts dans le code : 30 req/min par IP, 10 req/min par utilisateur.
+OPTIONAL_SECRETS=(RATE_LIMIT_IP_PER_MIN RATE_LIMIT_USER_PER_MIN ENFORCE_SCAN_QUOTA APP_ATTEST_ENFORCE)
 echo
 echo "   Requis par supabase/functions/ai : ${REQUIRED_SECRETS[*]}"
 echo "   Manquants ? supabase secrets set NOM=valeur --project-ref $PROJECT_REF"
@@ -67,6 +70,7 @@ supabase functions deploy ai --no-verify-jwt --project-ref "$PROJECT_REF"
 
 echo
 echo "✅  Déploiement terminé."
+echo "   Rate limiting : RATE_LIMIT_IP_PER_MIN / RATE_LIMIT_USER_PER_MIN (défauts 30/10)."
 echo "   Rappel : ENFORCE_SCAN_QUOTA et APP_ATTEST_ENFORCE doivent rester"
 echo "   NON définis pour l'instant (mode monitor) — voir"
 echo "   supabase/functions/ai/APP_ATTEST_ROLLOUT.md pour la suite du rollout."

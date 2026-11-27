@@ -39,7 +39,7 @@ jobs:
           deno-version: v2.x
       - name: Typecheck
         working-directory: supabase/functions/ai
-        run: deno check index.ts appAttest.ts
+        run: deno check index.ts appAttest.ts rateLimit.ts
       # appAttest.ts lit sa configuration au chargement du module : le test a
       # besoin d'un accès en lecture à ces variables (absentes ici, donc les
       # valeurs par défaut s'appliquent). Permission scopée à ces cinq noms.
@@ -48,7 +48,7 @@ jobs:
         run: >-
           deno test
           --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,APP_TEAM_ID,APP_BUNDLE_ID,APPLE_APP_ATTEST_ROOT_CA_PEM
-          appAttest_test.ts
+          appAttest_test.ts rateLimit_test.ts
 
   consistency:
     name: Traductions & pages web
@@ -62,6 +62,8 @@ jobs:
         run: python3 scripts/check-l10n-parity.py
       - name: Pages statiques web/
         run: python3 scripts/check-web.py
+      - name: RLS Supabase — aucune policy ouverte à anon
+        run: python3 scripts/check-supabase-rls.py
 
   ios:
     name: iOS — build & tests unitaires

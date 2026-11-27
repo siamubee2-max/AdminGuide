@@ -348,7 +348,7 @@ final class SupabaseAuthTests: XCTestCase {
             XCTFail("un token frais ne doit pas déclencher de requête réseau")
             return (HTTPURLResponse(url: URL(string: "https://x")!, statusCode: 500, httpVersion: nil, headerFields: nil)!, Data())
         }
-        let auth = SupabaseAuth(store: d, session: StubURLProtocol.session(),
+        let auth = SupabaseAuth(tokenStore: UserDefaultsTokenStorage(d), session: StubURLProtocol.session(),
                                 baseURL: base, anonKey: "anon")
         let token = try await auth.validAccessToken()
         XCTAssertEqual(token, "CACHED")
@@ -363,7 +363,7 @@ final class SupabaseAuthTests: XCTestCase {
             let body = #"{"access_token":"AAA","refresh_token":"RRR","expires_in":3600}"#.data(using: .utf8)!
             return (HTTPURLResponse(url: req.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
         }
-        let auth = SupabaseAuth(store: d, session: StubURLProtocol.session(),
+        let auth = SupabaseAuth(tokenStore: UserDefaultsTokenStorage(d), session: StubURLProtocol.session(),
                                 baseURL: base, anonKey: "anon-xyz")
         let token = try await auth.validAccessToken()  // no cache → anonymous signup
         XCTAssertEqual(token, "AAA")
@@ -382,7 +382,7 @@ final class SupabaseAuthTests: XCTestCase {
             let body = #"{"access_token":"NEW","refresh_token":"REFRESH2","expires_in":3600}"#.data(using: .utf8)!
             return (HTTPURLResponse(url: req.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
         }
-        let auth = SupabaseAuth(store: d, session: StubURLProtocol.session(),
+        let auth = SupabaseAuth(tokenStore: UserDefaultsTokenStorage(d), session: StubURLProtocol.session(),
                                 baseURL: base, anonKey: "anon")
         let token = try await auth.forceRefresh()
         XCTAssertEqual(token, "NEW")
@@ -391,7 +391,7 @@ final class SupabaseAuthTests: XCTestCase {
 
     func testNotConfiguredWhenNoBaseURL() async {
         let d = freshStore("test.supaauth.noconfig")
-        let auth = SupabaseAuth(store: d, session: StubURLProtocol.session(),
+        let auth = SupabaseAuth(tokenStore: UserDefaultsTokenStorage(d), session: StubURLProtocol.session(),
                                 baseURL: nil, anonKey: nil)
         do {
             _ = try await auth.validAccessToken()
@@ -635,5 +635,78 @@ final class SupabaseRESTClientTests: XCTestCase {
     func testEditorialArticleLookup() {
         XCTAssertNotNil(EditorialContent.article(id: "arnaques", language: .en))
         XCTAssertNil(EditorialContent.article(id: "inexistant", language: .fr))
+    }
+}
+
+
+// MARK: - Token storage (audit 27/11/2026, finding M1)
+
+/// Vérifie que la session passe bien par `TokenStorage` (Keychain en prod) et
+/// que les installations existantes migrent hors de UserDefaults.
+final class TokenStorageTests: XCTestCase {
+    /// Stockage mémoire : même contrat que le Keychain, sans trousseau.
+    private final class InMemoryTokenStorage: TokenStorage, @unchecked Sendable {
+        private var values: [String: String] = [:]
+        func string(forKey key: String) -> String? { values[key] }
+        func double(forKey key: String) -> Double { Double(values[key] ?? "") ?? 0 }
+        func setString(_ value: String?, forKey key: String) { values[key] = value }
+        func setDouble(_ value: Double, forKey key: String) { values[key] = String(value) }
+    }
+
+    func testSignedUpSessionIsWrittenToInjectedStorage() async throws {
+        let base = URL(string: "https://supa.test")!
+        let storage = InMemoryTokenStorage()
+        StubURLProtocol.handler = { req in
+            let body = #"{"access_token":"KEYCHAIN_A","refresh_token":"R1","expires_in":3600}"#
+                .data(using: .utf8)!
+            return (HTTPURLResponse(url: req.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, body)
+        }
+        let auth = SupabaseAuth(tokenStore: storage, session: StubURLProtocol.session(),
+                                baseURL: base, anonKey: "anon")
+        let token = try await auth.validAccessToken()
+        XCTAssertEqual(token, "KEYCHAIN_A")
+        XCTAssertEqual(storage.string(forKey: "l99.sb_access_token"), "KEYCHAIN_A")
+        XCTAssertEqual(storage.string(forKey: "l99.sb_refresh_token"), "R1")
+        XCTAssertGreaterThan(storage.double(forKey: "l99.sb_expires_at"), 0)
+    }
+
+    func testMigrationMovesLegacyUserDefaultsIntoTargetStorage() {
+        let name = "test.tokenmigration.legacy"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        let expiry = Date().timeIntervalSince1970 + 3600
+        defaults.set("LEGACY_A", forKey: TokenMigration.accessKey)
+        defaults.set("LEGACY_R", forKey: TokenMigration.refreshKey)
+        defaults.set(expiry, forKey: TokenMigration.expiryKey)
+
+        let storage = InMemoryTokenStorage()
+        TokenMigration.migrateIfNeeded(from: defaults, into: storage)
+
+        XCTAssertEqual(storage.string(forKey: TokenMigration.accessKey), "LEGACY_A")
+        XCTAssertEqual(storage.string(forKey: TokenMigration.refreshKey), "LEGACY_R")
+        XCTAssertEqual(storage.double(forKey: TokenMigration.expiryKey), expiry, accuracy: 0.001)
+        // Les copies en clair sont effacées.
+        XCTAssertNil(defaults.string(forKey: TokenMigration.accessKey))
+        XCTAssertNil(defaults.string(forKey: TokenMigration.refreshKey))
+    }
+
+    func testMigrationKeepsExistingSessionAndDoesNotOverwrite() {
+        let name = "test.tokenmigration.existing"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        defaults.set("OLD_ACCESS", forKey: TokenMigration.accessKey)
+        let storage = InMemoryTokenStorage()
+        storage.setString("NEW_ACCESS", forKey: TokenMigration.accessKey)
+
+        TokenMigration.migrateIfNeeded(from: defaults, into: storage)
+
+        XCTAssertEqual(storage.string(forKey: TokenMigration.accessKey), "NEW_ACCESS")
+        // Pas de migration : la copie historique reste en place, on n'efface pas
+        // une source qu'on n'a pas consommée.
+        XCTAssertEqual(defaults.string(forKey: TokenMigration.accessKey), "OLD_ACCESS")
     }
 }
