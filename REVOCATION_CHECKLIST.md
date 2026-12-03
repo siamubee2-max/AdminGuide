@@ -16,6 +16,24 @@ new one, and store the new value server-side only.
 
 ---
 
+## État vérifié le 03/12/2026 (scan automatisé de l'historique)
+
+`python3 scripts/scan-secrets.py` parcourt **tous les blobs atteignables** et **tous les messages
+de commit** (dépôt public). Résultat :
+
+| Emplacement | Constat | Action |
+|---|---|---|
+| Blobs (`mobile/.env`, `mobile/eas.json`, …) | **0 détection** (Anthropic, OpenAI, xAI, Google, ElevenLabs, RevenueCat, PAT, JWT) | Rien à faire : ces fichiers ne sont plus dans l'historique atteignable |
+| Commit `70f1daf` (PAT GitHub) | **Commit absent** de l'historique (`fatal: Not a valid object name`) — réécriture déjà passée | Cocher la ligne « GitHub PAT » ci-dessous après confirmation |
+| Commit `d684ccf` (message) | **Clé OpenAI complète** (`sk-proj-…`, 135 car.), branches publiques `copilot/debug-expo-submissions` et `copilot/set-up-copilot-instructions` | **Révoquer** (voir Step 1) — c'est la seule fuite encore exploitable |
+| Messages de commit (2 commits) | Clés **anon** Supabase d'un ancien projet (`role: anon`) | Aucune action : une clé anon est publique par conception |
+
+Le scan tourne en CI (`job « Secrets — historique Git complet »`). Toute nouvelle détection échoue
+le build. Une dette connue se déclare dans `scripts/secret-baseline.txt` — **à supprimer** dès la
+clé révoquée et l'historique réécrit, sinon elle n'est plus surveillée.
+
+---
+
 ## Step 1 — Revoke (do these first, in any order)
 
 - [ ] **GitHub PAT** (in commit `70f1daf` message)
@@ -54,6 +72,8 @@ new one, and store the new value server-side only.
 
 - [ ] Rewrite history with BFG / `git filter-repo` to strip the secrets, then force-push.
       Reduces casual discovery but does NOT secure already-leaked keys — Step 1 does.
+- [ ] **Supprimer l'entrée correspondante de `scripts/secret-baseline.txt`** (sinon le scan CI
+      cesse de surveiller cette clé) et relancer `python3 scripts/scan-secrets.py`.
 
 ---
 

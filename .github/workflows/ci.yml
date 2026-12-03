@@ -28,6 +28,9 @@ jobs:
       - name: Typecheck
         working-directory: backend
         run: bun run typecheck
+      - name: Tests (routes linking, fallback mémoire)
+        working-directory: backend
+        run: bun test
 
   edge-function:
     name: Fonction Edge — deno check
@@ -39,19 +42,28 @@ jobs:
           deno-version: v2.x
       - name: Typecheck
         working-directory: supabase/functions/ai
-        run: deno check index.ts appAttest.ts rateLimit.ts
+        run: deno check index.ts appAttest.ts rateLimit.ts generateSchema.ts
       # appAttest.ts lit sa configuration au chargement du module : le test a
       # besoin d'un accès en lecture à ces variables (absentes ici, donc les
       # valeurs par défaut s'appliquent). Permission scopée à ces cinq noms.
-      - name: Tests App Attest
+      # analysisSchema_test couvre le garde-fou « risque élevé : vérifier avant
+      # de payer » ; generateSchema_test couvre les bornes de generate-response.
+      - name: Tests des fonctions Edge
         working-directory: supabase/functions/ai
         run: >-
           deno test
           --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,APP_TEAM_ID,APP_BUNDLE_ID,APPLE_APP_ATTEST_ROOT_CA_PEM
-          appAttest_test.ts rateLimit_test.ts
+          appAttest_test.ts rateLimit_test.ts analysisSchema_test.ts generateSchema_test.ts
+      # Webhook RevenueCat : alimente premium_entitlements (sinon les abonnés
+      # restent soumis au quota gratuit quand ENFORCE_SCAN_QUOTA passe à true).
+      - name: Webhook RevenueCat — typecheck & tests
+        working-directory: supabase/functions/revenuecat
+        run: |
+          deno check index.ts premiumEvents.ts
+          deno test premiumEvents_test.ts
 
   consistency:
-    name: Traductions & pages web
+    name: Traductions, pages web & gardes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,19 +76,36 @@ jobs:
         run: python3 scripts/check-web.py
       - name: RLS Supabase — aucune policy ouverte à anon
         run: python3 scripts/check-supabase-rls.py
+      # `main` ne compilait pas depuis un clone frais : DocumentAction.swift
+      # manquait au project.pbxproj committé. Ce garde échoue avant la CI iOS.
+      - name: Projet Xcode — toutes les sources Swift sont compilées
+        run: python3 scripts/check-xcode-sources.py
+
+  secrets:
+    name: Secrets — historique Git complet
+    runs-on: ubuntu-latest
+    steps:
+      # fetch-depth: 0 est indispensable : le but est de scanner TOUT
+      # l'historique (une clé reste lisible dans un commit même supprimé).
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scanner l'historique (blobs + messages de commit)
+        run: python3 scripts/scan-secrets.py
 
   ios:
     name: iOS — build & tests unitaires
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Installer XcodeGen
-        run: brew install xcodegen
-      - name: Générer le projet
-        working-directory: ios/MonAdmin
-        run: |
-          cp Config.xcconfig.example Config.xcconfig
-          xcodegen generate
+      # On compile le projet COMMITTÉ, sans `xcodegen generate` : c'est ce que
+      # ouvre un développeur après un clone. Régénérer ici masquait la dérive
+      # qui a cassé `main` (fichier source absent du .pbxproj) ; c'est désormais
+      # `scripts/check-xcode-sources.py` qui garde ce point, et le job échoue si
+      # le projet committé ne compile pas.
       # Sélectionne dynamiquement un simulateur iPhone disponible : le nom des
       # devices change d'une image de runner à l'autre (iPhone 16 vs 17…), donc
       # cibler un UDID réel est plus robuste qu'un nom figé.

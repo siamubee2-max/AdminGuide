@@ -2,19 +2,25 @@
 
 Application **SwiftUI** pour iOS **26+** : design L99 (accessibilité senior), **Liquid Glass**, intégration **Supabase REST**, **backend IA** (`/api/ai/*`), **linking aidant**, **B2B**, **RevenueCat** (SPM).
 
-L'app Expo dans `mobile/` reste disponible en parallèle.
-
 ## Démarrage rapide
 
 ```bash
-cd /Volumes/EVO/AdminGuide/ios/MonAdmin
+cd ios/MonAdmin
 cp Config.xcconfig.example Config.xcconfig
-# Éditer Config.xcconfig avec vos URLs/clés (voir mobile/.env.example)
-xcodegen generate
-open MonAdmin.xcodeproj
+# Éditer Config.xcconfig avec vos URLs/clés (voir backend/.env.example)
+xcodegen generate            # régénère ADminGuide.xcodeproj depuis project.yml
+open ADminGuide.xcodeproj
 ```
 
 Dans Xcode : **Signing**, puis Run sur simulateur **iPhone 17** (iOS 26+).
+
+> **Le projet Xcode est versionné.** `project.yml` est la source de vérité, mais
+> `ADminGuide.xcodeproj/project.pbxproj` est committé : c'est ce fichier qu'ouvre
+> un développeur après un clone, et c'est lui que compile la CI (sans relancer
+> xcodegen). Après tout ajout/suppression de fichier Swift :
+> `xcodegen generate` **puis committer le `.pbxproj`**. La CI échoue sinon
+> (`scripts/check-xcode-sources.py`) — c'est exactement ce qui avait cassé
+> `main` (DocumentAction.swift absent du projet, 4 erreurs de compilation).
 
 ## Configuration (`Config.xcconfig` ou Info.plist)
 

@@ -53,12 +53,33 @@ final class PremiumStore {
         #if canImport(RevenueCat)
         guard isRevenueCatConfigured, let key = APIConfig.revenueCatAPIKey else { return }
         Purchases.logLevel = .warn
-        Purchases.configure(withAPIKey: key)
+        // L'appUserID RevenueCat DOIT être l'identité Supabase (`auth.uid()`) :
+        // `premium_entitlements.user_id` est indexée sur cette identité, et c'est
+        // elle que `consume_scan()` lit pour exempter un abonné du quota. Sans
+        // ça, RevenueCat crée un ID anonyme impossible à relier, et activer
+        // ENFORCE_SCAN_QUOTA plafonnerait les payants à 2 scans/mois.
+        Purchases.configure(withAPIKey: key, appUserID: SupabaseAuth.persistedUserID())
         // Listen for live entitlement changes (renewal, expiry, refund, Family
         // Sharing, restore on another device) so the tier never goes stale while
         // the app is open, instead of only refreshing on demand.
         listener.store = self
         Purchases.shared.delegate = listener
+        #endif
+    }
+
+    /// Aligne l'identité RevenueCat sur la session Supabase dès qu'elle existe.
+    /// Au premier lancement, `configure()` n'a encore aucun jeton à lire : on
+    /// relie donc ici, une fois la session anonyme créée.
+    private func linkIdentityIfNeeded() async {
+        #if canImport(RevenueCat)
+        guard isRevenueCatConfigured else { return }
+        guard let uid = await SupabaseAuth.shared.currentUserID() else { return }
+        guard Purchases.shared.appUserID != uid else { return }
+        do {
+            _ = try await Purchases.shared.logIn(uid)
+        } catch {
+            lastError = error.localizedDescription
+        }
         #endif
     }
 
@@ -91,6 +112,7 @@ final class PremiumStore {
             return
         }
         #if canImport(RevenueCat)
+        await linkIdentityIfNeeded()
         do {
             apply(try await Purchases.shared.customerInfo())
         } catch {

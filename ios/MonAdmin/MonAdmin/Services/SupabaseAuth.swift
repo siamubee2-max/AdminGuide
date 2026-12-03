@@ -147,9 +147,47 @@ actor SupabaseAuth {
         return SupabaseAuth(tokenStore: store)
     }()
 
-    private let accessKey = "l99.sb_access_token"
+    private let accessKey = SupabaseAuth.accessTokenKey
     private let refreshKey = "l99.sb_refresh_token"
     private let expiryKey = "l99.sb_expires_at"
+
+    /// Clé du jeton d'accès, partagée avec `TokenMigration` et
+    /// `persistedUserID(from:)`.
+    nonisolated static let accessTokenKey = "l99.sb_access_token"
+
+    /// `sub` du JWT Supabase, décodé localement et SANS vérifier la signature :
+    /// le serveur reste seul juge (RLS + `consume_scan`). Sert uniquement à
+    /// donner à RevenueCat le même identifiant que `auth.uid()`, pour que le
+    /// webhook puisse écrire `premium_entitlements` sur la bonne ligne.
+    nonisolated static func userID(fromJWT token: String) -> String? {
+        let parts = token.split(separator: ".")
+        guard parts.count == 3 else { return nil }
+        var payload = String(parts[1])
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        while payload.count % 4 != 0 { payload += "=" }
+        guard let data = Data(base64Encoded: payload),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let sub = object["sub"] as? String,
+              !sub.isEmpty
+        else { return nil }
+        return sub
+    }
+
+    /// Identité déjà persistée, sans aucun appel réseau — utilisable depuis
+    /// `Purchases.configure`, qui est synchrone.
+    nonisolated static func persistedUserID(
+        from store: any TokenStorage = KeychainTokenStorage()
+    ) -> String? {
+        guard let token = store.string(forKey: accessTokenKey) else { return nil }
+        return userID(fromJWT: token)
+    }
+
+    /// Identité courante, en créant/rafraîchissant la session anonyme au besoin.
+    func currentUserID() async -> String? {
+        guard let token = try? await validAccessToken() else { return nil }
+        return Self.userID(fromJWT: token)
+    }
 
     private var accessToken: String?
     private var refreshToken: String?

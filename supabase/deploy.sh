@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# AdminGuide — Deploy backend Supabase changes (migration + fonction Edge ai)
+# AdminGuide — Deploy backend Supabase changes (migrations + fonctions Edge)
 #
 # Usage:
-#   ./deploy.sh              Migration SQL + déploiement de la fonction Edge.
+#   ./deploy.sh              Migrations SQL + déploiement des fonctions Edge.
 #   ./deploy.sh --check      N'exécute rien : vérifie juste secrets/link.
 #
 # Prérequis :
@@ -13,11 +13,13 @@
 #   - Réseau capable d'atteindre api.supabase.com et *.supabase.co (certains
 #     environnements sandbox/CI bloquent ces hôtes par politique).
 #
-# Secrets requis côté fonction Edge (voir backend/.env.example pour le détail
-# de qui les utilise) : ANTHROPIC_API_KEY, OPENAI_API_KEY, APP_API_KEY,
-# SUPABASE_URL, SUPABASE_ANON_KEY. Le script les liste mais ne les fixe pas
-# automatiquement — les valeurs sont sensibles et ne doivent pas transiter
-# par un script committé.
+# Secrets (voir backend/.env.example) — le script les liste et vérifie leur
+# PRÉSENCE, mais ne les fixe jamais : les valeurs sont sensibles et ne doivent
+# pas transiter par un script committé.
+#   requis            : ANTHROPIC_API_KEY, OPENAI_API_KEY, APP_API_KEY,
+#                       SUPABASE_URL, SUPABASE_ANON_KEY
+#   App Attest        : APP_TEAM_ID, APP_BUNDLE_ID, APPLE_APP_ATTEST_ROOT_CA_PEM
+#   webhook RevenueCat: REVENUECAT_WEBHOOK_AUTH
 
 set -euo pipefail
 
@@ -41,15 +43,67 @@ supabase link --project-ref "$PROJECT_REF" --workdir "$SCRIPT_DIR/.."
 
 echo
 echo "🔑  Secrets actuellement configurés :"
-supabase secrets list --project-ref "$PROJECT_REF"
+SECRETS_OUT="$(supabase secrets list --project-ref "$PROJECT_REF" 2>/dev/null || true)"
+if [[ -n "$SECRETS_OUT" ]]; then
+  echo "$SECRETS_OUT"
+else
+  echo "   (liste indisponible — vérification des secrets ignorée)"
+fi
 
+# Secrets sans lesquels la fonction ne peut pas servir : APP_API_KEY absent
+# coupe tout (fail closed), ANTHROPIC/OPENAI absents coupent l'IA.
 REQUIRED_SECRETS=(ANTHROPIC_API_KEY OPENAI_API_KEY APP_API_KEY SUPABASE_URL SUPABASE_ANON_KEY)
-# Optionnels — rate limiting de l'endpoint (audit 27/11/2026, finding H1).
-# Défauts dans le code : 30 req/min par IP, 10 req/min par utilisateur.
-OPTIONAL_SECRETS=(RATE_LIMIT_IP_PER_MIN RATE_LIMIT_USER_PER_MIN ENFORCE_SCAN_QUOTA APP_ATTEST_ENFORCE)
+# Nécessaires pour que la VÉRIFICATION App Attest soit réelle. Sans racine
+# Apple, la chaîne n'est pas validée et une attestation forgée est acceptée
+# (PoC du 03/12/2026) : ne jamais activer APP_ATTEST_ENFORCE sans elle.
+ATTEST_SECRETS=(APP_TEAM_ID APP_BUNDLE_ID APPLE_APP_ATTEST_ROOT_CA_PEM)
+# Optionnels — réglages de l'endpoint.
+OPTIONAL_SECRETS=(
+  RATE_LIMIT_IP_PER_MIN RATE_LIMIT_USER_PER_MIN
+  ENFORCE_SCAN_QUOTA QUOTA_FAIL_CLOSED
+  APP_ATTEST_ENFORCE
+  REVENUECAT_WEBHOOK_AUTH
+)
+
 echo
 echo "   Requis par supabase/functions/ai : ${REQUIRED_SECRETS[*]}"
+echo "   Requis pour App Attest          : ${ATTEST_SECRETS[*]}"
 echo "   Manquants ? supabase secrets set NOM=valeur --project-ref $PROJECT_REF"
+
+secret_present() {
+  local name="$1"
+  [[ -n "$SECRETS_OUT" ]] || return 0   # liste indisponible : on ne bloque pas
+  grep -qE "(^|[[:space:]])${name}([[:space:]]|$)" <<<"$SECRETS_OUT"
+}
+
+if [[ -n "$SECRETS_OUT" ]]; then
+  missing_required=()
+  for name in "${REQUIRED_SECRETS[@]}"; do
+    secret_present "$name" || missing_required+=("$name")
+  done
+  if ((${#missing_required[@]})); then
+    echo
+    echo "❌  Secrets requis absents : ${missing_required[*]}"
+    echo "    Déploiement refusé (la fonction serait inutilisable ou ouverte)."
+    exit 1
+  fi
+
+  missing_attest=()
+  for name in "${ATTEST_SECRETS[@]}"; do
+    secret_present "$name" || missing_attest+=("$name")
+  done
+  if ((${#missing_attest[@]})); then
+    echo
+    echo "⚠️   App Attest incomplet : ${missing_attest[*]}"
+    if secret_present APP_ATTEST_ENFORCE; then
+      echo "    APP_ATTEST_ENFORCE est défini SANS racine Apple : les attestations"
+      echo "    sont forgeables. L'endpoint répondra 503 (fail-secure) tant que"
+      echo "    APPLE_APP_ATTEST_ROOT_CA_PEM n'est pas configuré."
+    else
+      echo "    Mode monitor : sans conséquence, mais l'attestation ne prouve rien."
+    fi
+  fi
+fi
 
 if [[ $CHECK_ONLY -eq 1 ]]; then
   echo
@@ -58,7 +112,7 @@ if [[ $CHECK_ONLY -eq 1 ]]; then
 fi
 
 echo
-echo "📦  Application des migrations (dont 20260804_premium_scan_bypass.sql)…"
+echo "📦  Application des migrations…"
 supabase db push --workdir "$SCRIPT_DIR/.."
 
 echo
@@ -68,9 +122,21 @@ echo "🚀  Déploiement de la fonction Edge 'ai'…"
 # commentaire en tête de supabase/functions/ai/index.ts.
 supabase functions deploy ai --no-verify-jwt --project-ref "$PROJECT_REF"
 
+# Webhook RevenueCat : même contrainte (RevenueCat ne peut pas envoyer de JWT
+# Supabase) ; l'auth est un secret partagé dans le header Authorization.
+if [[ -d "$SCRIPT_DIR/functions/revenuecat" ]]; then
+  echo
+  echo "🚀  Déploiement de la fonction Edge 'revenuecat'…"
+  supabase functions deploy revenuecat --no-verify-jwt --project-ref "$PROJECT_REF"
+fi
+
 echo
 echo "✅  Déploiement terminé."
 echo "   Rate limiting : RATE_LIMIT_IP_PER_MIN / RATE_LIMIT_USER_PER_MIN (défauts 30/10)."
-echo "   Rappel : ENFORCE_SCAN_QUOTA et APP_ATTEST_ENFORCE doivent rester"
-echo "   NON définis pour l'instant (mode monitor) — voir"
-echo "   supabase/functions/ai/APP_ATTEST_ROLLOUT.md pour la suite du rollout."
+echo "   Quota        : ENFORCE_SCAN_QUOTA=true active la limite serveur ;"
+echo "                  QUOTA_FAIL_CLOSED=true renvoie 503 si l'appel RPC échoue"
+echo "                  (défaut : laisser passer, le quota est un contrôle de"
+echo "                  facturation, pas une frontière de sécurité)."
+echo "   App Attest   : ne passer APP_ATTEST_ENFORCE=true qu'APRÈS avoir défini"
+echo "                  APPLE_APP_ATTEST_ROOT_CA_PEM — voir"
+echo "                  supabase/functions/ai/APP_ATTEST_ROLLOUT.md."

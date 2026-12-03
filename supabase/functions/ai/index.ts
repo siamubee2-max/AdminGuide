@@ -13,9 +13,10 @@
 // APP_API_KEY is not set, every request is rejected with 503.
 
 import { decodeBase64, encodeBase64 } from "jsr:@std/encoding@1/base64";
-import { getChallenge, verifyAssertion, verifyAttestation } from "./appAttest.ts";
+import { chainValidationConfigured, getChallenge, verifyAssertion, verifyAttestation } from "./appAttest.ts";
 import { RateLimiter, clientKey, limitsFromEnv, userKeyFromAuth } from "./rateLimit.ts";
 import { normalizeAnalysis } from "./analysisSchema.ts";
+import { MAX_PROMPT_CHARS, validateGenerateRequest, type GenerateInput } from "./generateSchema.ts";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
@@ -35,6 +36,13 @@ const APP_ATTEST_ENFORCE = (Deno.env.get("APP_ATTEST_ENFORCE") ?? "").toLowerCas
 // "true" once clients are observed sending their JWT (same rollout pattern
 // as App Attest above).
 const ENFORCE_SCAN_QUOTA = (Deno.env.get("ENFORCE_SCAN_QUOTA") ?? "").toLowerCase() === "true";
+// Décision explicite (audit 03/12/2026, finding F8) : le quota est un contrôle
+// de FACTURATION, pas une frontière de sécurité sur les données. Si l'appel RPC
+// `consume_scan` échoue (Supabase indisponible), on préfère la disponibilité :
+// la requête passe et l'échec est journalisé. Passer QUOTA_FAIL_CLOSED=true
+// inverse ce choix (503) pour les déploiements qui préfèrent bloquer plutôt que
+// d'offrir des scans gratuits pendant une panne.
+const QUOTA_FAIL_CLOSED = (Deno.env.get("QUOTA_FAIL_CLOSED") ?? "").toLowerCase() === "true";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 
@@ -347,11 +355,8 @@ async function handleAnalyze(body: any): Promise<Response> {
   return json({ error: "AI service not configured" }, 503);
 }
 
-async function handleGenerateResponse(body: any): Promise<Response> {
-  const { document, userInfo, language = "fr" } = body;
-  if (!document || !userInfo) {
-    return json({ error: "document and userInfo are required" }, 400);
-  }
+async function handleGenerateResponse(input: GenerateInput): Promise<Response> {
+  const { document, userInfo, language } = input;
 
   const prompt =
     language === "fr"
@@ -381,6 +386,12 @@ User information:
 - Address: ${userInfo.adresse}
 
 Write an appropriate response letter.`;
+
+  // Ceinture et bretelles : la validation amont borne déjà chaque champ, cette
+  // borne couvre le gabarit lui-même (≈ 200 caractères).
+  if (prompt.length > MAX_PROMPT_CHARS + 500) {
+    return json({ error: "invalid_payload", detail: "prompt too large" }, 400);
+  }
 
   if (ANTHROPIC_API_KEY) {
     const response = await aiFetch("https://api.anthropic.com/v1/messages", {
@@ -584,6 +595,22 @@ Deno.serve(async (req) => {
     return withCors(json({ error: "Unauthorized" }, 401), cors);
   }
 
+  // Fail-secure (audit 03/12/2026, finding F2) : sans racine Apple, la chaîne de
+  // certification n'est pas vérifiée et le nonce vit dans un certificat que
+  // l'appelant signe lui-même — une attestation forgée est alors acceptée
+  // (PoC locale : {"ok":true} avec un certificat auto-signé). Faire semblant
+  // d'appliquer App Attest serait pire que ne pas l'appliquer : on refuse.
+  if (APP_ATTEST_ENFORCE && !chainValidationConfigured()) {
+    console.error(
+      "[AppAttest] APP_ATTEST_ENFORCE=true mais APPLE_APP_ATTEST_ROOT_CA_PEM est vide — " +
+        "attestation non vérifiable, requêtes refusées (fail-secure).",
+    );
+    return withCors(
+      json({ error: "attestation misconfigured", code: "attestation_misconfigured" }, 503),
+      cors,
+    );
+  }
+
   // Rate limit (H1) — appliqué avant toute lecture de corps. En mémoire par
   // isolate : garde-fou immédiat, à doubler d'une limite WAF/gateway ou
   // Upstash/Redis pour être réellement global.
@@ -684,12 +711,24 @@ Deno.serve(async (req) => {
           res = json({ error: "Authentification utilisateur requise", code: "auth_required" }, 401);
           break;
         }
+        if (ENFORCE_SCAN_QUOTA && quota === "error" && QUOTA_FAIL_CLOSED) {
+          res = json({ error: "Quota indisponible", code: "quota_unavailable" }, 503);
+          break;
+        }
         res = await handleAnalyze(body);
         break;
       }
-      case "generate-response":
-        res = await handleGenerateResponse(body);
+      case "generate-response": {
+        // Validation AVANT tout appel payant : bornes par champ, caractères de
+        // contrôle retirés, plafond de prompt. Voir generateSchema.ts.
+        const parsed = validateGenerateRequest(body);
+        if (!parsed.ok) {
+          res = json({ error: "invalid_payload", detail: parsed.error }, 400);
+          break;
+        }
+        res = await handleGenerateResponse(parsed.value);
         break;
+      }
       case "speech-to-text":
         res = await handleSpeechToText(body);
         break;

@@ -30,8 +30,12 @@ ios/MonAdmin/Config.xcconfig
 
 # Xcode build output (DerivedData)
 ios/MonAdmin/build/
+ios/MonAdmin/build-dd/
 
-# Generated project (xcodegen emits MonAdmin.xcodeproj; ADminGuide.xcodeproj is the tracked one)
+# Projet Xcode : `project.yml` est la source de vérité, mais xcodegen écrit
+# `ADminGuide.xcodeproj` — qui EST versionné (c'est ce qu'ouvre un clone et ce
+# que compile la CI). Ne jamais l'ignorer. Cette entrée ne couvre qu'un ancien
+# nom de projet, laissé par prudence.
 ios/MonAdmin/MonAdmin.xcodeproj/
 
 # Sorties du banc d'essai Playwright (regen: node docs/handoff/ui_check_insights.cjs)

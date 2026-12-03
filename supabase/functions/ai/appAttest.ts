@@ -169,15 +169,26 @@ async function upsertKey(keyId: string, publicKeyB64: string, environment: strin
   });
 }
 
-async function updateSignCount(keyId: string, count: number): Promise<void> {
-  await fetch(`${SUPABASE_URL}/rest/v1/app_attest_keys?key_id=eq.${encodeURIComponent(keyId)}`, {
-    method: "PATCH",
-    headers: dbHeaders(),
-    body: JSON.stringify({ sign_count: count, last_seen: new Date().toISOString() }),
-  });
+async function updateSignCount(keyId: string, count: number): Promise<boolean> {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/app_attest_keys?key_id=eq.${encodeURIComponent(keyId)}`, {
+      method: "PATCH",
+      headers: dbHeaders(),
+      body: JSON.stringify({ sign_count: count, last_seen: new Date().toISOString() }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 // ─── Public API ──────────────────────────────────────────────────────────────
+
+/** Vrai si une racine Apple est configurée : sans elle, la chaîne de
+ *  certification n'est pas vérifiée et l'attestation est forgeable. */
+export function chainValidationConfigured(): boolean {
+  return ROOT_CA_PEM.trim().length > 0;
+}
 
 export async function getChallenge(): Promise<string | null> {
   if (!dbConfigured()) return null;
@@ -293,7 +304,15 @@ export async function verifyAssertion(
   const valid = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, ab(sigRaw), ab(nonce));
   if (!valid) return { ok: false, reason: "bad-signature" };
 
-  await updateSignCount(keyId, authData.counter);
+  // Le compteur DOIT être persisté : sans lui, la même assertion peut être
+  // rejouée pendant la fenêtre de validité (5 min). Si l'écriture échoue on
+  // renvoie un verdict négatif ; l'appelant décide (monitor = passe, enforce =
+  // 401), ce qui évite de bloquer tout le trafic sur un incident DB.
+  const counterStored = await updateSignCount(keyId, authData.counter);
+  if (!counterStored) {
+    console.error("[AppAttest] sign_count non persisté — assertion non rejouable refusée:", keyId);
+    return { ok: false, reason: "counter-not-persisted" };
+  }
   return { ok: true };
 }
 

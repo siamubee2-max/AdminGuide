@@ -710,3 +710,51 @@ final class TokenStorageTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: TokenMigration.accessKey), "OLD_ACCESS")
     }
 }
+
+/// Identité Supabase partagée avec RevenueCat (audit 03/12/2026, finding F9).
+///
+/// `premium_entitlements.user_id` est indexée sur `auth.uid()` ; le webhook
+/// RevenueCat ne peut écrire sur la bonne ligne que si l'appUserID RevenueCat
+/// vaut ce même `sub`. On vérifie ici le décodage local du JWT (sans réseau, sans
+/// vérification de signature) qui alimente `Purchases.configure(appUserID:)`.
+final class SupabaseIdentityTests: XCTestCase {
+    private final class MemoryStorage: TokenStorage, @unchecked Sendable {
+        private var values: [String: String] = [:]
+        func string(forKey key: String) -> String? { values[key] }
+        func double(forKey key: String) -> Double { Double(values[key] ?? "") ?? 0 }
+        func setString(_ value: String?, forKey key: String) { values[key] = value }
+        func setDouble(_ value: Double, forKey key: String) { values[key] = String(value) }
+    }
+
+    /// Construit un JWT synthétique (base64url, sans padding) avec le payload donné.
+    private func jwt(_ payload: [String: Any]) -> String {
+        func segment(_ object: [String: Any]) -> String {
+            let data = try! JSONSerialization.data(withJSONObject: object)
+            return data.base64EncodedString()
+                .replacingOccurrences(of: "+", with: "-")
+                .replacingOccurrences(of: "/", with: "_")
+                .replacingOccurrences(of: "=", with: "")
+        }
+        return "\(segment(["alg": "HS256", "typ": "JWT"])).\(segment(payload)).signature"
+    }
+
+    func testUserIDIsReadFromJWTSubject() {
+        let token = jwt(["sub": "8f14e45f-ceea-467a-9d1a-0d6c1f3a2b77", "role": "anon"])
+        XCTAssertEqual(SupabaseAuth.userID(fromJWT: token), "8f14e45f-ceea-467a-9d1a-0d6c1f3a2b77")
+    }
+
+    func testUserIDRejectsMalformedTokens() {
+        XCTAssertNil(SupabaseAuth.userID(fromJWT: "not-a-jwt"))
+        XCTAssertNil(SupabaseAuth.userID(fromJWT: "a.b"))
+        XCTAssertNil(SupabaseAuth.userID(fromJWT: "a.!!!.c"))
+        XCTAssertNil(SupabaseAuth.userID(fromJWT: jwt(["role": "anon"])), "pas de sub")
+        XCTAssertNil(SupabaseAuth.userID(fromJWT: jwt(["sub": ""])), "sub vide")
+    }
+
+    func testPersistedUserIDReadsStorageWithoutNetwork() {
+        let storage = MemoryStorage()
+        XCTAssertNil(SupabaseAuth.persistedUserID(from: storage))
+        storage.setString(jwt(["sub": "abc-123"]), forKey: SupabaseAuth.accessTokenKey)
+        XCTAssertEqual(SupabaseAuth.persistedUserID(from: storage), "abc-123")
+    }
+}

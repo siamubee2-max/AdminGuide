@@ -95,15 +95,18 @@ Le dossier mélange des euros et un marché américain. À trancher avant toute 
 
 ## 10. Vérifications effectuées
 
+> **Mise à jour du 03/12/2026** — les trois lignes « non fait » ci-dessous ont été
+> traitées lors de l'audit du 03/12 : le projet Xcode a été régénéré
+> (`DocumentAction.swift` manquait au `.pbxproj`, ce qui cassait la compilation
+> depuis un clone frais) et les tests unitaires iOS tournent (44/44).
+
 | Contrôle | Résultat |
 |---|---|
 | `deno check index.ts appAttest.ts` (CI) | OK |
 | `deno test` sur `appAttest_test.ts` et `analysisSchema_test.ts` | 17 tests réussis |
-| Compilation Swift (Xcode) | **Non faite** : pas de toolchain Swift dans cet environnement |
-| Tests unitaires iOS (`LogicTests`) | **Non lancés** |
+| Compilation Swift (Xcode) | **OK** (03/12/2026) — `xcodebuild test`, simulateur iPhone 17 Pro |
+| Tests unitaires iOS (`MonAdminUnitTests`) | **44 tests réussis**, 0 échec (03/12/2026) |
 | Qualité du prompt sur de vrais documents | **Non évaluée** : aucune clé API ici |
-
-Les modifications Swift ont été relues pour l'équilibre des accolades et parenthèses, et pour la cohérence des clés JSON. Elles doivent être compilées dans Xcode avant fusion.
 
 ## 11. Prochaines étapes
 
