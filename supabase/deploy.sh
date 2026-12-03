@@ -50,9 +50,13 @@ else
   echo "   (liste indisponible — vérification des secrets ignorée)"
 fi
 
-# Secrets sans lesquels la fonction ne peut pas servir : APP_API_KEY absent
-# coupe tout (fail closed), ANTHROPIC/OPENAI absents coupent l'IA.
-REQUIRED_SECRETS=(ANTHROPIC_API_KEY OPENAI_API_KEY APP_API_KEY SUPABASE_URL SUPABASE_ANON_KEY)
+# Sans ces trois-là, la fonction ne peut pas servir : APP_API_KEY absent coupe
+# tout (fail closed), les deux autres viennent de la plateforme.
+CORE_SECRETS=(APP_API_KEY SUPABASE_URL SUPABASE_ANON_KEY)
+# Clés fournisseurs : il en faut AU MOINS UNE. `analyze` et `generate-response`
+# utilisent Anthropic si présent, sinon OpenAI ; `speech-to-text` et
+# `text-to-speech` passent obligatoirement par OpenAI (Whisper / tts-1).
+AI_SECRETS=(ANTHROPIC_API_KEY OPENAI_API_KEY)
 # Nécessaires pour que la VÉRIFICATION App Attest soit réelle. Sans racine
 # Apple, la chaîne n'est pas validée et une attestation forgée est acceptée
 # (PoC du 03/12/2026) : ne jamais activer APP_ATTEST_ENFORCE sans elle.
@@ -66,7 +70,8 @@ OPTIONAL_SECRETS=(
 )
 
 echo
-echo "   Requis par supabase/functions/ai : ${REQUIRED_SECRETS[*]}"
+echo "   Requis (cœur)                   : ${CORE_SECRETS[*]}"
+echo "   Requis (au moins une clé IA)    : ${AI_SECRETS[*]}"
 echo "   Requis pour App Attest          : ${ATTEST_SECRETS[*]}"
 echo "   Manquants ? supabase secrets set NOM=valeur --project-ref $PROJECT_REF"
 
@@ -77,15 +82,36 @@ secret_present() {
 }
 
 if [[ -n "$SECRETS_OUT" ]]; then
-  missing_required=()
-  for name in "${REQUIRED_SECRETS[@]}"; do
-    secret_present "$name" || missing_required+=("$name")
+  missing_core=()
+  for name in "${CORE_SECRETS[@]}"; do
+    secret_present "$name" || missing_core+=("$name")
   done
-  if ((${#missing_required[@]})); then
+  if ((${#missing_core[@]})); then
     echo
-    echo "❌  Secrets requis absents : ${missing_required[*]}"
+    echo "❌  Secrets indispensables absents : ${missing_core[*]}"
     echo "    Déploiement refusé (la fonction serait inutilisable ou ouverte)."
     exit 1
+  fi
+
+  have_anthropic=0
+  have_openai=0
+  # `if` explicite : avec `set -e`, un `secret_present X && var=1` ferait sortir
+  # le script quand la clé est absente (la liste renvoie 1).
+  if secret_present ANTHROPIC_API_KEY; then have_anthropic=1; fi
+  if secret_present OPENAI_API_KEY; then have_openai=1; fi
+  if ((have_anthropic + have_openai == 0)); then
+    echo
+    echo "❌  Aucune clé fournisseur IA (ANTHROPIC_API_KEY ou OPENAI_API_KEY)."
+    echo "    /ai/analyze répondrait 503 « AI service not configured » : l'app"
+    echo "    retomberait sur l'analyse embarquée (iOS 26) ou sur le mock."
+    echo "    → supabase secrets set OPENAI_API_KEY=... --project-ref $PROJECT_REF"
+    exit 1
+  fi
+  if ((have_openai == 0)); then
+    echo
+    echo "⚠️   ANTHROPIC_API_KEY seule : l'analyse et la rédaction fonctionnent,"
+    echo "    mais /ai/speech-to-text et /ai/text-to-speech (Whisper, tts-1)"
+    echo "    renverront 503. Le mode vocal de l'app sera muet."
   fi
 
   missing_attest=()
