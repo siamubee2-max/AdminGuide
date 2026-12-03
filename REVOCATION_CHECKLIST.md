@@ -25,7 +25,7 @@ de commit** (dépôt public). Résultat :
 |---|---|---|
 | Blobs (`mobile/.env`, `mobile/eas.json`, …) | **0 détection** (Anthropic, OpenAI, xAI, Google, ElevenLabs, RevenueCat, PAT, JWT) | Rien à faire : ces fichiers ne sont plus dans l'historique atteignable |
 | Commit `70f1daf` (PAT GitHub) | **Commit absent** de l'historique (`fatal: Not a valid object name`) — réécriture déjà passée | Cocher la ligne « GitHub PAT » ci-dessous après confirmation |
-| Commit `d684ccf` (message) | **Clé OpenAI complète** (`sk-proj-…`, 135 car.), branches publiques `copilot/debug-expo-submissions` et `copilot/set-up-copilot-instructions` | **Révoquer** (voir Step 1) — c'est la seule fuite encore exploitable |
+| Commit `d684ccf` (message) | **Préfixe tronqué** d'une clé OpenAI : 135 caractères suivis de `…` (une clé `sk-proj-` complète en fait ~164). Branches publiques `copilot/debug-expo-submissions` et `copilot/set-up-copilot-instructions` | **Rotation recommandée sans urgence** : le préfixe seul n'authentifie pas. Si la clé a circulé entière ailleurs (chat, ticket), la révoquer. |
 | Messages de commit (2 commits) | Clés **anon** Supabase d'un ancien projet (`role: anon`) | Aucune action : une clé anon est publique par conception |
 
 Le scan tourne en CI (`job « Secrets — historique Git complet »`). Toute nouvelle détection échoue
@@ -42,6 +42,8 @@ clé révoquée et l'historique réécrit, sinon elle n'est plus surveillée.
       → https://console.anthropic.com → API Keys → revoke.
 - [ ] **OpenAI** — `EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY`
       → https://platform.openai.com/api-keys → revoke.
+      *Priorité réduite* : ce qui reste dans l'historique est un préfixe tronqué (voir tableau
+      ci-dessus). Tourner la clé si sa valeur complète a circulé ailleurs.
 - [ ] **xAI / Grok** — `EXPO_PUBLIC_VIBECODE_GROK_API_KEY`
       → https://console.x.ai → API Keys → revoke.
 - [ ] **Google AI** — `EXPO_PUBLIC_VIBECODE_GOOGLE_API_KEY`
