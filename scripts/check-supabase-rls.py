@@ -14,6 +14,14 @@ Fichiers historiques : ceux d'avant le verrouillage sont connus et neutralisés
 par `20261127_social_autopilot_lockdown.sql`. Ils ne font pas échouer le job,
 mais on vérifie que la migration de verrouillage est bien présente.
 
+Deuxième garde (audit 04/12/2026, finding C1) : une policy `for all` (ou
+`for insert/update`) sans clause `with check` laisse PostgreSQL réutiliser
+`using`. Sur un INSERT, `using` est évalué sur la ligne résultat : la policy
+n'interdit alors aucun contenu, et un `update` sans `with check` permet de
+réécrire la colonne de propriété (changer de propriétaire). Toute policy
+d'écriture créée par une migration postérieure au durcissement doit donc porter
+un `with check` explicite, sauf justification `-- rls-allow-no-check: <raison>`.
+
 Sortie : code 1 si violation, 0 sinon. Aucune dépendance externe.
 """
 
@@ -30,6 +38,10 @@ SQL_DIRS = [ROOT / "supabase" / "migrations", ROOT / "backend" / "db"]
 # correctif doit exister et rester en place.
 LEGACY = {"20260731154141_adminguide_social_autopilot_schema.sql"}
 LOCKDOWN = "20261127_social_autopilot_lockdown.sql"
+# Durcissement du côté écriture : les migrations antérieures ne sont pas
+# réécrites, seules les nouvelles sont contrôlées.
+WRITE_CHECK_FROM = "20261204"
+NO_CHECK_ALLOW_RE = re.compile(r"rls-allow-no-check\s*:\s*\S+", re.IGNORECASE)
 
 POLICY_RE = re.compile(
     r"create\s+policy\s+(?P<name>\"[^\"]+\"|\S+)\s+on\s+(?P<table>[\w.\"]+)"
@@ -43,6 +55,34 @@ VIEW_RE = re.compile(r"create\s+(?:or\s+replace\s+)?view\s+(?P<name>[\w.\"]+)", 
 
 def strip_comments(text: str) -> str:
     return re.sub(r"--[^\n]*", "", text)
+
+
+def write_side_violations(path: Path) -> list[str]:
+    """Policies d'écriture postérieures au 04/12/2026 sans `with check`."""
+    if path.name[:8] < WRITE_CHECK_FROM:
+        return []
+    raw = path.read_text(encoding="utf-8")
+    text = strip_comments(raw)
+    found = []
+    for m in POLICY_RE.finditer(text):
+        body = m.group("body")
+        lowered = body.lower()
+        if not re.search(r"\bfor\s+(all|insert|update)\b", lowered):
+            continue
+        if re.search(r"\bwith\s+check\b", lowered):
+            continue
+        start = raw.find(m.group(0)[:40])
+        snippet = raw[max(0, start - 200): start + len(m.group(0))] if start >= 0 else ""
+        if NO_CHECK_ALLOW_RE.search(snippet):
+            continue
+        found.append(
+            f'{path.relative_to(ROOT)}: policy « {m.group("name")} » sur '
+            f'{m.group("table").strip(chr(34))} écrit sans WITH CHECK'
+        )
+    # `alter policy … with check (…)` est une correction légitime.
+    for m in re.finditer(r"alter\s+policy\s+(\"[^\"]+\"|\S+)\s+on\s+([\w.\"]+)\s+with\s+check", text, re.IGNORECASE):
+        del m  # la présence suffit à ne pas traiter le cas comme une violation
+    return found
 
 
 def violations(path: Path) -> tuple[list[str], list[str]]:
@@ -79,6 +119,7 @@ def main() -> int:
     hard, legacy_hits, warnings = [], [], []
     for path in files:
         found, view_warnings = violations(path)
+        found.extend(write_side_violations(path))
         warnings.extend(view_warnings)
         if path.name in LEGACY:
             legacy_hits.extend(found)
@@ -101,7 +142,8 @@ def main() -> int:
             print("  x", hit, file=sys.stderr)
         print(
             "Ajoutez la policy côté service_role, ou justifiez explicitement "
-            "avec « -- rls-allow-anon: <raison> ».",
+            "avec « -- rls-allow-anon: <raison> » ; pour une policy d'écriture "
+            "sans WITH CHECK : « -- rls-allow-no-check: <raison> ».",
             file=sys.stderr,
         )
         return 1
