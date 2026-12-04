@@ -42,12 +42,19 @@ require ADMIN_API_BASE_URL
 require AI_API_BASE_URL
 require APP_API_KEY
 
+# Un xcconfig traite « // » comme un commentaire : « https://x » devient
+# « https: ». On insère `$()` entre les deux barres pour restituer l'URL.
+escape_url() { printf '%s' "$1" | sed 's|://|:/$()/|'; }
+SUPABASE_URL_ESC=$(escape_url "$SUPABASE_URL")
+ADMIN_URL_ESC=$(escape_url "$ADMIN_API_BASE_URL")
+AI_URL_ESC=$(escape_url "$AI_API_BASE_URL")
+
 cat > Config.xcconfig <<EOF
 // Généré par ci_scripts/ci_post_clone.sh — ne pas committer.
-SUPABASE_URL = $SUPABASE_URL
+SUPABASE_URL = $SUPABASE_URL_ESC
 SUPABASE_ANON_KEY = $SUPABASE_ANON_KEY
-ADMIN_API_BASE_URL = $ADMIN_API_BASE_URL
-AI_API_BASE_URL = $AI_API_BASE_URL
+ADMIN_API_BASE_URL = $ADMIN_URL_ESC
+AI_API_BASE_URL = $AI_URL_ESC
 APP_API_KEY = $APP_API_KEY
 REVENUECAT_API_KEY = ${REVENUECAT_API_KEY:-}
 EOF

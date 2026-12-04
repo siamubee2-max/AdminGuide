@@ -63,6 +63,15 @@ Ce sont des valeurs d'application : `SUPABASE_ANON_KEY` et `APP_API_KEY` finisse
 de toute façon dans l'IPA. **Ne jamais** mettre ici `SUPABASE_SERVICE_ROLE_KEY`,
 `ANTHROPIC_API_KEY` ou `OPENAI_API_KEY` — elles vivent côté Edge Function.
 
+## Piège xcconfig (déjà corrigé, à connaître)
+
+Dans un `.xcconfig`, `//` ouvre un commentaire. Écrire
+`SUPABASE_URL = https://x.supabase.co` donne la valeur **`https:`** — l'app
+démarre alors sans backend et retombe sur le mock, sans aucune erreur de build.
+D'où l'écriture `https:/$()/x.supabase.co` (le `$()` insère une chaîne vide
+entre les deux barres). Vérifié sur une archive Release : les valeurs
+retrouvées dans `Info.plist` sont bien complètes.
+
 ## Vérifier que le build est bon
 
 Le script `ci_post_clone.sh` refuse de continuer si une variable manque : un
