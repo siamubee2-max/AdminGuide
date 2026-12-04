@@ -106,6 +106,12 @@ jobs:
       # qui a cassé `main` (fichier source absent du .pbxproj) ; c'est désormais
       # `scripts/check-xcode-sources.py` qui garde ce point, et le job échoue si
       # le projet committé ne compile pas.
+      # Le projet committé référence `ios/MonAdmin/Config.xcconfig` (configFiles
+      # dans project.yml) : sans ce fichier, xcodebuild échoue. En CI on part de
+      # l'exemple (valeurs factices) — les tests n'ont pas besoin des vraies clés.
+      - name: Config.xcconfig (valeurs d'exemple)
+        working-directory: ios/MonAdmin
+        run: cp Config.xcconfig.example Config.xcconfig
       # Sélectionne dynamiquement un simulateur iPhone disponible : le nom des
       # devices change d'une image de runner à l'autre (iPhone 16 vs 17…), donc
       # cibler un UDID réel est plus robuste qu'un nom figé.

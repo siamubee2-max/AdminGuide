@@ -28,6 +28,16 @@ targets:
         product: RevenueCat
       - package: RevenueCat
         product: RevenueCatUI
+    # Les valeurs `$(SUPABASE_URL)`, `$(APP_API_KEY)`… lues par Info.plist
+    # viennent d'ici. Sans cette référence, un build CI (Xcode Cloud, GitHub)
+    # produit une app aux clés VIDES qui retombe silencieusement sur le mock et
+    # l'analyse embarquée. Le fichier est gitignoré (il porte des clés) :
+    #   - en local : cp Config.xcconfig.example Config.xcconfig puis éditer
+    #   - en CI     : le créer depuis l'exemple, ou depuis les variables
+    #                 d'environnement du workflow (voir ci_scripts/)
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adminguide.monadmin

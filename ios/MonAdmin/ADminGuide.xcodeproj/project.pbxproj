@@ -161,6 +161,7 @@
 		EE5285DC4BFB4DD1A94F608E /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		EE8D05FDEF5CFD5BEA2D0071 /* MonAdminApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonAdminApp.swift; sourceTree = "<group>"; };
 		EEEC74FBB88494E47F5C2D69 /* DocumentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentsView.swift; sourceTree = "<group>"; };
+		F1271DB302026C9BC459B136 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		F412DD303162B9E538AF704F /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		F5E0042BE0C066FBAFC53EB3 /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerView.swift; sourceTree = "<group>"; };
 		FC94F4FADA79B3E1E3AC19D1 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
@@ -193,6 +194,15 @@
 				EC22544039A41A19871B423B /* HistoryView.swift */,
 			);
 			path = History;
+			sourceTree = "<group>";
+		};
+		0E5EE2CEF2A0D97DEDAAAAF7 /* MonAdmin */ = {
+			isa = PBXGroup;
+			children = (
+				F1271DB302026C9BC459B136 /* Config.xcconfig */,
+			);
+			name = MonAdmin;
+			path = .;
 			sourceTree = "<group>";
 		};
 		1F2F2B0A0A24304259515F37 /* Resources */ = {
@@ -267,6 +277,7 @@
 			children = (
 				BBF0FE172492C01F616A4E62 /* ADminGuideUnitTests */,
 				AC7978B96F5BE0BF9BF7E653 /* MonAdmin */,
+				0E5EE2CEF2A0D97DEDAAAAF7 /* MonAdmin */,
 				77952B0E7190AF3BBE87FEF3 /* MonAdminScreenshotTests */,
 				9FDE3C11DF44A42DB3CB43B3 /* Products */,
 			);
@@ -567,8 +578,8 @@
 			projectRoot = "";
 			targets = (
 				93CB6843FDDE3BAFED5EA356 /* MonAdmin */,
-				2376E491C8F07C586B8617EF /* MonAdminScreenshotTests */,
 				18466D3E4119EC50C3A4FC63 /* MonAdminUnitTests */,
+				2376E491C8F07C586B8617EF /* MonAdminScreenshotTests */,
 			);
 		};
 /* End PBXProject section */
@@ -707,6 +718,7 @@
 		};
 		15876FA67F1B259060D0EE63 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F1271DB302026C9BC459B136 /* Config.xcconfig */;
 			buildSettings = {
 				APP_ATTEST_ENVIRONMENT = production;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -815,6 +827,7 @@
 		};
 		37504C74CC237A5EB2D015C8 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F1271DB302026C9BC459B136 /* Config.xcconfig */;
 			buildSettings = {
 				APP_ATTEST_ENVIRONMENT = development;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
