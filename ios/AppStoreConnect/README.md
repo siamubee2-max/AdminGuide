@@ -39,10 +39,10 @@ Créer le groupe **AdminGuide Premium**, puis 4 abonnements auto-renouvelables :
 
 | Product ID | RevenueCat package |
 |------------|-------------------|
-| `com.adminguide.monadmin.essential.monthly` | `$rc_monthly` |
-| `com.adminguide.monadmin.essential.annual` | `$rc_annual` |
-| `com.adminguide.monadmin.family.monthly` | `$rc_family_monthly` |
-| `com.adminguide.monadmin.family.annual` | `$rc_family_annual` |
+| `adminguide_essential_monthly` | `$rc_monthly` |
+| `adminguide_essential_annual` | `$rc_annual` |
+| `adminguide_family_monthly` | `$rc_family_monthly` |
+| `adminguide_family_annual` | `$rc_family_annual` |
 
 Libellés : `subscriptions/localizations/fr-FR.json` et `en-US.json`.  
 Prix indicatifs : `subscriptions/products.json` (à ajuster par territoire dans ASC).

@@ -10,7 +10,7 @@
   },
   "products": [
     {
-      "productId": "com.adminguide.monadmin.essential.monthly",
+      "productId": "adminguide_essential_monthly",
       "type": "AUTO_RENEWABLE",
       "duration": "P1M",
       "revenueCatPackageId": "$rc_monthly",
@@ -20,7 +20,7 @@
       "priceTierUSD": 9.99
     },
     {
-      "productId": "com.adminguide.monadmin.essential.annual",
+      "productId": "adminguide_essential_annual",
       "type": "AUTO_RENEWABLE",
       "duration": "P1Y",
       "revenueCatPackageId": "$rc_annual",
@@ -30,7 +30,7 @@
       "priceTierUSD": 59.99
     },
     {
-      "productId": "com.adminguide.monadmin.family.monthly",
+      "productId": "adminguide_family_monthly",
       "type": "AUTO_RENEWABLE",
       "duration": "P1M",
       "revenueCatPackageId": "$rc_family_monthly",
@@ -40,7 +40,7 @@
       "priceTierUSD": 14.99
     },
     {
-      "productId": "com.adminguide.monadmin.family.annual",
+      "productId": "adminguide_family_annual",
       "type": "AUTO_RENEWABLE",
       "duration": "P1Y",
       "revenueCatPackageId": "$rc_family_annual",

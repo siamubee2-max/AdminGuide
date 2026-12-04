@@ -1,17 +1,17 @@
 {
-  "com.adminguide.monadmin.essential.monthly": {
+  "adminguide_essential_monthly": {
     "name": "AdminGuide Essentiel",
     "description": "Scans illimités, analyse IA complète, lecture vocale et historique illimité. Renouvellement mensuel automatique."
   },
-  "com.adminguide.monadmin.essential.annual": {
+  "adminguide_essential_annual": {
     "name": "AdminGuide Essentiel (annuel)",
     "description": "Même avantages qu’Essentiel, facturation annuelle (économie ~50 %). Renouvellement annuel automatique."
   },
-  "com.adminguide.monadmin.family.monthly": {
+  "adminguide_family_monthly": {
     "name": "AdminGuide Famille",
     "description": "Tout Essentiel + partage avec jusqu’à 5 proches, alertes aidants et export PDF. Mensuel."
   },
-  "com.adminguide.monadmin.family.annual": {
+  "adminguide_family_annual": {
     "name": "AdminGuide Famille (annuel)",
     "description": "Offre Famille facturée chaque année. Idéal pour les aidants qui suivent les courriers d’un proche."
   }
