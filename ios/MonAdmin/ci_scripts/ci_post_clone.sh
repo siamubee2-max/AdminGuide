@@ -14,7 +14,7 @@
 # Variables à définir dans le workflow Xcode Cloud (Environment Variables) :
 #   SUPABASE_URL            https://<ref>.supabase.co
 #   SUPABASE_ANON_KEY       clé anon (publique)
-#   ADMIN_API_BASE_URL      backend Hono
+#   ADMIN_API_BASE_URL      backend Hono (facultative)
 #   AI_API_BASE_URL         …/functions/v1
 #   APP_API_KEY             clé partagée app ↔ Edge Function
 #   REVENUECAT_API_KEY      clé SDK publique appl_…
@@ -38,7 +38,6 @@ require() {
 
 require SUPABASE_URL
 require SUPABASE_ANON_KEY
-require ADMIN_API_BASE_URL
 require AI_API_BASE_URL
 require APP_API_KEY
 
@@ -46,7 +45,7 @@ require APP_API_KEY
 # « https: ». On insère `$()` entre les deux barres pour restituer l'URL.
 escape_url() { printf '%s' "$1" | sed 's|://|:/$()/|'; }
 SUPABASE_URL_ESC=$(escape_url "$SUPABASE_URL")
-ADMIN_URL_ESC=$(escape_url "$ADMIN_API_BASE_URL")
+ADMIN_URL_ESC=$(escape_url "${ADMIN_API_BASE_URL:-}")
 AI_URL_ESC=$(escape_url "$AI_API_BASE_URL")
 
 cat > Config.xcconfig <<EOF

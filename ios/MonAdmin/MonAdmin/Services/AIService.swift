@@ -179,7 +179,7 @@ struct AIService {
         guard let jpeg = prepared.jpegData(compressionQuality: 0.7) else {
             throw AIServiceError.encodingFailed
         }
-        if APIConfig.isBackendEnabled {
+        if APIConfig.isAIEnabled {
             let body = AnalyzeRequest(imageBase64: jpeg.base64EncodedString(), language: language.rawValue)
             let envelope: AnalyzeEnvelope = try await BackendAPIClient.postJSON(path: "ai/analyze", body: body, baseURL: APIConfig.aiBaseURL)
             if envelope.success, let result = envelope.result { return result }
@@ -210,7 +210,7 @@ struct AIService {
         user: UserProfile,
         language: AppLanguage = .fr
     ) async throws -> GeneratedResponse {
-        if APIConfig.isBackendEnabled {
+        if APIConfig.isAIEnabled {
             let body = GenerateRequest(
                 document: AdminDocumentPayload(document),
                 userInfo: UserInfoPayload(prenom: user.prenom, nom: user.nom, adresse: user.adresse),

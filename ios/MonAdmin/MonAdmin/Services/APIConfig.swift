@@ -46,7 +46,8 @@ enum APIConfig {
         supabaseURL != nil && supabaseAnonKey != nil
     }
 
-    static var isBackendEnabled: Bool {
-        backendBaseURL != nil
+    /// L'IA ne dépend pas du backend Bun : `AI_API_BASE_URL` suffit.
+    static var isAIEnabled: Bool {
+        aiBaseURL != nil
     }
 }

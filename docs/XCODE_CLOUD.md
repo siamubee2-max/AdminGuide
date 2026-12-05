@@ -54,7 +54,7 @@ initiale (une fois).
 |---|---|
 | `SUPABASE_URL` | `https://xoabtsjflcbmurmmaezx.supabase.co` |
 | `SUPABASE_ANON_KEY` | clé anon du projet Supabase |
-| `ADMIN_API_BASE_URL` | URL du backend Bun |
+| `ADMIN_API_BASE_URL` | URL du backend Bun (facultative : sans elle, liaison aidant et contact B2B sont indisponibles) |
 | `AI_API_BASE_URL` | `https://xoabtsjflcbmurmmaezx.supabase.co/functions/v1` |
 | `APP_API_KEY` | la clé partagée attendue par la fonction Edge `ai` |
 | `REVENUECAT_API_KEY` | clé SDK publique `appl_…` (optionnelle) |
