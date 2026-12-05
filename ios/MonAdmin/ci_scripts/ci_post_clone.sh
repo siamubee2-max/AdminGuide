@@ -24,7 +24,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 set -eu
 
-REPO="${CI_PRIMARY_REPOSITORY_PATH:-$(cd "$(dirname "$0")/.." && pwd)}"
+REPO="${CI_PRIMARY_REPOSITORY_PATH:-$(cd "$(dirname "$0")/../../.." && pwd)}"
 cd "$REPO/ios/MonAdmin"
 
 require() {

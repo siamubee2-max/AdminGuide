@@ -16,7 +16,7 @@ initiale (une fois).
 | Élément | Rôle |
 |---|---|
 | `ios/MonAdmin/project.yml` → `configFiles` | Le projet référence `Config.xcconfig`, donc les clés de `Info.plist` ne sont plus vides |
-| `ci_scripts/ci_post_clone.sh` | Écrit `Config.xcconfig` depuis les variables d'environnement du workflow, et **échoue** si une variable manque |
+| `ios/MonAdmin/ci_scripts/ci_post_clone.sh` | Écrit `Config.xcconfig` depuis les variables d'environnement du workflow, et **échoue** si une variable manque |
 | `Config.xcconfig` (gitignoré) | Contient les URLs/clés ; jamais committé |
 | `ADminGuide.xcodeproj` | Régénéré avec XcodeGen 2.49 et committé ; CI vérifie qu'aucune source ne manque |
 
@@ -24,7 +24,7 @@ initiale (une fois).
 
 1. Ouvrir `ios/MonAdmin/ADminGuide.xcodeproj` dans **Xcode 26.5**.
 2. Menu **Xcode → Settings → Accounts** : vérifier que l'Apple ID du compte
-   développeur (`GG9U76Z4X7`) est connecté.
+   développeur (`SPLML3CN76`) est connecté.
 3. Onglet **Report navigator → Cloud** (icône nuage, à droite), puis
    **Get Started with Xcode Cloud**.
 4. Choisir le produit `com.adminguide.monadmin`, autoriser l'accès au dépôt

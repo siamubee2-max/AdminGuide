@@ -555,7 +555,7 @@
 						TestTargetID = 93CB6843FDDE3BAFED5EA356;
 					};
 					93CB6843FDDE3BAFED5EA356 = {
-						DevelopmentTeam = GG9U76Z4X7;
+						DevelopmentTeam = SPLML3CN76;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -726,7 +726,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = GG9U76Z4X7;
+				DEVELOPMENT_TEAM = SPLML3CN76;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = MonAdmin/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -835,7 +835,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = GG9U76Z4X7;
+				DEVELOPMENT_TEAM = SPLML3CN76;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = MonAdmin/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
