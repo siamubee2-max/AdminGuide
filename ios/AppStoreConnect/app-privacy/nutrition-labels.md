@@ -1,6 +1,6 @@
 # Étiquette de confidentialité App Store (App Privacy)
 
-À saisir dans App Store Connect → **Confidentialité de l’app**. Aligné sur le code iOS natif (`com.adminguide.monadmin`) et `legal/privacy-policy.html`.
+À saisir dans App Store Connect → **Confidentialité de l’app**. Aligné sur le code iOS natif (`com.vibecode.monadminai.joqnph`) et `legal/privacy-policy.html`.
 
 ## Collecte de données
 

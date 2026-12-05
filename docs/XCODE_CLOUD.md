@@ -27,7 +27,7 @@ initiale (une fois).
    développeur (`SPLML3CN76`) est connecté.
 3. Onglet **Report navigator → Cloud** (icône nuage, à droite), puis
    **Get Started with Xcode Cloud**.
-4. Choisir le produit `com.adminguide.monadmin`, autoriser l'accès au dépôt
+4. Choisir le produit `com.vibecode.monadminai.joqnph`, autoriser l'accès au dépôt
    GitHub `siamubee2-max/AdminGuide`.
 5. Xcode crée le produit et propose un premier workflow : accepter, puis
    l'éditer (bouton **Edit Workflow**).

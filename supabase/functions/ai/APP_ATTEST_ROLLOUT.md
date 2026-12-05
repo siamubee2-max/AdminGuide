@@ -32,7 +32,7 @@ step and is gated on observing a real device pass verification.
 ## Activation steps
 
 1. **Provision the capability** (Apple Developer portal): enable *App Attest* for
-   App ID `com.adminguide.monadmin`, then let Xcode refresh the provisioning
+   App ID `com.vibecode.monadminai.joqnph`, then let Xcode refresh the provisioning
    profile. The entitlement is already wired (`MonAdmin.entitlements`).
 
 2. **Apply the migration** to the live project (référence projet : celle de
@@ -43,7 +43,7 @@ step and is gated on observing a real device pass verification.
 
 3. **Set edge-function env** (`SUPABASE_SERVICE_ROLE_KEY` is provided automatically):
    ```bash
-   supabase secrets set APP_TEAM_ID=SPLML3CN76 APP_BUNDLE_ID=com.adminguide.monadmin
+   supabase secrets set APP_TEAM_ID=SPLML3CN76 APP_BUNDLE_ID=com.vibecode.monadminai.joqnph
    # OBLIGATOIRE avant toute mise en enforcement : sans cette racine, la chaîne
    # de certification n'est pas vérifiée et une attestation forgée est acceptée.
    curl -fsSL https://www.apple.com/certificateauthority/Apple_App_Attestation_Root_CA.pem \

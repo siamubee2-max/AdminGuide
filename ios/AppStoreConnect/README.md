@@ -1,13 +1,13 @@
 # App Store Connect — AdminGuide L99 (iOS 26)
 
-Dossier prêt à copier-coller dans [App Store Connect](https://appstoreconnect.apple.com) pour l’app native **`com.adminguide.monadmin`**.
+Dossier prêt à copier-coller dans [App Store Connect](https://appstoreconnect.apple.com) pour l’app native **`com.vibecode.monadminai.joqnph`**.
 
 ## Identité app
 
 | Champ | Valeur |
 |-------|--------|
 | Nom | AdminGuide |
-| Bundle ID | `com.adminguide.monadmin` |
+| Bundle ID | `com.vibecode.monadminai.joqnph` |
 | SKU | `monadmin-l99-ios` |
 | Langue principale | Français (France) |
 | Catégorie primaire | Productivité |
@@ -133,7 +133,7 @@ asc metadata push --app "<APP_ID>" --version "1.0.0" --dir ios/AppStoreConnect/m
 
 ## Checklist avant « Soumettre »
 
-- [ ] App créée avec bundle `com.adminguide.monadmin`
+- [ ] App créée avec bundle `com.vibecode.monadminai.joqnph`
 - [ ] Build iOS 26 uploadé (Archive Xcode → Distribute)
 - [ ] Icône 1024 + captures 6.7" / 6.9"
 - [ ] Métadonnées fr-FR + en-US
