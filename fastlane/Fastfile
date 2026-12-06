@@ -21,7 +21,7 @@ platform :ios do
     )
 
     deliver(
-      app_identifier: "com.adminguide.monadmin",
+      app_identifier: "com.vibecode.monadminai.joqnph",
       metadata_path: "../ios/AppStoreConnect/metadata",
       screenshots_path: "../ios/AppStoreConnect/screenshots",
       skip_binary_upload: true,        # listing only — no IPA / signing needed

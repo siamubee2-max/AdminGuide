@@ -21,6 +21,11 @@ import { MAX_PROMPT_CHARS, validateGenerateRequest, type GenerateInput } from ".
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
 const APP_API_KEY = Deno.env.get("APP_API_KEY");
+// Optional rotating secondary key. It lets a new build ship a fresh app key
+// before every installed client has moved off the old one; both keys grant the
+// same access and are compared in constant time. Remove the secondary secret
+// once telemetry shows no client uses the previous key.
+const APP_API_KEY_SECONDARY = Deno.env.get("APP_API_KEY_SECONDARY");
 // App Attest enforcement. Default OFF (monitor mode): assertions are verified and
 // failures logged, but requests still proceed. Flip to "true" ONLY after a real
 // device is observed passing verification in the logs — otherwise every client
@@ -591,7 +596,16 @@ Deno.serve(async (req) => {
     return withCors(json({ error: "Service unavailable" }, 503), cors);
   }
   const appKey = req.headers.get("X-App-Key");
-  if (!appKey || !(await secretsMatch(appKey, APP_API_KEY))) {
+  let appKeyMatches = false;
+  if (appKey) {
+    appKeyMatches = await secretsMatch(appKey, APP_API_KEY);
+    if (APP_API_KEY_SECONDARY) {
+      // Always evaluate both candidates so a primary-key match is not
+      // distinguishable by response timing.
+      appKeyMatches = (await secretsMatch(appKey, APP_API_KEY_SECONDARY)) || appKeyMatches;
+    }
+  }
+  if (!appKey || !appKeyMatches) {
     return withCors(json({ error: "Unauthorized" }, 401), cors);
   }
 

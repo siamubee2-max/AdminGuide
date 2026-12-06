@@ -18,6 +18,7 @@
 # pas transiter par un script committé.
 #   requis            : ANTHROPIC_API_KEY, OPENAI_API_KEY, APP_API_KEY,
 #                       SUPABASE_URL, SUPABASE_ANON_KEY
+#   rotation app       : APP_API_KEY_SECONDARY (clé temporaire acceptée par l'IA)
 #   App Attest        : APP_TEAM_ID, APP_BUNDLE_ID, APPLE_APP_ATTEST_ROOT_CA_PEM
 #   webhook RevenueCat: REVENUECAT_WEBHOOK_AUTH
 
@@ -66,6 +67,7 @@ OPTIONAL_SECRETS=(
   RATE_LIMIT_IP_PER_MIN RATE_LIMIT_USER_PER_MIN
   ENFORCE_SCAN_QUOTA QUOTA_FAIL_CLOSED
   APP_ATTEST_ENFORCE
+  APP_API_KEY_SECONDARY
   REVENUECAT_WEBHOOK_AUTH
 )
 
