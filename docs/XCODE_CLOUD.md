@@ -16,7 +16,7 @@ initiale (une fois).
 | Élément | Rôle |
 |---|---|
 | `ios/MonAdmin/project.yml` → `configFiles` | Le projet référence `Config.xcconfig`, donc les clés de `Info.plist` ne sont plus vides |
-| `ci_scripts/ci_post_clone.sh` | Écrit `Config.xcconfig` depuis les variables d'environnement du workflow, et **échoue** si une variable manque |
+| `ios/MonAdmin/ci_scripts/ci_post_clone.sh` | Écrit `Config.xcconfig` depuis les variables d'environnement du workflow, et **échoue** si une variable manque |
 | `Config.xcconfig` (gitignoré) | Contient les URLs/clés ; jamais committé |
 | `ADminGuide.xcodeproj` | Régénéré avec XcodeGen 2.49 et committé ; CI vérifie qu'aucune source ne manque |
 
