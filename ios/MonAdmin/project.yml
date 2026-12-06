@@ -61,6 +61,8 @@ targets:
       path: MonAdmin/Info.plist
       properties:
         CFBundleDisplayName: AdminGuide
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [fr, en, es, de, it, pt]
         CFBundleAllowMixedLocalizations: true
         LSApplicationCategoryType: public.app-category.productivity
