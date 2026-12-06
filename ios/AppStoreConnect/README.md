@@ -25,7 +25,7 @@ Dossier prêt à copier-coller dans [App Store Connect](https://appstoreconnect.
 - **URL marketing** : `metadata/fr-FR/marketing_url.txt`
 - **Droits sur le contenu** : ne contient pas de contenu tiers (sauf IA générative déclarée en review)
 
-### 2. Version 1.0.0 → Français
+### 2. Version 1.0.1 → Français
 - **Texte promotionnel** : `metadata/fr-FR/promotional_text.txt`
 - **Description** : `metadata/fr-FR/description.txt`
 - **Mots-clés** : `metadata/fr-FR/keywords.txt`
@@ -126,7 +126,7 @@ Vérifier : http://127.0.0.1:8766/privacy-policy.html et support.html
 brew install asc
 asc auth login
 # Après création de l’app dans ASC :
-asc metadata push --app "<APP_ID>" --version "1.0.0" --dir ios/AppStoreConnect/metadata
+asc metadata push --app "<APP_ID>" --version "1.0.1" --dir ios/AppStoreConnect/metadata
 ```
 
 (Adapter la structure si votre version d’`asc` attend le format canonical `app-info/` + `version/` — sinon copier-coller manuellement depuis les `.txt`.)
