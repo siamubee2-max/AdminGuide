@@ -1,6 +1,6 @@
 # Passation AdminGuide : analyse « 6 questions », affichage iOS et état du travail
 
-Document de reprise pour un autre agent (harness DeepSeek ou autre). Il dit ce qui a été fait, comment c'est vérifié, ce qui reste, et les pièges. État au **19 novembre 2026**.
+Document de reprise pour un autre agent (harness DeepSeek ou autre). Il dit ce qui a été fait, comment c'est vérifié, ce qui reste, et les pièges. État au **19 novembre 2026**, mis à jour le **10 décembre 2026** (voir §4.4 et §6 pour ce qui a changé depuis).
 
 Langue de travail avec le propriétaire du dépôt : **français** (réponses, messages de commit, descriptions de PR).
 
@@ -70,7 +70,7 @@ Garde-fous (dans `analysisSchema.ts`, `applySafetyRules`) :
 
 Prompts (FR et autres langues dans `index.ts`) : le modèle doit parler de « signaux de risque », ne jamais affirmer une arnaque, **ne jamais donner de lien, de numéro de téléphone ni d'adresse** (il nomme seulement l'organisme officiel), ne jamais pousser au paiement.
 
-### 4.2 iOS (PR #18, **ouverte en brouillon**)
+### 4.2 iOS (PR #18, **fusionnée** dans `main` le 3 décembre 2026)
 
 - Affichage dans l'écran de résultat et dans la fiche d'un document :
   - `RiskBanner` : icône + titre + conseil + signaux + pied. Masqué si le niveau est `aucun` ou `nil`.
@@ -80,9 +80,24 @@ Prompts (FR et autres langues dans `index.ts`) : le modèle doit parler de « si
 - **Persistance** : les champs sont copiés à l'enregistrement (`addFromAnalysis`). La table distante `documents` ne les porte pas, et `load()` ainsi que `reloadAfterRemoteSave()` remplaçaient les documents locaux par les versions serveur. `DocumentStore.mergingLocalInsights` reprend les champs du cache local par clé `titre|organisme|dateAjout`. C'est un palliatif, à retirer quand le schéma distant les stockera.
 - 7 tests XCTest ajoutés (décodage tolérant, niveau inconnu, libellés, 3 tests de fusion).
 
-### 4.3 Correction de contraste (commit `bf3250d`, poussée sur la PR #18)
+### 4.3 Correction de contraste (commit `bf3250d`, devenu `117db31` à la fusion)
 
 Voir §5.3. Titre et pied du bandeau passent en couleur de texte principale ; seule l'icône garde la teinte.
+
+### 4.4 Travail ajouté par d'autres auteurs dans la PR #18 et sur `main`
+
+Après le dernier push de l'auteur de ce document, la PR #18 a reçu des commits d'un autre agent (auteur « AdminGuide Agent ») et un commit de Christophe Weber. Ils sont listés **d'après leurs titres et le message du commit de la base de données ; le code n'en a pas été relu en détail**.
+
+| Commit | Titre | Ce que ça change par rapport aux points ouverts de ce document |
+|---|---|---|
+| `0f86c2c` | fix(a11y): contraste WCAG AA des boutons `.bordered` et du badge d'urgence | Traite le contraste du bouton « Envoyer ce résumé » (§5.3) |
+| `fa9d74f` | feat(db): colonnes des insights « 6 questions » sur la table `documents` | Ajoute `supabase/migrations/20261119_documents_insights.sql`, met à jour `backend/db/schema.sql` et mappe les 4 champs dans `DocumentRow` (`SupabaseRESTClient.swift`). **Le message du commit dit que la migration n'a pas été appliquée** (aucun jeton Supabase dans l'environnement de cet agent). |
+| `a112fb1` | fix(l10n): libellé allemand du bouton de partage raccourci | Traite le point sur « Zusammenfassung senden » |
+| `599fc0e` | chore(build): projet Xcode régénéré, banc d'essai portable | Hors périmètre |
+| `e86f748` | test(ui): vérification visuelle du badge et des boutons sur le rendu réel | À relire : peut remplacer le banc d'essai HTML de §5.3 |
+| `9c12ad5` | fix(security): verrouille les tables `social_autopilot`, borne l'Edge IA, jetons iOS en Keychain | Hors périmètre, touche aussi la fonction Edge `ai` |
+
+Commits ultérieurs sur `main` : `b2ac5ec` (8 corrections de l'audit de sécurité du 3 décembre, dont des changements dans la fonction Edge `ai`) et `0679b73` (icônes d'app et orientations iPad).
 
 ## 5. Vérifications
 
@@ -94,15 +109,15 @@ Voir §5.3. Titre et pied du bandeau passent en couleur de texte principale ; se
 | `deno test` (App Attest + analyse), local | 17 tests réussis |
 | `python3 scripts/check-l10n-parity.py` | OK, 237 clés × 6 langues |
 | CI de la PR #17 | 4 jobs verts |
-| CI de la PR #18 sur `c8c1502` | 4 jobs verts, dont « iOS — build & tests unitaires » (compilation Swift réussie) |
-| CI de la PR #18 sur `bf3250d` | **En attente au moment de l'écriture** (à vérifier) |
+| CI de la PR #18 sur `c8c1502` et sur `a42a3a8` | 4 jobs verts chacun, dont « iOS — build & tests unitaires » (compilation Swift réussie) |
+| CI de la PR #18 sur `1d91508` et `9c12ad5` (sommets ajoutés par d'autres auteurs) | Événements GitHub « suite de contrôles terminée » **sans échec signalé** ; les résultats par job n'ont pas été relus |
 
 ### 5.2 Ce qui n'a PAS été fait
 
 - Aucun test sur **appareil réel** : le propriétaire a proposé son iPhone branché, mais aucun ordinateur n'était connecté à la session (`list_computer_folders` renvoyait vide).
 - Aucun rendu SwiftUI réel (simulateur) : Dynamic Type, VoiceOver, mode sombre sont **non vérifiés sur la vraie app**.
 - **Qualité du prompt sur de vrais documents : non évaluée** (aucune clé API dans l'environnement).
-- La fonction Edge modifiée **n'est pas déployée** : le déploiement Supabase (`supabase/deploy.sh`) n'a pas été lancé. En production, un scan ne renverra donc pas encore ces champs.
+- **État de la production : inconnu.** L'auteur de ce document n'a jamais lancé `supabase/deploy.sh`, et une tentative de lecture seule le 10 décembre a été **refusée** : l'API de gestion Supabase (jeton injecté par le proxy) et le connecteur Supabase répondent « pas les droits » (lecture des colonnes, des migrations et des fonctions). On ne sait donc pas si la migration `20261119_documents_insights.sql` est appliquée, ni si la fonction `ai` déployée porte le nouveau prompt. Ne pas contourner ce refus ; faire vérifier par quelqu'un qui a l'accès (requête en §10).
 
 ### 5.3 Contrôle visuel avec Playwright (maquette HTML)
 
@@ -120,7 +135,7 @@ Résultats de contraste (WCAG AA : 4,5 pour du texte courant, 3 pour du gros tex
 | Bouton « Envoyer ce résumé », mode clair | 4,18 | 4,18 (non corrigé) |
 | Bouton « Envoyer ce résumé », mode sombre | **2,90** | 2,90 (non corrigé) |
 
-Le bouton utilise le style `.bordered` + `.tint(accent)`, comme les boutons existants de l'app (« Générer une réponse IA », « Modèles de réponse »). Le problème est donc probablement **préexistant** et partagé ; la valeur mesurée est celle d'une approximation, le rendu réel de SwiftUI peut différer. Décision en attente (§7).
+Le bouton utilise le style `.bordered` + `.tint(accent)`, comme les boutons existants de l'app (« Générer une réponse IA », « Modèles de réponse »). Le problème est donc probablement **préexistant** et partagé ; la valeur mesurée est celle d'une approximation, le rendu réel de SwiftUI peut différer. Le commit `0f86c2c` (§4.4) vise ce contraste ; son effet réel est à vérifier, la mesure ci-dessus date d'avant.
 
 Débordement horizontal : 10 combinaisons (6 langues en clair à 100 %, allemand et français en sombre à 200 %, italien en sombre à 200 %, anglais niveau « à vérifier ») sans débordement. Point mineur : à 200 %, « Zusammenfassung » se coupe en milieu de mot dans le titre de la carte et dans le bouton allemand.
 
@@ -129,22 +144,23 @@ Erreur de méthode à éviter : une première version du banc d'essai faisait gr
 ## 6. État exact du dépôt
 
 - Dépôt : `siamubee2-max/AdminGuide`. Branche de développement imposée : `claude/us-senior-voice-assistant-q6eht5`.
-- `main` contient la PR #17 (`1ba11e3`).
-- La branche a été **recréée à partir de `main`** après la fusion de la #17 (fusion en squash). Un `--force-with-lease` ciblé sur l'ancien sommet a été nécessaire une fois ; c'était voulu, son contenu était déjà fusionné.
-- PR #18 : https://github.com/siamubee2-max/AdminGuide/pull/18, brouillon, commits `c8c1502`, `bf3250d` et `a8fcc07` (plus un commit de correction de cette note), sans commentaire de revue, état `clean` sur `c8c1502`. La CI des commits suivants est à vérifier.
-- Ce document et `docs/handoff/ui_check_insights.cjs` sont commités depuis `a8fcc07`, sur la même branche : la PR #18 contient donc aussi ces deux fichiers de documentation. Rien n'est en attente de commit.
+- PR #17 : **fusionnée** en squash dans `main` (`1ba11e3`).
+- PR #18 : **fusionnée le 3 décembre 2026** par le propriétaire du dépôt, 10 commits, fusion qui a **réécrit les identifiants** (rebase) : les commits de l'auteur de ce document `c8c1502`, `bf3250d`, `a8fcc07`, `a42a3a8` sont devenus `83db244`, `117db31`, `8afda29`, `363dc57`. Ce document et `docs/handoff/ui_check_insights.cjs` sont dans `main`.
+- Au 10 décembre 2026, le sommet de `main` est `0679b73`. Aucune PR n'est ouverte par l'auteur de ce document.
+- La branche de développement imposée, `claude/us-senior-voice-assistant-q6eht5`, est **recréée à partir de `main`** après chaque fusion ; un `--force-with-lease` ciblé sur l'ancien sommet est alors nécessaire pour pousser (jamais un `--force` nu).
 
 ## 7. Ce qui reste, par ordre recommandé
 
-1. Vérifier la CI de la PR #18 sur `bf3250d`. Si elle est verte et que le propriétaire le demande : passer en « prête » et fusionner (squash, comme les PR précédentes).
-2. **Contrôle sur appareil** : texte à 200 %, VoiceOver, mode sombre, mode « Contraste élevé » de l'app. Aucun substitut ne vaut le simulateur ou l'iPhone.
-3. Décider du contraste du bouton `.bordered` + accent (voir §5.3) : le corriger partout ou seulement ici.
+1. **Avant toute sortie d'un build client : confirmer que la migration `20261119_documents_insights.sql` est appliquée en production.** Le client envoie désormais les 4 colonnes (`DocumentRow`) ; PostgREST rejette les colonnes inconnues, donc l'enregistrement des documents échouerait. Requête de contrôle en §10. L'appliquer ou déployer la fonction Edge (`supabase/deploy.sh`) : **sur demande explicite du propriétaire uniquement**.
+2. Confirmer que la fonction `ai` déployée porte bien le nouveau prompt (sinon un scan ne renvoie pas les champs). Même précaution.
+3. **Contrôle sur appareil** : texte à 200 %, VoiceOver, mode sombre, mode « Contraste élevé » de l'app. Relire d'abord `e86f748` (test visuel sur le rendu réel) : il couvre peut-être déjà une partie.
 4. Évaluer le prompt sur 20 à 30 documents réels anonymisés, en français et en anglais, avec un relecteur humain (faux positifs d'arnaque = risque réel pour un senior). **Bloquant avant une mise en production.**
-5. Migration de la table distante `documents` : ajouter les colonnes et le mapping dans `SupabaseRESTClient`. La migration doit être appliquée **avant** que le client n'envoie ces colonnes, sinon les enregistrements échouent. Ne pas le faire sans accord explicite.
-6. Déployer la fonction Edge (`supabase/deploy.sh`) : **sur demande explicite du propriétaire uniquement**.
-7. Locale `en-US` : aucune n'existe ; `en` est orientée Royaume-Uni (NHS, HMRC). Y mettre l'anglais simple niveau 6e à 8e grade, dates et montants US, et les documents US (Medicare Summary Notice, EOB, IRS notices). Ne pas modifier `en`.
-8. Brancher le résumé pour un proche sur le partage familial existant (`FamilyStore`) plutôt que sur la feuille de partage : demande un consentement à cadrer.
-9. Affichage : décider si « Zusammenfassung senden » mérite un libellé plus court en allemand.
+5. Retirer le palliatif `DocumentStore.mergingLocalInsights` seulement une fois la migration vérifiée en production : il reste utile tant que des documents anciens n'ont pas ces colonnes côté serveur.
+6. Locale `en-US` : aucune n'existe ; `en` est orientée Royaume-Uni (NHS, HMRC). Y mettre l'anglais simple niveau 6e à 8e grade, dates et montants US, et les documents US (Medicare Summary Notice, EOB, IRS notices). Ne pas modifier `en`.
+7. Brancher le résumé pour un proche sur le partage familial existant (`FamilyStore`) plutôt que sur la feuille de partage : demande un consentement à cadrer.
+8. Mettre à jour `docs/SPEC-analyse-6-questions.md` : sa section « Limite connue » (§11, point 2) décrit encore la table distante comme sans colonnes, ce qui n'est plus vrai dans le code (reste vrai en production tant que la migration n'est pas confirmée).
+
+Points de l'ancienne liste **traités par d'autres commits** (§4.4) : contraste du bouton `.bordered`, libellé allemand du bouton de partage, migration et mapping de la table `documents`.
 
 ## 8. Décisions produit en attente (ne pas trancher seul)
 
@@ -167,7 +183,8 @@ Erreur de méthode à éviter : une première version du banc d'essai faisait gr
 - Travailler uniquement sur `claude/us-senior-voice-assistant-q6eht5`. Pousser avec `git push -u origin <branche>`.
 - Si une PR de cette branche est fusionnée : repartir de `origin/main` sous le même nom, puis `--force-with-lease` ciblé sur l'ancien sommet (jamais de `--force` nu).
 - Créer les PR **en brouillon**. Ne pas fusionner, ne pas passer en « prête » sans demande explicite du propriétaire.
-- Accès GitHub : outils MCP (`mcp__github__*`). Pas de `gh`, sauf pour la recherche (`gh api -X GET search/code ...`). Dépôt limité à `siamubee2-max/AdminGuide`.
+- Accès GitHub : **les outils `mcp__github__*` ont été retirés** (consigne de l'environnement du 3 décembre). Utiliser `gh api` en REST : la CI par `gh api repos/siamubee2-max/AdminGuide/commits/<sha>/check-runs`, les PR par `gh api repos/.../pulls/<n>`. Les commandes « porcelaine » (`gh pr`, `gh issue`, `gh repo view`, `gh search`) passent par GraphQL et sont refusées. Seuls `subscribe_pr_activity` et `unsubscribe_pr_activity` restent disponibles pour suivre une PR. Dépôt limité à `siamubee2-max/AdminGuide`.
+- Accès Supabase : le jeton injecté par le proxy et le connecteur Supabase **n'ont pas les droits de lecture** sur la base, les migrations et les fonctions (refusé le 10 décembre). Ne pas chercher à le contourner ; demander une vérification à quelqu'un qui a l'accès.
 - Pas d'attente active de la CI : s'abonner à la PR (`subscribe_pr_activity`) et attendre l'événement.
 - Ne jamais ignorer, désactiver ou mettre en quarantaine un test pour passer au vert.
 
@@ -199,6 +216,16 @@ deno test --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,APP_TEAM_ID,APP_BUN
 # Parité des traductions (depuis la racine du dépôt)
 python3 scripts/check-l10n-parity.py
 
+# Vérifier en production que la migration des insights est appliquée
+# (à exécuter dans l'éditeur SQL Supabase du projet xoabtsjflcbmurmmaezx, lecture seule) :
+#   select column_name, data_type
+#   from information_schema.columns
+#   where table_schema = 'public' and table_name = 'documents'
+#     and column_name in ('actions', 'risk_signals', 'scam_risk', 'family_summary');
+# Attendu : 4 lignes. Moins : la migration n'est pas appliquée, ne pas sortir de build client.
+# Fonction Edge déployée : `supabase functions list --project-ref xoabtsjflcbmurmmaezx`
+# (compare la date de mise à jour de `ai` avec les commits qui touchent supabase/functions/ai/).
+
 # Contrôle visuel du bandeau (maquette HTML + Playwright)
 node docs/handoff/ui_check_insights.cjs
 # produit des PNG dans docs/handoff/shots/ et affiche contrastes et débordements
@@ -209,6 +236,6 @@ Le script `ui_check_insights.cjs` lit `L10n.swift` avec un chemin absolu (`/home
 ## 11. Liens
 
 - PR #17 (fusionnée) : https://github.com/siamubee2-max/AdminGuide/pull/17
-- PR #18 (brouillon) : https://github.com/siamubee2-max/AdminGuide/pull/18
+- PR #18 (fusionnée le 3 décembre 2026) : https://github.com/siamubee2-max/AdminGuide/pull/18
 - Cadrage : https://claude.ai/artifact/9inHUws38Ae5uSxDpPECTY
 - Spec dans le dépôt : `docs/SPEC-analyse-6-questions.md`
