@@ -97,7 +97,11 @@ Après le dernier push de l'auteur de ce document, la PR #18 a reçu des commits
 | `e86f748` | test(ui): vérification visuelle du badge et des boutons sur le rendu réel | À relire : peut remplacer le banc d'essai HTML de §5.3 |
 | `9c12ad5` | fix(security): verrouille les tables `social_autopilot`, borne l'Edge IA, jetons iOS en Keychain | Hors périmètre, touche aussi la fonction Edge `ai` |
 
-Commits ultérieurs sur `main` : `b2ac5ec` (8 corrections de l'audit de sécurité du 3 décembre, dont des changements dans la fonction Edge `ai`) et `0679b73` (icônes d'app et orientations iPad).
+Depuis la fusion de la PR #18, `main` a reçu 15 commits, de `b2ac5ec` à `0679b73` (liste complète : `git log --oneline 9c12ad5..0679b73`). Les principaux, d'après leurs titres :
+
+- Sécurité : `b2ac5ec` (8 corrections de l'audit du 3 décembre, dont des changements dans la fonction Edge `ai`), `59fd55c` et `b802027` (durcissement RLS, `SECURITY DEFINER` et Storage).
+- Migrations ajoutées après celle des insights, **dont l'application en production est à vérifier aussi** : `20261127_social_autopilot_lockdown.sql`, `20261203_linking_codes.sql` et les quatre `20261204_*.sql`.
+- Sortie iOS : `8314494` (préparation de la version 1.0.1), `78370a2` (RevenueCat pour Xcode 27), `727a166` (signature), `0679b73` (icônes et orientations iPad). Un build client est donc en préparation : le point 1 du §7 est d'autant plus prioritaire.
 
 ## 5. Vérifications
 
@@ -144,14 +148,14 @@ Erreur de méthode à éviter : une première version du banc d'essai faisait gr
 ## 6. État exact du dépôt
 
 - Dépôt : `siamubee2-max/AdminGuide`. Branche de développement imposée : `claude/us-senior-voice-assistant-q6eht5`.
-- PR #17 : **fusionnée** en squash dans `main` (`1ba11e3`).
+- PR #17 : **fusionnée** en squash dans `main` (`1ba11e3` à la fusion, `9bd239a` dans l'historique actuel de `main`).
 - PR #18 : **fusionnée le 3 décembre 2026** par le propriétaire du dépôt, 10 commits, fusion qui a **réécrit les identifiants** (rebase) : les commits de l'auteur de ce document `c8c1502`, `bf3250d`, `a8fcc07`, `a42a3a8` sont devenus `83db244`, `117db31`, `8afda29`, `363dc57`. Ce document et `docs/handoff/ui_check_insights.cjs` sont dans `main`.
 - Au 10 décembre 2026, le sommet de `main` est `0679b73`. Aucune PR n'est ouverte par l'auteur de ce document.
 - La branche de développement imposée, `claude/us-senior-voice-assistant-q6eht5`, est **recréée à partir de `main`** après chaque fusion ; un `--force-with-lease` ciblé sur l'ancien sommet est alors nécessaire pour pousser (jamais un `--force` nu).
 
 ## 7. Ce qui reste, par ordre recommandé
 
-1. **Avant toute sortie d'un build client : confirmer que la migration `20261119_documents_insights.sql` est appliquée en production.** Le client envoie désormais les 4 colonnes (`DocumentRow`) ; PostgREST rejette les colonnes inconnues, donc l'enregistrement des documents échouerait. Requête de contrôle en §10. L'appliquer ou déployer la fonction Edge (`supabase/deploy.sh`) : **sur demande explicite du propriétaire uniquement**.
+1. **Avant toute sortie d'un build client : confirmer que la migration `20261119_documents_insights.sql` est appliquée en production.** Le client envoie désormais les 4 colonnes (`DocumentRow`) ; PostgREST rejette les colonnes inconnues, donc l'enregistrement échouerait pour tout document qui porte des insights (un document sans insights omet ces clés et s'enregistre normalement). Requête de contrôle en §10. L'appliquer ou déployer la fonction Edge (`supabase/deploy.sh`) : **sur demande explicite du propriétaire uniquement**.
 2. Confirmer que la fonction `ai` déployée porte bien le nouveau prompt (sinon un scan ne renvoie pas les champs). Même précaution.
 3. **Contrôle sur appareil** : texte à 200 %, VoiceOver, mode sombre, mode « Contraste élevé » de l'app. Relire d'abord `e86f748` (test visuel sur le rendu réel) : il couvre peut-être déjà une partie.
 4. Évaluer le prompt sur 20 à 30 documents réels anonymisés, en français et en anglais, avec un relecteur humain (faux positifs d'arnaque = risque réel pour un senior). **Bloquant avant une mise en production.**
